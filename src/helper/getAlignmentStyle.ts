@@ -5,6 +5,23 @@ export interface Insets {
   right: number;
 }
 
+export interface HorizontalAlignmentResult {
+  alignItems: 'flex-start' | 'center' | 'flex-end';
+  alignSelf: 'flex-start' | 'center' | 'flex-end';
+  textAlign: 'left' | 'center' | 'right';
+}
+
+const ALIGNMENT_MAP: Record<string, HorizontalAlignmentResult> = {
+  Left: {alignItems: 'flex-start', alignSelf: 'flex-start', textAlign: 'left'},
+  Center: {alignItems: 'center', alignSelf: 'center', textAlign: 'center'},
+  Right: {alignItems: 'flex-end', alignSelf: 'flex-end', textAlign: 'right'},
+};
+
+export const resolveHorizontalAlignment = (
+  horizontal?: unknown,
+): HorizontalAlignmentResult =>
+  ALIGNMENT_MAP[String(horizontal)] ?? ALIGNMENT_MAP.Left;
+
 export const getAlignmentStyle = (
   horizontal: string,
   vertical: string,
@@ -15,13 +32,12 @@ export const getAlignmentStyle = (
   const leftInset = insets?.left ?? 0;
   const rightInset = insets?.right ?? 0;
 
-  const style: any = {
+  const style: Record<string, unknown> = {
     position: 'absolute',
     borderRadius: 10,
     paddingHorizontal: 0,
   };
 
-  // Vertical alignment
   if (vertical === 'Top') {
     style.top = topInset + 80;
   } else if (vertical === 'Center') {
@@ -31,7 +47,6 @@ export const getAlignmentStyle = (
     style.bottom = Math.max(bottomInset + 16, 32);
   }
 
-  // Horizontal alignment
   if (horizontal === 'Left') {
     style.left = leftInset + 8;
     style.alignItems = 'flex-start';
@@ -46,5 +61,3 @@ export const getAlignmentStyle = (
 
   return style;
 };
-
-

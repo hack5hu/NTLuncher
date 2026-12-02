@@ -1,24 +1,14 @@
-import React, {memo, useMemo, useState} from 'react';
-import {
-  View,
-  Text,
-  Switch,
-  ScrollView,
-  TouchableOpacity,
-  Modal,
-  FlatList,
-} from 'react-native';
+import React, {memo, useCallback, useMemo, useState} from 'react';
+import {Modal, ScrollView, Text, TouchableOpacity, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {styles} from './Styles';
-import {
-  SettingKey,
-  DEFAULT_SETTINGS,
-} from '../../../Constants/ConstantVar';
-import {useThemeColors} from '../../../theme';
+import {DEFAULT_SETTINGS} from '../../../Constants/ConstantVar';
 import useAppStore from '../../../Store/AppStore';
 import {AppItemProps} from '../../../Type';
-import {useSettings} from './useSettings';
+import {useThemeColors} from '../../../theme';
+import SettingOptionRow from '../../molecules/SettingOptionRow/SettingOptionRow';
+import {styles} from './Styles';
 import {getSettingsSections, SettingOption} from './settingsConfig';
+import {useSettings} from './useSettings';
 
 const DEFAULT_PACKAGE_LABELS: Record<string, string> = {
   AppDrawer: 'App Drawer',
@@ -48,208 +38,35 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     handleChange,
   } = useSettings(visible);
 
-  const apps: AppItemProps[] = useAppStore(state => state.apps) || [];
+  const rawApps = useAppStore(state => state.apps);
+  const apps = useMemo<AppItemProps[]>(() => rawApps || [], [rawApps]);
   const settingsSections = useMemo(() => getSettingsSections(), []);
   const themePalette = useThemeColors();
   const [actionStatus, setActionStatus] = useState<string | null>(null);
 
-  const getAppLabel = (pkgValue: unknown): string => {
-    if (!pkgValue) return 'Select an App';
-    const pkg = String(pkgValue);
-    const matched = apps.find(app => app.packageName === pkg);
-    if (matched) {
-      return matched.customLabel || matched.label;
+  const getAppLabel = useCallback(
+    (pkgValue: unknown): string => {
+      if (!pkgValue) return 'Select an App';
+      const pkg = String(pkgValue);
+      const matched = apps.find(app => app.packageName === pkg);
+      if (matched) return matched.customLabel || matched.label;
+      return DEFAULT_PACKAGE_LABELS[pkg] ?? pkg;
+    },
+    [apps],
+  );
+
+  const handleRunAction = useCallback(async (option: SettingOption) => {
+    if (!option.onPressAction) return;
+    setActionStatus('Refreshing...');
+    try {
+      await Promise.resolve(option.onPressAction());
+      setActionStatus('Updated');
+      setTimeout(() => setActionStatus(null), 1500);
+    } catch {
+      setActionStatus('Failed');
+      setTimeout(() => setActionStatus(null), 1500);
     }
-    return DEFAULT_PACKAGE_LABELS[pkg] ?? pkg;
-  };
-
-  const renderOption = (option: SettingOption) => {
-    const value = settingState[option.key];
-
-    switch (option.type) {
-      case 'toggle':
-        return (
-          <>
-            <View style={styles.optionLabelGroup}>
-              <Text style={[styles.optionTitle, {color: themePalette.textPrimary}]}>
-                {option.title}
-              </Text>
-              {option.subtitle ? (
-                <Text
-                  style={[
-                    styles.optionSubtitle,
-                    {color: themePalette.textSecondary},
-                  ]}>
-                  {option.subtitle}
-                </Text>
-              ) : null}
-            </View>
-            <Switch
-              value={Boolean(value)}
-              trackColor={{
-                false: themePalette.switchTrackOff,
-                true: themePalette.switchTrackOn,
-              }}
-              thumbColor={themePalette.switchThumb}
-              onValueChange={val => {
-                handleChange(option.key, val);
-                if (option.onPressAction && val) {
-                  option.onPressAction();
-                }
-              }}
-            />
-          </>
-        );
-
-      case 'picker':
-        return activePickerKey === option.key ? (
-          <FlatList
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            data={getPickerValues(option.key)}
-            keyExtractor={(item, index) => `${option.key}-${index}`}
-            contentContainerStyle={styles.pickerListContainer}
-            renderItem={({item}) => {
-              const isSelected = String(value) === String(item);
-              return (
-                <TouchableOpacity
-                  style={[
-                    styles.pickerOption,
-                    {
-                      backgroundColor: isSelected
-                        ? themePalette.chipSelected
-                        : themePalette.chip,
-                    },
-                  ]}
-                  onPress={() => handleChange(option.key, item)}>
-                  <Text
-                    style={[
-                      styles.optionValue,
-                      {
-                        color: isSelected
-                          ? themePalette.chipSelectedText
-                          : themePalette.textPrimary,
-                      },
-                      option.key === SettingKey.TEXT_SIZE && {
-                        fontSize: Number(item),
-                      },
-                    ]}>
-                    {option.key === SettingKey.TEXT_SIZE ? 'Text' : item}
-                  </Text>
-                </TouchableOpacity>
-              );
-            }}
-          />
-        ) : (
-          <TouchableOpacity
-            style={styles.pickerTriggerRow}
-            onPress={() =>
-              setActivePickerKey(prev =>
-                prev === option.key ? null : option.key,
-              )
-            }>
-            <View style={styles.optionLabelGroup}>
-              <Text style={[styles.optionTitle, {color: themePalette.textPrimary}]}>
-                {option.title}
-              </Text>
-              {option.subtitle ? (
-                <Text
-                  style={[
-                    styles.optionSubtitle,
-                    {color: themePalette.textSecondary},
-                  ]}>
-                  {option.subtitle}
-                </Text>
-              ) : null}
-            </View>
-            <Text
-              style={[styles.optionValue, {color: themePalette.textSecondary}]}>
-              {String(value)}
-            </Text>
-          </TouchableOpacity>
-        );
-
-      case 'selector': {
-        const defaultVal = DEFAULT_SETTINGS[option.key];
-        const isModified = String(value) !== String(defaultVal);
-        return (
-          <View style={styles.pickerTriggerRow}>
-            <TouchableOpacity
-              style={styles.optionLabelGroup}
-              onPress={() => onPickGestureApp(option.key)}>
-              <Text style={[styles.optionTitle, {color: themePalette.textPrimary}]}>
-                {option.title}
-              </Text>
-            </TouchableOpacity>
-            <View style={styles.selectorRightGroup}>
-              {isModified && (
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  accessibilityLabel={`Reset ${option.title}`}
-                  style={[styles.resetChip, {backgroundColor: themePalette.chip}]}
-                  onPress={() => handleChange(option.key, defaultVal)}>
-                  <Text
-                    style={[
-                      styles.resetChipText,
-                      {color: themePalette.textPrimary},
-                    ]}>
-                    Reset
-                  </Text>
-                </TouchableOpacity>
-              )}
-              <TouchableOpacity onPress={() => onPickGestureApp(option.key)}>
-                <Text
-                  style={[styles.optionValue, {color: themePalette.textSecondary}]}
-                  numberOfLines={1}>
-                  {getAppLabel(value)}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        );
-      }
-
-      case 'action':
-        return (
-          <TouchableOpacity
-            style={styles.pickerTriggerRow}
-            disabled={actionStatus === 'Refreshing...'}
-            onPress={async () => {
-              if (!option.onPressAction) return;
-              setActionStatus('Refreshing...');
-              try {
-                await Promise.resolve(option.onPressAction());
-                setActionStatus('Updated');
-                setTimeout(() => setActionStatus(null), 1500);
-              } catch {
-                setActionStatus('Failed');
-                setTimeout(() => setActionStatus(null), 1500);
-              }
-            }}>
-            <Text style={[styles.optionTitle, {color: themePalette.textPrimary}]}>
-              {option.title}
-            </Text>
-            <Text
-              style={[styles.optionValue, {color: themePalette.textSecondary}]}>
-              {actionStatus || option.actionLabel || 'Run'}
-            </Text>
-          </TouchableOpacity>
-        );
-
-      default:
-        return (
-          <>
-            <Text style={[styles.optionTitle, {color: themePalette.textPrimary}]}>
-              {option.title}
-            </Text>
-            <Text
-              style={[styles.optionValue, {color: themePalette.textSecondary}]}>
-              {String(value)}
-            </Text>
-          </>
-        );
-    }
-  };
+  }, []);
 
   return (
     <Modal
@@ -286,7 +103,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 <Text
                   style={[
                     styles.sectionTitle,
-                    {color: themePalette.textOnWallpaper, opacity: 0.75},
+                    styles.sectionTitleOpacity,
+                    {color: themePalette.textOnWallpaper},
                   ]}>
                   {section.title}
                 </Text>
@@ -297,7 +115,19 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                   ]}>
                   {section.options.map((option, optIdx) => (
                     <View key={optIdx} style={styles.optionContainer}>
-                      {renderOption(option)}
+                      <SettingOptionRow
+                        option={option}
+                        value={settingState[option.key]}
+                        activePickerKey={activePickerKey}
+                        setActivePickerKey={setActivePickerKey}
+                        getPickerValues={getPickerValues}
+                        handleChange={handleChange}
+                        onPickGestureApp={onPickGestureApp}
+                        getAppLabel={getAppLabel}
+                        actionStatus={actionStatus}
+                        onRunAction={handleRunAction}
+                        themePalette={themePalette}
+                      />
                     </View>
                   ))}
                 </View>

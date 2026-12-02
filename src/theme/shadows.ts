@@ -1,5 +1,3 @@
-import {Platform} from 'react-native';
-
 export const Elevation = {
   NONE: 0,
   SM: 2,

@@ -13,6 +13,7 @@ export const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '400',
     marginTop: -4,
+    opacity: 0.8,
   },
   screenTimeRow: {
     flexDirection: 'row',

@@ -141,3 +141,25 @@ export const updateSystemWallpaper = async (url: string): Promise<boolean> => {
     return false;
   }
 };
+
+export const buildWallpaperStatePatch = (
+  url: string,
+  isDark: boolean,
+  date: Date = new Date(),
+): Record<string, boolean | number | string> => ({
+  wallpaperUrl: url,
+  dailyNewWallpaper: true,
+  lastWallpaperDate: getTodayDateKey(date),
+  lastWallpaperTheme: isDark ? 'dark' : 'light',
+});
+
+export const refreshAndApplyWallpaper = async (
+  isDark: boolean,
+  currentUrl: string,
+  setSettingState: (patch: Record<string, boolean | number | string>) => void,
+): Promise<void> => {
+  const url = await fetchRandomDailyWallpaper(isDark, currentUrl);
+  if (!url) throw new Error('Unable to fetch wallpaper');
+  setSettingState(buildWallpaperStatePatch(url, isDark));
+  updateSystemWallpaper(url);
+};

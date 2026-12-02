@@ -16,5 +16,11 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     marginHorizontal: 20,
   },
+  hiddenOverlay: {
+    opacity: 0,
+  },
+  visibleOverlay: {
+    opacity: 1,
+  },
 });
 
