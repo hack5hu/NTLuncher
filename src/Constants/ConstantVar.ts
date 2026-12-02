@@ -1,4 +1,4 @@
-import {AppLanguage} from '@/localization';
+import {AppLanguage} from '@/localization/types';
 
 export const TEXT_SIZE_RANGE = {
   MIN: 12,

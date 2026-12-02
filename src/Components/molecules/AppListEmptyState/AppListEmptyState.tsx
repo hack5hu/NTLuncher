@@ -21,7 +21,7 @@ const AppListEmptyState: React.FC<AppListEmptyStateProps> = ({
     if (!trimmed) return;
     Linking.openURL(
       `https://www.google.com/search?q=${encodeURIComponent(trimmed)}`,
-    ).catch(err => console.error('Web search error:', err));
+    ).catch(err => console.warn('Web search error:', err));
   };
 
   return (

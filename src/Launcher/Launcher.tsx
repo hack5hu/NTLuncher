@@ -46,6 +46,7 @@ const LauncherScreen: React.FC = () => {
       <WallpaperBackground />
 
       <TouchableWithoutFeedback
+        testID="home-bg-touch"
         onPress={handleHomeBackgroundPress}
         onLongPress={openSettings}
         delayLongPress={500}>

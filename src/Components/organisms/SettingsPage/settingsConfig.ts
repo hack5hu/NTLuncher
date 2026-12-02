@@ -1,15 +1,7 @@
 import {NativeModules} from 'react-native';
-import {
-  SettingKey,
-  SettingOptionType,
-  WallpaperThemeKey,
-} from '@/Constants/ConstantVar';
+import {SettingKey, SettingOptionType} from '@/Constants/ConstantVar';
 import useAppStore from '@/Store/AppStore';
-import {
-  fetchRandomDailyWallpaper,
-  getTodayDateKey,
-  updateSystemWallpaper,
-} from '@/helper/wallpaperHelper';
+import {refreshAndApplyWallpaper} from '@/helper/wallpaperHelper';
 import {LocaleKey} from '@/localization';
 import {isDarkThemeMode} from '@/theme';
 
@@ -36,21 +28,11 @@ const SWIPE_GESTURE_OPTIONS: Array<{titleKey: LocaleKey; key: SettingKey}> = [
 
 const refreshWallpaperNow = async () => {
   const {settingState, setSettingState} = useAppStore.getState();
-  const isDark = isDarkThemeMode(settingState.themeMode);
-  const url = await fetchRandomDailyWallpaper(
-    isDark,
+  await refreshAndApplyWallpaper(
+    isDarkThemeMode(settingState.themeMode),
     String(settingState.wallpaperUrl || ''),
+    setSettingState,
   );
-  if (!url) throw new Error('Unable to fetch wallpaper');
-  setSettingState({
-    wallpaperUrl: url,
-    dailyNewWallpaper: true,
-    lastWallpaperDate: getTodayDateKey(),
-    lastWallpaperTheme: isDark
-      ? WallpaperThemeKey.DARK
-      : WallpaperThemeKey.LIGHT,
-  });
-  updateSystemWallpaper(url);
 };
 
 const requestUsagePermissionIfNeeded = async () => {
