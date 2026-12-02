@@ -12,8 +12,6 @@ export const useDateAndTime = () => {
   const [hasUsagePermission, setHasUsagePermission] = useState<boolean>(true);
   const {settingState} = useAppStore();
 
-  const isAmoled = settingState.themeMode === 'Amoled';
-  const isDark = settingState.themeMode === 'Dark' || isAmoled;
   const showScreenTime = Boolean(settingState.screenTime);
   const use24Hour = settingState.clock24Hour !== false;
 

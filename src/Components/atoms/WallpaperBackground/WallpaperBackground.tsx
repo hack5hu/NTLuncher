@@ -18,6 +18,7 @@ const WallpaperBackground = () => {
       {wallpaperUrl ? (
         <>
           <Image
+            testID="wallpaper-image"
             key={String(wallpaperUrl)}
             source={{uri: String(wallpaperUrl)}}
             style={StyleSheet.absoluteFill}

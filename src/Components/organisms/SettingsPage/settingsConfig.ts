@@ -1,11 +1,8 @@
 import {NativeModules} from 'react-native';
-import {SettingKey, ThemeMode} from '../../../Constants/ConstantVar';
+import {SettingKey} from '../../../Constants/ConstantVar';
 import useAppStore from '../../../Store/AppStore';
-import {
-  fetchRandomDailyWallpaper,
-  getTodayDateKey,
-  updateSystemWallpaper,
-} from '../../../helper/wallpaperHelper';
+import {isDarkTheme} from '../../../theme';
+import {refreshAndApplyWallpaper} from '../../../helper/wallpaperHelper';
 
 export interface SettingOption {
   title: string;
@@ -21,25 +18,13 @@ export interface SettingsSection {
   options: SettingOption[];
 }
 
-const refreshWallpaperNow = async () => {
+const refreshWallpaperNow = () => {
   const {settingState, setSettingState} = useAppStore.getState();
-  const isDark =
-    settingState.themeMode === ThemeMode.DARK ||
-    settingState.themeMode === ThemeMode.AMOLED;
-  const url = await fetchRandomDailyWallpaper(
-    isDark,
+  return refreshAndApplyWallpaper(
+    isDarkTheme(settingState.themeMode),
     String(settingState.wallpaperUrl || ''),
+    setSettingState,
   );
-  if (!url) {
-    throw new Error('Unable to fetch wallpaper');
-  }
-  setSettingState({
-    wallpaperUrl: url,
-    dailyNewWallpaper: true,
-    lastWallpaperDate: getTodayDateKey(),
-    lastWallpaperTheme: isDark ? 'dark' : 'light',
-  });
-  updateSystemWallpaper(url);
 };
 
 export const getSettingsSections = (): SettingsSection[] => [

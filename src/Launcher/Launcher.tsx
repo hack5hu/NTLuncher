@@ -36,12 +36,18 @@ const LauncherScreen: React.FC = () => {
     handleHomeBackgroundPress,
   } = useLauncher();
 
+  const visibilityStyle =
+    isAppListVisible || isSettingsModalVisible
+      ? styles.hiddenOverlay
+      : styles.visibleOverlay;
+
   return (
     <View style={styles.container} {...panResponder.panHandlers}>
       <WallpaperBackground />
 
       {/* Long press to open settings; double tap to lock screen */}
       <TouchableWithoutFeedback
+        testID="home-bg-touch"
         onPress={handleHomeBackgroundPress}
         onLongPress={openSettings}
         delayLongPress={500}>
@@ -55,7 +61,7 @@ const LauncherScreen: React.FC = () => {
           style={[
             styles.dateTimeContainer,
             dateTimeAlignment,
-            {opacity: isAppListVisible || isSettingsModalVisible ? 0 : 1},
+            visibilityStyle,
           ]}>
           <DateAndTime />
         </View>
@@ -66,7 +72,7 @@ const LauncherScreen: React.FC = () => {
         style={[
           styles.bottomContainer,
           alignmentStyle,
-          {opacity: isAppListVisible || isSettingsModalVisible ? 0 : 1},
+          visibilityStyle,
         ]}>
         <FlatList
           data={visibleHomeApps}

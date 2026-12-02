@@ -39,6 +39,9 @@ export const styles = StyleSheet.create({
     marginBottom: 8,
     paddingHorizontal: 4,
   },
+  sectionTitleOpacity: {
+    opacity: 0.75,
+  },
   sectionCard: {
     borderRadius: 14,
     paddingHorizontal: 14,

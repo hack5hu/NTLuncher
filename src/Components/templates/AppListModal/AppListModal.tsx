@@ -2,17 +2,17 @@ import React, {memo} from 'react';
 import {
   Animated,
   FlatList,
-  Linking,
   Modal,
   RefreshControl,
-  View,
+  Text,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  Text,
+  View,
 } from 'react-native';
-import {useThemeColors} from '../../../theme';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {useThemeColors} from '../../../theme';
 import InputBox from '../../atoms/InputBox/InputBox';
+import AppListEmptyState from '../../molecules/AppListEmptyState/AppListEmptyState';
 import AppListItem from '../../molecules/AppListItem/AppListItem';
 import AppItemActions from '../../organisms/AppItemActions/AppItemActions';
 import {styles} from './Styles';
@@ -27,6 +27,8 @@ const AppListModal: React.FC<AppListModalProps> = ({
   fromSettingsModal = false,
   initialShowHidden = false,
 }) => {
+  const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
   const {
     searchQuery,
     setSearchQuery,
@@ -62,17 +64,6 @@ const AppListModal: React.FC<AppListModalProps> = ({
     initialShowHidden,
   );
 
-  const insets = useSafeAreaInsets();
-  const colors = useThemeColors();
-
-  const openWebSearch = () => {
-    const query = searchQuery.trim();
-    if (!query) return;
-    Linking.openURL(
-      `https://www.google.com/search?q=${encodeURIComponent(query)}`,
-    ).catch(err => console.error('Web search error:', err));
-  };
-
   return (
     <Modal
       transparent={true}
@@ -89,10 +80,7 @@ const AppListModal: React.FC<AppListModalProps> = ({
         <Animated.View
           style={[
             styles.modalContainer,
-            {
-              paddingTop: insets.top,
-              transform: [{translateY}],
-            },
+            {paddingTop: insets.top, transform: [{translateY}]},
           ]}>
           {!fromSettingsModal && (
             <View
@@ -150,27 +138,10 @@ const AppListModal: React.FC<AppListModalProps> = ({
               windowSize={5}
               removeClippedSubviews
               ListEmptyComponent={
-                <View style={styles.emptyState}>
-                  <Text style={[styles.emptyStateText, {color: colors.textMuted}]}>
-                    {showHiddenApps ? 'No hidden apps' : 'No matching apps found'}
-                  </Text>
-                  {!showHiddenApps && searchQuery.trim().length > 0 && (
-                    <TouchableOpacity
-                      style={[
-                        styles.webSearchButton,
-                        {backgroundColor: colors.actionPillBg},
-                      ]}
-                      onPress={openWebSearch}>
-                      <Text
-                        style={[
-                          styles.webSearchText,
-                          {color: colors.textPrimary},
-                        ]}>
-                        Search "{searchQuery.trim()}" on Web
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
+                <AppListEmptyState
+                  showHiddenApps={showHiddenApps}
+                  searchQuery={searchQuery}
+                />
               }
               refreshControl={
                 !fromSettingsModal ? (
@@ -178,8 +149,8 @@ const AppListModal: React.FC<AppListModalProps> = ({
                     refreshing={false}
                     onRefresh={handleClose}
                     progressViewOffset={-1000}
-                    colors={['transparent']}
-                    progressBackgroundColor="transparent"
+                    colors={[colors.transparent]}
+                    progressBackgroundColor={colors.transparent}
                   />
                 ) : undefined
               }

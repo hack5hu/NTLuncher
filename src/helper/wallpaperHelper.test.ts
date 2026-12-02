@@ -7,9 +7,10 @@ import {
   getTodayDateKey,
   OLAUNCHER_WALLPAPER_GIST_URL,
   pickWallpaperFromGistData,
+  refreshAndApplyWallpaper,
   resetWallpaperCache,
   updateSystemWallpaper,
-} from '../src/helper/wallpaperHelper';
+} from './wallpaperHelper';
 
 describe('wallpaperHelper - Daily Wallpaper & Edge Cases', () => {
   const sampleDate = new Date(2026, 10, 27); // Nov 27, 2026 -> month=10, day-1=26
@@ -127,6 +128,41 @@ describe('wallpaperHelper - Daily Wallpaper & Edge Cases', () => {
 
     const url = await fetchRandomDailyWallpaper(false, 'https://example.com/a.jpg');
     expect(url).toBe('https://example.com/b.jpg');
+  });
+
+  it('updateSystemWallpaper returns false on native rejection', async () => {
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    NativeModules.AppList.setWallpaper = jest.fn(() =>
+      Promise.reject(new Error('Failed')),
+    );
+    expect(await updateSystemWallpaper('https://example.com/w.jpg')).toBe(false);
+    warnSpy.mockRestore();
+  });
+
+  it('refreshAndApplyWallpaper updates state on success and throws when offline', async () => {
+    const fetchMock = (globalThis as unknown as {fetch: jest.Mock}).fetch;
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        '0_0': {light: 'https://example.com/new.jpg'},
+      }),
+    });
+    const setSettingState = jest.fn();
+    await refreshAndApplyWallpaper(false, '', setSettingState);
+    expect(setSettingState).toHaveBeenCalledWith(
+      expect.objectContaining({
+        wallpaperUrl: 'https://example.com/new.jpg',
+        dailyNewWallpaper: true,
+      }),
+    );
+
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    resetWallpaperCache();
+    fetchMock.mockRejectedValue(new Error('Offline'));
+    await expect(
+      refreshAndApplyWallpaper(false, '', setSettingState),
+    ).rejects.toThrow('Unable to fetch wallpaper');
+    warnSpy.mockRestore();
   });
 });
 
