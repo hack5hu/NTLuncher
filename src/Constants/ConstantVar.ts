@@ -75,6 +75,7 @@ export const SCREEN_TIME_LIMIT_OPTIONS = [
 
 export enum SettingKey {
   IS_DEFAULT_LAUNCHER = 'isDefaultLauncher',
+  CHECK_UPDATES = 'checkUpdates',
   APPS_ON_HOME_SCREEN = 'appsOnHomeScreen',
   SHOW_DATE_TIME = 'showDateTime',
   APP_ALIGNMENT_HORIZONTAL = 'appAlignmentHorizontal',
@@ -109,6 +110,7 @@ export enum SettingKey {
 
 export const DEFAULT_SETTINGS: Record<SettingKey, boolean | number | string> = {
   [SettingKey.IS_DEFAULT_LAUNCHER]: false,
+  [SettingKey.CHECK_UPDATES]: '',
   [SettingKey.APPS_ON_HOME_SCREEN]: 8,
   [SettingKey.SHOW_DATE_TIME]: true,
   [SettingKey.APP_ALIGNMENT_HORIZONTAL]: AppAlignmentHorizontal.RIGHT,

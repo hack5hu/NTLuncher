@@ -7,7 +7,8 @@ import {
   SettingOptionType,
 } from '@/Constants/ConstantVar';
 import useAppStore from '@/Store/AppStore';
-import {LANGUAGE_OPTIONS, useLocale} from '@/localization';
+import {AppLanguage, LANGUAGE_OPTIONS, useLocale} from '@/localization';
+import {EN_STRINGS} from '@/localization/translations/en';
 import {responsiveSize, useThemeColors} from '@/theme';
 import {SettingOption} from 'organism/SettingsPage/settingsConfig';
 import {styles} from 'organism/SettingsPage/Styles';
@@ -80,13 +81,17 @@ const SettingOptionRow: React.FC<SettingOptionRowProps> = ({
   onTogglePicker, onChangeValue, onPickGestureApp, onRunAction,
 }) => {
   const colors = useThemeColors();
-  const {t} = useLocale();
+  const {language, t} = useLocale();
   const storedTextSize = useAppStore(state => state.settingState?.textSize);
   const delta = Math.max(-4, Math.min(8, (Number(storedTextSize) || 16) - 16));
   const titleSize = responsiveSize(15 + delta);
   const subtitleSize = responsiveSize(12 + Math.round(delta * 0.75));
   const valueSize = responsiveSize(14 + Math.round(delta * 0.75));
-  const title = t(option.titleKey);
+  const translatedTitle = t(option.titleKey);
+  const title =
+    option.key === SettingKey.LANGUAGE && language !== AppLanguage.EN
+      ? `${EN_STRINGS[option.titleKey]} / ${translatedTitle}`
+      : translatedTitle;
   const subtitle = option.subtitleKey ? t(option.subtitleKey) : undefined;
 
   switch (option.type) {
@@ -223,13 +228,14 @@ const SettingOptionRow: React.FC<SettingOptionRowProps> = ({
           style={styles.pickerTriggerRow}
           disabled={actionStatus === ActionStatus.REFRESHING}
           onPress={() => onRunAction(option)}>
-          <Text
-            style={[
-              styles.optionTitle,
-              {color: colors.textPrimary, fontSize: titleSize},
-            ]}>
-            {title}
-          </Text>
+          {renderOptionLabel(
+            title,
+            colors.textPrimary,
+            subtitle,
+            colors.textSecondary,
+            titleSize,
+            subtitleSize,
+          )}
           <Text
             style={[
               styles.optionValue,

@@ -1,9 +1,10 @@
 import React from 'react';
-import {NativeModules} from 'react-native';
+import {Alert, Linking, NativeModules} from 'react-native';
 import {act, fireEvent, render, waitFor} from '@testing-library/react-native';
 import useAppStore from '../../../Store/AppStore';
 import {DEFAULT_SETTINGS, SettingKey, ThemeMode} from '../../../Constants/ConstantVar';
 import * as wallpaperHelper from '../../../helper/wallpaperHelper';
+import * as updateHelper from '../../../helper/updateHelper';
 import SettingsPage from './SettingsPage';
 
 describe('SettingsPage (RNTL - Full Coverage & Edge Cases)', () => {
@@ -93,5 +94,57 @@ describe('SettingsPage (RNTL - Full Coverage & Edge Cases)', () => {
     expect(getByText('Failed')).toBeTruthy();
 
     refreshSpy.mockRestore();
+  });
+
+  it('checks GitHub Releases on Check for updates press and prompts when update is available', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(jest.fn());
+    const linkSpy = jest
+      .spyOn(Linking, 'openURL')
+      .mockImplementation(() => Promise.resolve());
+    const updateSpy = jest
+      .spyOn(updateHelper, 'checkForAppUpdate')
+      .mockResolvedValueOnce({
+        status: 'upToDate',
+        latestVersion: '1.0',
+        releaseUrl: 'https://github.com/hack5hu/NTLuncher/releases',
+      })
+      .mockResolvedValueOnce({
+        status: 'available',
+        latestVersion: 'v1.1.0',
+        releaseUrl: 'https://github.com/hack5hu/NTLuncher/releases/tag/v1.1.0',
+        downloadUrl: 'https://example.com/app-arm64.apk',
+      });
+
+    const {getByText} = await render(
+      <SettingsPage
+        visible={true}
+        closeSettingsModal={jest.fn()}
+        onPickGestureApp={jest.fn()}
+      />,
+    );
+
+    await act(async () => {
+      await fireEvent.press(getByText('Check for updates'));
+    });
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Up to date',
+      'You are already running the latest version (v1.0).',
+    );
+
+    await act(async () => {
+      await fireEvent.press(getByText('Check for updates'));
+    });
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Update available (v1.1.0)',
+      'A new release of NTLuncher is available on GitHub.',
+      expect.any(Array),
+    );
+    const buttons = alertSpy.mock.calls[1]?.[2] as Array<{onPress?: () => void}>;
+    buttons?.[1]?.onPress?.();
+    expect(linkSpy).toHaveBeenCalledWith('https://example.com/app-arm64.apk');
+
+    alertSpy.mockRestore();
+    linkSpy.mockRestore();
+    updateSpy.mockRestore();
   });
 });

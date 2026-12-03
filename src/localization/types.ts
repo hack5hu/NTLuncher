@@ -46,7 +46,7 @@ export const LANGUAGE_OPTIONS: LanguageOption[] = [
   {code: AppLanguage.JA, label: '日本語 (Japanese)'},
   {code: AppLanguage.KO, label: '한국어 (Korean)'},
   {code: AppLanguage.ZH, label: '中文 (Chinese)'},
-  {code: AppLanguage.ID, label: 'Bahasa Indonesia'},
+  {code: AppLanguage.ID, label: 'Bahasa Indonesia (Indonesian)'},
 ];
 
 export interface LocaleStrings {
@@ -125,6 +125,14 @@ export interface LocaleStrings {
   notifications: string;
   playStore: string;
   appInfo: string;
+  checkForUpdates: string;
+  checkForUpdatesSub: string;
+  check: string;
+  upToDate: string;
+  upToDateMsg: string;
+  updateAvailable: string;
+  updateAvailableMsg: string;
+  openRelease: string;
   share: string;
   rate: string;
   privacy: string;

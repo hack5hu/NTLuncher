@@ -2,6 +2,7 @@ import {NativeModules} from 'react-native';
 import {SettingKey, SettingOptionType} from '@/Constants/ConstantVar';
 import useAppStore from '@/Store/AppStore';
 import {refreshAndApplyWallpaper} from '@/helper/wallpaperHelper';
+import {checkForAppUpdate} from '@/helper/updateHelper';
 import {LocaleKey} from '@/localization';
 import {isDarkThemeMode} from '@/theme';
 
@@ -11,7 +12,7 @@ export interface SettingOption {
   key: SettingKey;
   type: SettingOptionType;
   actionLabelKey?: LocaleKey;
-  onPressAction?: () => void | Promise<void>;
+  onPressAction?: () => void | Promise<unknown>;
 }
 
 export interface SettingsSection {
@@ -67,6 +68,14 @@ export const getSettingsSections = (): SettingsSection[] => [
         titleKey: 'language',
         key: SettingKey.LANGUAGE,
         type: SettingOptionType.PICKER,
+      },
+      {
+        titleKey: 'checkForUpdates',
+        subtitleKey: 'checkForUpdatesSub',
+        key: SettingKey.CHECK_UPDATES,
+        type: SettingOptionType.ACTION,
+        actionLabelKey: 'check',
+        onPressAction: () => checkForAppUpdate(),
       },
     ],
   },

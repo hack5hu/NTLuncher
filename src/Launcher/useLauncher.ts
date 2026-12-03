@@ -151,15 +151,16 @@ export const useLauncher = () => {
 
   const launchApp = useCallback((item: AppItemProps) => {
     if (!item?.packageName) return;
+    Keyboard.dismiss();
     if (item.isNew) useAppStore.getState().clearNewAppFlag(item.packageName);
     AppList.launchApp(item.packageName);
   }, []);
 
   const toggleModal = useCallback(
     (open: boolean) => {
+      Keyboard.dismiss();
       setIsLauncherAppModalVisible(open);
       setAppListVisible(open);
-      if (open) Keyboard.dismiss();
     },
     [setAppListVisible],
   );

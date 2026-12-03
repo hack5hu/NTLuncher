@@ -1,5 +1,6 @@
 import React, {memo, useCallback, useMemo, useState} from 'react';
 import {
+  Alert,
   Linking,
   Modal,
   ScrollView,
@@ -15,6 +16,11 @@ import {
   GestureActionTarget,
   SettingKey,
 } from '@/Constants/ConstantVar';
+import {
+  APP_VERSION,
+  GITHUB_REPO_URL,
+  UpdateCheckResult,
+} from '@/helper/updateHelper';
 import useAppStore from '@/Store/AppStore';
 import {AppItemProps} from '@/Type';
 import {useLocale} from '@/localization';
@@ -57,7 +63,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   const settingsSections = useMemo(() => getSettingsSections(), []);
   const themePalette = useThemeColors();
   const {t} = useLocale();
-  const [actionStatus, setActionStatus] = useState<ActionStatus | null>(null);
+  const [actionState, setActionState] = useState<{
+    key: SettingKey;
+    status: ActionStatus;
+  } | null>(null);
   const textSizeDelta = Math.max(
     -4,
     Math.min(8, (Number(settingState.textSize) || 16) - 16),
@@ -85,18 +94,52 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     [setActivePickerKey],
   );
 
-  const handleRunAction = useCallback(async (option: SettingOption) => {
-    if (!option.onPressAction) return;
-    setActionStatus(ActionStatus.REFRESHING);
-    try {
-      await Promise.resolve(option.onPressAction());
-      setActionStatus(ActionStatus.UPDATED);
-      setTimeout(() => setActionStatus(null), 1500);
-    } catch {
-      setActionStatus(ActionStatus.FAILED);
-      setTimeout(() => setActionStatus(null), 1500);
-    }
-  }, []);
+  const handleRunAction = useCallback(
+    async (option: SettingOption) => {
+      if (!option.onPressAction) return;
+      setActionState({key: option.key, status: ActionStatus.REFRESHING});
+      try {
+        const result = await Promise.resolve(option.onPressAction());
+        if (option.key === SettingKey.CHECK_UPDATES && result) {
+          const update = result as UpdateCheckResult;
+          if (update.status === 'error') {
+            setActionState({key: option.key, status: ActionStatus.FAILED});
+            setTimeout(() => setActionState(null), 1500);
+            return;
+          }
+          setActionState(null);
+          if (update.status === 'available') {
+            Alert.alert(
+              t('updateAvailable', {version: update.latestVersion}),
+              t('updateAvailableMsg'),
+              [
+                {text: t('cancel'), style: 'cancel'},
+                {
+                  text: t('openRelease'),
+                  onPress: () =>
+                    Linking.openURL(
+                      update.downloadUrl || update.releaseUrl,
+                    ).catch(() => {}),
+                },
+              ],
+            );
+          } else {
+            Alert.alert(
+              t('upToDate'),
+              t('upToDateMsg', {version: APP_VERSION}),
+            );
+          }
+          return;
+        }
+        setActionState({key: option.key, status: ActionStatus.UPDATED});
+        setTimeout(() => setActionState(null), 1500);
+      } catch {
+        setActionState({key: option.key, status: ActionStatus.FAILED});
+        setTimeout(() => setActionState(null), 1500);
+      }
+    },
+    [t],
+  );
 
   return (
     <Modal
@@ -117,10 +160,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     responsiveHeight(28),
                   )
                 : responsiveHeight(12),
-            paddingBottom: Math.max(
-              insets.bottom + responsiveHeight(12),
-              responsiveHeight(24),
-            ),
+            paddingBottom: Math.max(insets.bottom, responsiveHeight(12)),
           },
         ]}>
         <View
@@ -185,7 +225,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                         value={settingState[option.key] ?? DEFAULT_SETTINGS[option.key]}
                         isPickerActive={activePickerKey === option.key}
                         pickerValues={getPickerValues(option.key)}
-                        actionStatus={actionStatus}
+                        actionStatus={
+                          actionState?.key === option.key
+                            ? actionState.status
+                            : null
+                        }
                         getAppLabel={getAppLabel}
                         onTogglePicker={handleTogglePicker}
                         onChangeValue={handleChange}
@@ -234,9 +278,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 <TouchableOpacity
                   accessibilityRole="button"
                   onPress={() =>
-                    Linking.openURL(
-                      'https://github.com/tanujnotes/olauncher/blob/main/PRIVACY.md',
-                    ).catch(() => {})
+                    Linking.openURL(GITHUB_REPO_URL).catch(() => {})
                   }>
                   <Text
                     style={[

@@ -2,11 +2,14 @@ import React from 'react';
 import {fireEvent, render} from '@testing-library/react-native';
 import {
   ActionStatus,
+  DEFAULT_SETTINGS,
   GestureActionTarget,
   SettingKey,
   SettingOptionType,
   ThemeMode,
 } from '@/Constants/ConstantVar';
+import useAppStore from '@/Store/AppStore';
+import {AppLanguage} from '@/localization';
 import SettingOptionRow from './SettingOptionRow';
 
 describe('SettingOptionRow (RNTL)', () => {
@@ -127,5 +130,36 @@ describe('SettingOptionRow (RNTL)', () => {
     expect(getByText('Text (14)')).toBeTruthy();
     expect(getByText('Text (16)')).toBeTruthy();
     expect(getByText('Text (20)')).toBeTruthy();
+  });
+
+  it('shows English + selected language only for the Language option when non-English is active', async () => {
+    useAppStore.setState({
+      settingState: {...DEFAULT_SETTINGS, [SettingKey.LANGUAGE]: AppLanguage.HI},
+    });
+    const {getByText, rerender} = await render(
+      <SettingOptionRow
+        {...baseProps}
+        option={{
+          titleKey: 'language',
+          key: SettingKey.LANGUAGE,
+          type: SettingOptionType.PICKER,
+        }}
+        value={AppLanguage.HI}
+      />,
+    );
+    expect(getByText('Language / भाषा')).toBeTruthy();
+
+    await rerender(
+      <SettingOptionRow
+        {...baseProps}
+        option={{
+          titleKey: 'themeMode',
+          key: SettingKey.THEME_MODE,
+          type: SettingOptionType.PICKER,
+        }}
+        value={ThemeMode.LIGHT}
+      />,
+    );
+    expect(getByText('थीम')).toBeTruthy();
   });
 });

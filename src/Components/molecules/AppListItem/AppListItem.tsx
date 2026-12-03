@@ -40,6 +40,7 @@ const AppListItem: React.FC<AppListProps> = ({
       resolveHorizontalAlignment(horizontalAlign ?? appAlignmentHorizontal),
     [horizontalAlign, appAlignmentHorizontal],
   );
+  const dotOnLeft = textAlign === 'right';
 
   return (
     <TouchableOpacity
@@ -58,9 +59,10 @@ const AppListItem: React.FC<AppListProps> = ({
               textAlign,
             },
           ]}>
+          {dotOnLeft && hasNotificationDot ? '• ' : ''}
           {prefix}
           {item.customLabel || item.label}
-          {hasNotificationDot ? ' •' : ''}
+          {!dotOnLeft && hasNotificationDot ? ' •' : ''}
         </Text>
       </View>
     </TouchableOpacity>

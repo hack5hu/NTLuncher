@@ -18,8 +18,7 @@ export const styles = StyleSheet.create({
     width: '100%',
     flex: 1,
     backgroundColor: LauncherThemes.Light.transparent,
-    paddingTop: responsiveHeight(12),
-    paddingBottom: responsiveHeight(16),
+    paddingTop: responsiveHeight(8),
     paddingHorizontal: responsiveWidth(8),
   },
   headerRow: {

@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Animated,
+  AppState,
   Dimensions,
   FlatList,
   Keyboard,
@@ -80,12 +81,32 @@ export const useAppListModal = (
       return () => clearTimeout(timer);
     }
     if (!isModalVisible) {
+      Keyboard.dismiss();
       setSearchQuery('');
       closeActions();
       setShowHiddenApps(false);
       setKeyboardHeight(0);
     }
   }, [isModalVisible, settingState.autoShowKeyboard, closeActions]);
+
+  useEffect(() => {
+    if (!isModalVisible || !settingState.autoShowKeyboard) return;
+    let focusTimer: ReturnType<typeof setTimeout> | null = null;
+    const sub = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active' && !isRenamingRef.current) {
+        if (focusTimer) clearTimeout(focusTimer);
+        focusTimer = setTimeout(() => {
+          if (!isRenamingRef.current) {
+            inputRef.current?.focus();
+          }
+        }, 250);
+      }
+    });
+    return () => {
+      if (focusTimer) clearTimeout(focusTimer);
+      sub.remove();
+    };
+  }, [isModalVisible, settingState.autoShowKeyboard]);
 
   useEffect(() => {
     const showEvent =

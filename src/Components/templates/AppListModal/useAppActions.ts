@@ -1,5 +1,5 @@
 import {useCallback, useMemo, useState} from 'react';
-import {NativeModules} from 'react-native';
+import {Keyboard, NativeModules} from 'react-native';
 import useAppStore from '@/Store/AppStore';
 import {AppItemProps} from '@/Type';
 import {getAppKey} from './useAppQuery';
@@ -48,6 +48,7 @@ export const useAppActions = () => {
 
   const handleInfo = useCallback((item: AppItemProps) => {
     if (!item?.packageName) return;
+    Keyboard.dismiss();
     try {
       if (item.isWorkApp && AppList?.openAppSettingsForProfile) {
         AppList.openAppSettingsForProfile(item.packageName, true);
@@ -63,6 +64,7 @@ export const useAppActions = () => {
 
   const handleDelete = useCallback(async (item: AppItemProps) => {
     if (!item?.packageName) return;
+    Keyboard.dismiss();
     try {
       await AppList.uninstallApp(item.packageName);
     } catch (error) {
