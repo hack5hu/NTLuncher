@@ -1,5 +1,10 @@
 import {StyleSheet} from 'react-native';
-import {LauncherThemes} from '../../../theme';
+import {
+  LauncherThemes,
+  responsiveHeight,
+  responsiveSize,
+  responsiveWidth,
+} from '@/theme';
 
 export const styles = StyleSheet.create({
   modalContainer: {
@@ -7,67 +12,67 @@ export const styles = StyleSheet.create({
     backgroundColor: LauncherThemes.Light.transparent,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: responsiveWidth(12),
   },
   modalContent: {
     width: '100%',
     flex: 1,
     backgroundColor: LauncherThemes.Light.transparent,
-    paddingTop: 12,
-    paddingBottom: 16,
-    paddingHorizontal: 8,
+    paddingTop: responsiveHeight(12),
+    paddingBottom: responsiveHeight(16),
+    paddingHorizontal: responsiveWidth(8),
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 16,
+    marginBottom: responsiveHeight(16),
   },
   headerTitle: {
-    fontSize: 22,
+    fontSize: responsiveSize(22),
     fontWeight: '700',
     letterSpacing: -0.3,
   },
   section: {
-    marginBottom: 20,
+    marginBottom: responsiveHeight(20),
   },
   sectionTitle: {
-    fontSize: 13,
+    fontSize: responsiveSize(13),
     fontWeight: '600',
     textTransform: 'uppercase',
     letterSpacing: 0.8,
-    marginBottom: 8,
-    paddingHorizontal: 4,
+    marginBottom: responsiveHeight(8),
+    paddingHorizontal: responsiveWidth(4),
   },
   sectionTitleOpacity: {
     opacity: 0.75,
   },
   sectionCard: {
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 4,
+    borderRadius: responsiveSize(14),
+    paddingHorizontal: responsiveWidth(14),
+    paddingVertical: responsiveHeight(4),
   },
   optionContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 13,
+    paddingVertical: responsiveHeight(13),
   },
   optionTitle: {
-    fontSize: 15,
+    fontSize: responsiveSize(15),
     fontWeight: '500',
   },
   optionLabelGroup: {
     flex: 1,
-    paddingRight: 12,
+    paddingRight: responsiveWidth(12),
   },
   optionSubtitle: {
-    fontSize: 12,
-    lineHeight: 16,
-    marginTop: 3,
+    fontSize: responsiveSize(12),
+    lineHeight: responsiveSize(16),
+    marginTop: responsiveHeight(3),
   },
   optionValue: {
-    fontSize: 14,
+    fontSize: responsiveSize(14),
     fontWeight: '500',
   },
   pickerTriggerRow: {
@@ -79,42 +84,42 @@ export const styles = StyleSheet.create({
   selectorRightGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: responsiveWidth(8),
   },
   resetChip: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
+    paddingHorizontal: responsiveWidth(8),
+    paddingVertical: responsiveHeight(4),
+    borderRadius: responsiveSize(8),
   },
   resetChipText: {
-    fontSize: 12,
+    fontSize: responsiveSize(12),
     fontWeight: '600',
   },
   pickerListContainer: {
-    paddingVertical: 6,
+    paddingVertical: responsiveHeight(6),
   },
   pickerOption: {
-    marginRight: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 10,
+    marginRight: responsiveWidth(8),
+    paddingVertical: responsiveHeight(8),
+    paddingHorizontal: responsiveWidth(14),
+    borderRadius: responsiveSize(10),
   },
   actionsFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 12,
-    gap: 10,
+    marginTop: responsiveHeight(12),
+    gap: responsiveWidth(10),
   },
   actionButton: {
     flex: 1,
-    paddingVertical: 13,
-    borderRadius: 12,
+    paddingVertical: responsiveHeight(13),
+    borderRadius: responsiveSize(12),
     alignItems: 'center',
     justifyContent: 'center',
   },
   actionButtonText: {
-    fontSize: 15,
+    fontSize: responsiveSize(15),
     fontWeight: '600',
   },
 });

@@ -1,197 +1,150 @@
 import {NativeModules} from 'react-native';
-import {SettingKey} from '../../../Constants/ConstantVar';
-import useAppStore from '../../../Store/AppStore';
-import {isDarkTheme} from '../../../theme';
-import {refreshAndApplyWallpaper} from '../../../helper/wallpaperHelper';
+import {SettingKey, SettingOptionType} from '@/Constants/ConstantVar';
+import useAppStore from '@/Store/AppStore';
+import {refreshAndApplyWallpaper} from '@/helper/wallpaperHelper';
+import {LocaleKey} from '@/localization';
+import {isDarkThemeMode} from '@/theme';
 
 export interface SettingOption {
-  title: string;
-  subtitle?: string;
+  titleKey: LocaleKey;
+  subtitleKey?: LocaleKey;
   key: SettingKey;
-  type: 'toggle' | 'text' | 'number' | 'picker' | 'selector' | 'action';
-  actionLabel?: string;
+  type: SettingOptionType;
+  actionLabelKey?: LocaleKey;
   onPressAction?: () => void | Promise<void>;
 }
 
 export interface SettingsSection {
-  title: string;
+  titleKey: LocaleKey;
   options: SettingOption[];
 }
 
-const refreshWallpaperNow = () => {
+const SWIPE_GESTURE_OPTIONS: Array<{titleKey: LocaleKey; key: SettingKey}> = [
+  {titleKey: 'swipeUp', key: SettingKey.SWIPE_UP},
+  {titleKey: 'swipeDown', key: SettingKey.SWIPE_DOWN},
+  {titleKey: 'swipeLeft', key: SettingKey.SWIPE_LEFT},
+  {titleKey: 'swipeRight', key: SettingKey.SWIPE_RIGHT},
+];
+
+const refreshWallpaperNow = async () => {
   const {settingState, setSettingState} = useAppStore.getState();
-  return refreshAndApplyWallpaper(
-    isDarkTheme(settingState.themeMode),
+  await refreshAndApplyWallpaper(
+    isDarkThemeMode(settingState.themeMode),
     String(settingState.wallpaperUrl || ''),
     setSettingState,
   );
 };
 
+const requestUsagePermissionIfNeeded = async () => {
+  try {
+    const res = await NativeModules.AppList?.getScreenTime?.();
+    const parsed = res ? JSON.parse(res) : null;
+    if (!parsed?.hasPermission) {
+      NativeModules.AppList?.openDigitalWellbeingOrUsageSettings?.();
+    }
+  } catch {
+    NativeModules.AppList?.openDigitalWellbeingOrUsageSettings?.();
+  }
+};
+
 export const getSettingsSections = (): SettingsSection[] => [
   {
-    title: 'Launcher',
+    titleKey: 'sectionLauncher',
     options: [
       {
-        title: 'Set as default launcher',
-        subtitle: 'Choose this app as your default Home app.',
+        titleKey: 'setDefaultLauncher',
+        subtitleKey: 'setDefaultLauncherSub',
         key: SettingKey.IS_DEFAULT_LAUNCHER,
-        type: 'toggle',
+        type: SettingOptionType.TOGGLE,
         onPressAction: () =>
           NativeModules.AppList?.openDefaultLauncherSettings?.(),
       },
       {
-        title: 'Lock portrait',
-        subtitle: 'Keep the home screen locked in portrait orientation.',
+        titleKey: 'lockPortrait',
+        subtitleKey: 'lockPortraitSub',
         key: SettingKey.LOCK_PORTRAIT,
-        type: 'toggle',
+        type: SettingOptionType.TOGGLE,
+      },
+      {
+        titleKey: 'language',
+        key: SettingKey.LANGUAGE,
+        type: SettingOptionType.PICKER,
       },
     ],
   },
   {
-    title: 'Home Screen',
+    titleKey: 'sectionHomeScreen',
     options: [
+      {titleKey: 'appsOnHome', key: SettingKey.APPS_ON_HOME_SCREEN, type: SettingOptionType.PICKER},
+      {titleKey: 'appAlignH', key: SettingKey.APP_ALIGNMENT_HORIZONTAL, type: SettingOptionType.PICKER},
+      {titleKey: 'appAlignV', key: SettingKey.APP_ALIGNMENT_VERTICAL, type: SettingOptionType.PICKER},
       {
-        title: 'Apps on home screen',
-        key: SettingKey.APPS_ON_HOME_SCREEN,
-        type: 'picker',
-      },
-      {
-        title: 'App alignment (H)',
-        key: SettingKey.APP_ALIGNMENT_HORIZONTAL,
-        type: 'picker',
-      },
-      {
-        title: 'App alignment (V)',
-        key: SettingKey.APP_ALIGNMENT_VERTICAL,
-        type: 'picker',
-      },
-      {
-        title: 'Lock home apps',
-        subtitle: 'Prevent accidental app replacement on long press.',
+        titleKey: 'lockHomeApps',
+        subtitleKey: 'lockHomeAppsSub',
         key: SettingKey.LOCK_HOME_APPS,
-        type: 'toggle',
+        type: SettingOptionType.TOGGLE,
       },
     ],
   },
   {
-    title: 'Clock & Wellbeing',
+    titleKey: 'sectionClockWellbeing',
     options: [
+      {titleKey: 'showDateTime', key: SettingKey.SHOW_DATE_TIME, type: SettingOptionType.TOGGLE},
+      {titleKey: 'clock24Hour', key: SettingKey.CLOCK_24_HOUR, type: SettingOptionType.TOGGLE},
       {
-        title: 'Show date time',
-        key: SettingKey.SHOW_DATE_TIME,
-        type: 'toggle',
-      },
-      {
-        title: '24-hour clock',
-        key: SettingKey.CLOCK_24_HOUR,
-        type: 'toggle',
-      },
-      {
-        title: 'Screen time',
-        subtitle:
-          'Requires Usage Access permission. Enable it in Settings to view daily screen time.',
+        titleKey: 'screenTime',
+        subtitleKey: 'screenTimeSub',
         key: SettingKey.SCREEN_TIME,
-        type: 'toggle',
-        onPressAction: async () => {
-          try {
-            const res = await NativeModules.AppList?.getScreenTime?.();
-            const parsed = res ? JSON.parse(res) : null;
-            if (!parsed?.hasPermission) {
-              NativeModules.AppList?.openDigitalWellbeingOrUsageSettings?.();
-            }
-          } catch {
-            NativeModules.AppList?.openDigitalWellbeingOrUsageSettings?.();
-          }
-        },
+        type: SettingOptionType.TOGGLE,
+        onPressAction: requestUsagePermissionIfNeeded,
       },
     ],
   },
   {
-    title: 'App Drawer & Search',
+    titleKey: 'sectionDrawerSearch',
     options: [
+      {titleKey: 'autoShowKeyboard', key: SettingKey.AUTO_SHOW_KEYBOARD, type: SettingOptionType.TOGGLE},
+      {titleKey: 'autoLaunchSearch', key: SettingKey.AUTO_LAUNCH_SEARCH, type: SettingOptionType.TOGGLE},
+      {titleKey: 'drawerAlignH', key: SettingKey.MODAL_ALIGNMENT_HORIZONTAL, type: SettingOptionType.PICKER},
+      {titleKey: 'textSize', key: SettingKey.TEXT_SIZE, type: SettingOptionType.PICKER},
       {
-        title: 'Auto show keyboard',
-        key: SettingKey.AUTO_SHOW_KEYBOARD,
-        type: 'toggle',
-      },
-      {
-        title: 'Auto launch on search',
-        key: SettingKey.AUTO_LAUNCH_SEARCH,
-        type: 'toggle',
-      },
-      {
-        title: 'Drawer alignment (H)',
-        key: SettingKey.MODAL_ALIGNMENT_HORIZONTAL,
-        type: 'picker',
-      },
-      {title: 'Text size', key: SettingKey.TEXT_SIZE, type: 'picker'},
-      {
-        title: 'Icon Pack',
-        subtitle: 'Select an installed icon pack (text-only mode stays active by default).',
+        titleKey: 'iconPack',
+        subtitleKey: 'iconPackSub',
         key: SettingKey.ICON_PACK,
-        type: 'picker',
+        type: SettingOptionType.PICKER,
       },
     ],
   },
   {
-    title: 'Wallpaper & Theme',
+    titleKey: 'sectionWallpaperTheme',
     options: [
-      {title: 'Theme mode', key: SettingKey.THEME_MODE, type: 'picker'},
+      {titleKey: 'themeMode', key: SettingKey.THEME_MODE, type: SettingOptionType.PICKER},
+      {titleKey: 'dailyWallpaper', key: SettingKey.DAILY_NEW_WALLPAPER, type: SettingOptionType.TOGGLE},
+      {titleKey: 'dimWallpaper', key: SettingKey.DIM_WALLPAPER, type: SettingOptionType.TOGGLE},
       {
-        title: 'Daily new wallpaper',
-        key: SettingKey.DAILY_NEW_WALLPAPER,
-        type: 'toggle',
-      },
-      {
-        title: 'Dim wallpaper',
-        key: SettingKey.DIM_WALLPAPER,
-        type: 'toggle',
-      },
-      {
-        title: 'Change wallpaper now',
+        titleKey: 'changeWallpaperNow',
         key: SettingKey.WALLPAPER_URL,
-        type: 'action',
-        actionLabel: 'Refresh',
+        type: SettingOptionType.ACTION,
+        actionLabelKey: 'refresh',
         onPressAction: refreshWallpaperNow,
       },
-      {
-        title: 'Status bar on top',
-        key: SettingKey.STATUS_BAR_ON_TOP,
-        type: 'toggle',
-      },
+      {titleKey: 'statusBarOnTop', key: SettingKey.STATUS_BAR_ON_TOP, type: SettingOptionType.TOGGLE},
     ],
   },
   {
-    title: 'Gestures',
+    titleKey: 'sectionGestures',
     options: [
       {
-        title: 'Double tap to lock',
-        subtitle:
-          'Requires Accessibility permission. Enable this app under Accessibility settings to lock the screen.',
+        titleKey: 'doubleTapLock',
+        subtitleKey: 'doubleTapLockSub',
         key: SettingKey.DOUBLE_TAP_TO_LOCK,
-        type: 'toggle',
+        type: SettingOptionType.TOGGLE,
         onPressAction: () => NativeModules.AppList?.lockScreen?.(),
       },
-      {
-        title: 'Swipe up',
-        key: SettingKey.SWIPE_UP,
-        type: 'selector',
-      },
-      {
-        title: 'Swipe down',
-        key: SettingKey.SWIPE_DOWN,
-        type: 'selector',
-      },
-      {
-        title: 'Swipe left',
-        key: SettingKey.SWIPE_LEFT,
-        type: 'selector',
-      },
-      {
-        title: 'Swipe right',
-        key: SettingKey.SWIPE_RIGHT,
-        type: 'selector',
-      },
+      ...SWIPE_GESTURE_OPTIONS.map(opt => ({
+        ...opt,
+        type: SettingOptionType.SELECTOR,
+      })),
     ],
   },
 ];

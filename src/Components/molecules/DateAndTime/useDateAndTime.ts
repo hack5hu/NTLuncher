@@ -1,7 +1,7 @@
 import {useState, useEffect, useCallback} from 'react';
 import {NativeModules, AppState as RNAppState} from 'react-native';
-import useAppStore from '../../../Store/AppStore';
-import {useThemeColors} from '../../../theme';
+import useAppStore from '@/Store/AppStore';
+import {useThemeColors} from '@/theme';
 
 const {AppList} = NativeModules;
 

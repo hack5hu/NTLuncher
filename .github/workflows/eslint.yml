@@ -1,16 +1,23 @@
-name: PR Title Check & ESLint
+name: CI Pipeline (Lint, Typecheck, Test & Security)
 
 on:
+  push:
+    branches: ["dev", "master", "main"]
   pull_request:
-    branches: [ "dev" ]
+    branches: ["dev", "master", "main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   pr-title-check:
     name: Validate PR Title
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Check PR Title Format
-          run: |
+        run: |
           TITLE="${{ github.event.pull_request.title }}"
           if [[ ! "$TITLE" =~ ^(feat|bugFix|chore|refactor|docs|test|style|perf|ci):\ .+ ]]; then
             echo "❌ PR title does not match required format."
@@ -19,10 +26,9 @@ jobs:
           fi
           echo "✅ PR title is valid!"
 
-  eslint:
-    name: Run ESLint Scanning
+  lint-and-typecheck:
+    name: ESLint & TypeScript Check
     runs-on: ubuntu-latest
-    needs: pr-title-check
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -30,20 +36,49 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
-
-      - name: Cache Node Modules
-        uses: actions/cache@v3
-        with:
-          path: ~/.yarn
-          key: ${{ runner.os }}-node-${{ hashFiles('yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-node-
+          node-version: '22'
+          cache: 'yarn'
 
       - name: Install Dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Run ESLint Check
-        run: |
-          echo "Running ESLint..."
-          yarn eslint . --ext .js,.jsx,.ts,.tsx
+      - name: Run ESLint
+        run: yarn lint
+
+      - name: Run TypeScript Check
+        run: yarn typecheck
+
+  test:
+    name: Unit Tests (Jest & RNTL)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'yarn'
+
+      - name: Install Dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Run Jest Tests
+        run: yarn test --ci --coverage
+
+  security-audit:
+    name: Dependency Vulnerability Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'yarn'
+
+      - name: Audit Production Dependencies
+        run: yarn audit --groups dependencies --level high

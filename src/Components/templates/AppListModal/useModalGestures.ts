@@ -1,11 +1,14 @@
 import {useCallback, useMemo, useRef} from 'react';
-import {Animated, Dimensions, PanResponder} from 'react-native';
+import {
+  Animated,
+  GestureResponderEvent,
+  PanResponder,
+  PanResponderGestureState,
+} from 'react-native';
 import {
   getTwoFingerDistance,
   PINCH_SPREAD_THRESHOLD,
-} from '../../../helper/gestureHelper';
-
-const {height} = Dimensions.get('window');
+} from '@/helper/gestureHelper';
 
 interface ModalGesturesParams {
   fromSettingsModal: boolean;
@@ -58,39 +61,36 @@ export const useModalGestures = ({
     [fromSettingsModal, onSwipeRelease, translateY],
   );
 
+  const shouldStartTwoFinger = useCallback(
+    (evt: GestureResponderEvent) =>
+      !fromSettingsModal &&
+      !showHiddenApps &&
+      evt.nativeEvent.touches.length === 2,
+    [fromSettingsModal, showHiddenApps],
+  );
+
+  const shouldMoveList = useCallback(
+    (evt: GestureResponderEvent, g: PanResponderGestureState) => {
+      if (fromSettingsModal) return false;
+      if (!showHiddenApps && evt.nativeEvent.touches.length === 2) {
+        return true;
+      }
+      return (
+        scrollOffsetRef.current <= 2 &&
+        g.dy > 12 &&
+        Math.abs(g.dy) > Math.abs(g.dx) * 1.2
+      );
+    },
+    [fromSettingsModal, scrollOffsetRef, showHiddenApps],
+  );
+
   const listPanResponder = useMemo(
     () =>
       PanResponder.create({
-        onStartShouldSetPanResponder: evt =>
-          !fromSettingsModal &&
-          !showHiddenApps &&
-          evt.nativeEvent.touches.length === 2,
-        onStartShouldSetPanResponderCapture: evt =>
-          !fromSettingsModal &&
-          !showHiddenApps &&
-          evt.nativeEvent.touches.length === 2,
-        onMoveShouldSetPanResponder: (evt, g) => {
-          if (fromSettingsModal) return false;
-          if (!showHiddenApps && evt.nativeEvent.touches.length === 2) {
-            return true;
-          }
-          return (
-            scrollOffsetRef.current <= 2 &&
-            g.dy > 12 &&
-            Math.abs(g.dy) > Math.abs(g.dx) * 1.2
-          );
-        },
-        onMoveShouldSetPanResponderCapture: (evt, g) => {
-          if (fromSettingsModal) return false;
-          if (!showHiddenApps && evt.nativeEvent.touches.length === 2) {
-            return true;
-          }
-          return (
-            scrollOffsetRef.current <= 2 &&
-            g.dy > 12 &&
-            Math.abs(g.dy) > Math.abs(g.dx) * 1.2
-          );
-        },
+        onStartShouldSetPanResponder: shouldStartTwoFinger,
+        onStartShouldSetPanResponderCapture: shouldStartTwoFinger,
+        onMoveShouldSetPanResponder: shouldMoveList,
+        onMoveShouldSetPanResponderCapture: shouldMoveList,
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: evt => {
           initialPinchDistRef.current =
@@ -124,15 +124,15 @@ export const useModalGestures = ({
         },
       }),
     [
-      fromSettingsModal,
       onSwipeRelease,
-      scrollOffsetRef,
+      shouldMoveList,
+      shouldStartTwoFinger,
       showHiddenApps,
       translateY,
       unlockHiddenApps,
     ],
   );
 
-  return {dragHandlePanResponder, listPanResponder, modalHeight: height};
+  return {dragHandlePanResponder, listPanResponder};
 };
 

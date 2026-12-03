@@ -1,5 +1,15 @@
 {
   "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "atoms/*": ["src/Components/atoms/*"],
+      "molecule/*": ["src/Components/molecules/*"],
+      "organism/*": ["src/Components/organisms/*"],
+      "templates/*": ["src/Components/templates/*"]
+    }
+  },
   "include": ["**/*.ts", "**/*.tsx"],
   "exclude": ["**/node_modules", "**/Pods"]
 }

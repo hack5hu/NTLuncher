@@ -1,6 +1,6 @@
 import {Image, Text, TouchableOpacity} from 'react-native';
 import React, {memo} from 'react';
-import {useThemeColors} from '../../../theme';
+import {useThemeColors} from '@/theme';
 import {AppDetailsProps} from './Types';
 import {styles} from './Styles';
 

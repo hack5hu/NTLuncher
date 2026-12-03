@@ -7,4 +7,5 @@ export interface AppItemProps {
   isWorkApp?: boolean;
   isDualApp?: boolean;
   isHidden?: boolean;
+  isNew?: boolean;
 }

@@ -5,7 +5,7 @@ import useAppStore from '../Store/AppStore';
 import {DEFAULT_SETTINGS, ThemeMode} from '../Constants/ConstantVar';
 import {
   getThemeColors,
-  isDarkTheme,
+  isDarkThemeMode,
   LauncherThemes,
   useThemeColors,
 } from './index';
@@ -16,11 +16,11 @@ const ThemeProbe: React.FC = () => {
 };
 
 describe('theme (colors & useThemeColors)', () => {
-  it('identifies dark and AMOLED themes via isDarkTheme', () => {
-    expect(isDarkTheme(ThemeMode.LIGHT)).toBe(false);
-    expect(isDarkTheme(ThemeMode.DARK)).toBe(true);
-    expect(isDarkTheme(ThemeMode.AMOLED)).toBe(true);
-    expect(isDarkTheme(undefined)).toBe(false);
+  it('identifies dark and AMOLED themes via isDarkThemeMode', () => {
+    expect(isDarkThemeMode(ThemeMode.LIGHT)).toBe(false);
+    expect(isDarkThemeMode(ThemeMode.DARK)).toBe(true);
+    expect(isDarkThemeMode(ThemeMode.AMOLED)).toBe(true);
+    expect(isDarkThemeMode(undefined)).toBe(false);
   });
 
   it('returns matching palettes from getThemeColors with Light fallback', () => {

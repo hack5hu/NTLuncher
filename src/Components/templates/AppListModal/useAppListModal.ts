@@ -1,8 +1,15 @@
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Animated, Dimensions, Keyboard, NativeModules} from 'react-native';
-import {resolveHorizontalAlignment} from '../../../helper/getAlignmentStyle';
-import useAppStore from '../../../Store/AppStore';
-import {AppItemProps} from '../../../Type';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {
+  Animated,
+  Dimensions,
+  FlatList,
+  Keyboard,
+  TextInput,
+} from 'react-native';
+import useAppStore from '@/Store/AppStore';
+import {AppItemProps} from '@/Type';
+import {authenticateHiddenApps} from '@/helper/gestureHelper';
+import {resolveHorizontalAlignment} from '@/helper/getAlignmentStyle';
 import {useAppActions} from './useAppActions';
 import {useAppQuery} from './useAppQuery';
 import {useModalGestures} from './useModalGestures';
@@ -17,18 +24,16 @@ export const useAppListModal = (
   initialShowHidden: boolean = false,
 ) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [showHiddenApps, setShowHiddenApps] = useState<boolean>(false);
+  const [showHiddenApps, setShowHiddenApps] = useState(false);
   const translateY = useRef(new Animated.Value(height)).current;
   const {settingState} = useAppStore();
-  const inputRef = useRef<any>(null);
-  const scrollRef = useRef<any>(null);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const scrollRef = useRef<FlatList<AppItemProps>>(null);
   const scrollOffsetRef = useRef(0);
   const isClosingRef = useRef(false);
-  const lastFetchTimeRef = useRef<number>(0);
   const isUnlockingHiddenRef = useRef(false);
 
   const actions = useAppActions();
-  const {closeActions} = actions;
   const {filteredApps, fetchInstalledApps} = useAppQuery(
     searchQuery,
     showHiddenApps,
@@ -40,10 +45,8 @@ export const useAppListModal = (
     if (initialShowHidden && !fromSettingsModal) {
       setShowHiddenApps(true);
     }
-    const now = Date.now();
     const hasCachedApps = (useAppStore.getState().apps || []).length > 0;
-    if (!hasCachedApps || now - lastFetchTimeRef.current > 30000) {
-      lastFetchTimeRef.current = now;
+    if (!hasCachedApps) {
       fetchInstalledApps();
     }
     translateY.setValue(height);
@@ -54,7 +57,13 @@ export const useAppListModal = (
       mass: 0.7,
       useNativeDriver: true,
     }).start();
-  }, [isModalVisible, initialShowHidden, fromSettingsModal, translateY, fetchInstalledApps]);
+  }, [
+    isModalVisible,
+    initialShowHidden,
+    fromSettingsModal,
+    translateY,
+    fetchInstalledApps,
+  ]);
 
   useEffect(() => {
     if (isModalVisible && settingState.autoShowKeyboard && inputRef.current) {
@@ -62,10 +71,10 @@ export const useAppListModal = (
     }
     if (!isModalVisible) {
       setSearchQuery('');
-      closeActions();
+      actions.closeActions();
       setShowHiddenApps(false);
     }
-  }, [isModalVisible, settingState.autoShowKeyboard, closeActions]);
+  }, [isModalVisible, settingState.autoShowKeyboard, actions]);
 
   useEffect(() => {
     const trimmed = searchQuery.trim();
@@ -101,9 +110,7 @@ export const useAppListModal = (
       toValue: height,
       duration: 180,
       useNativeDriver: true,
-    }).start(() => {
-      closeModal();
-    });
+    }).start(() => closeModal());
   }, [closeModal, translateY]);
 
   const toggleHiddenView = useCallback(() => {
@@ -117,16 +124,11 @@ export const useAppListModal = (
     }
     isUnlockingHiddenRef.current = true;
     try {
-      const authFn = NativeModules.AppList?.authenticateUser;
-      const verified = authFn
-        ? await authFn('Hidden Apps', 'Unlock to view hidden apps')
-        : true;
+      const verified = await authenticateHiddenApps();
       if (verified) {
         actions.closeActions();
         setShowHiddenApps(true);
       }
-    } catch {
-      // Ignore canceled authentication
     } finally {
       isUnlockingHiddenRef.current = false;
     }
@@ -158,7 +160,9 @@ export const useAppListModal = (
   );
 
   const dateTimeAlignment = useMemo(
-    () => ({alignItems: resolveHorizontalAlignment(modalHorizontalAlign).alignItems}),
+    () => ({
+      alignItems: resolveHorizontalAlignment(modalHorizontalAlign).alignItems,
+    }),
     [modalHorizontalAlign],
   );
 

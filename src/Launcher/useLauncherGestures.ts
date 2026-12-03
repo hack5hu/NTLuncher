@@ -5,30 +5,77 @@ import {
   PanResponder,
   PanResponderGestureState,
 } from 'react-native';
-import {AppItemProps} from '../Type';
+import {AppItemProps} from '@/Type';
+import {GestureActionTarget, SettingKey} from '@/Constants/ConstantVar';
 import {
   getTwoFingerDistance,
   PINCH_SPREAD_THRESHOLD,
-} from '../helper/gestureHelper';
+} from '@/helper/gestureHelper';
 
 const {AppList} = NativeModules;
 
 interface LauncherGesturesParams {
+  settingState: Record<SettingKey, boolean | number | string>;
   isModalOpenRef: React.RefObject<boolean>;
-  settingState: Record<string, boolean | number | string>;
   toggleModal: (open: boolean) => void;
   launchApp: (item: AppItemProps) => void;
   unlockHiddenFromHome: () => void;
 }
 
+const handleSwipeDirection = (
+  dx: number,
+  dy: number,
+  settingState: Record<SettingKey, boolean | number | string>,
+  toggleModal: (open: boolean) => void,
+  launchApp: (item: AppItemProps) => void,
+) => {
+  const launchPkg = (pkg: string, label = 'Custom App', index = 0) =>
+    launchApp({label, packageName: pkg, index});
+
+  if (Math.abs(dy) > Math.abs(dx)) {
+    if (dy < -40) {
+      const target = String(
+        settingState.swipeUp || GestureActionTarget.APP_DRAWER,
+      );
+      return target === GestureActionTarget.APP_DRAWER
+        ? toggleModal(true)
+        : launchPkg(target);
+    }
+    if (dy > 40) {
+      const target = String(
+        settingState.swipeDown || GestureActionTarget.NOTIFICATIONS,
+      );
+      return target === GestureActionTarget.NOTIFICATIONS
+        ? AppList.expandNotifications()
+        : launchPkg(target);
+    }
+    return;
+  }
+
+  if (dx < -50) {
+    return launchPkg(
+      String(settingState.swipeLeft || GestureActionTarget.ANDROID_SETTINGS),
+      'Quick App Left',
+      1,
+    );
+  }
+  if (dx > 50) {
+    return launchPkg(
+      String(settingState.swipeRight || GestureActionTarget.PLAY_STORE),
+      'Quick App Right',
+      2,
+    );
+  }
+};
+
 export const useLauncherGestures = ({
-  isModalOpenRef,
   settingState,
+  isModalOpenRef,
   toggleModal,
   launchApp,
   unlockHiddenFromHome,
 }: LauncherGesturesParams) => {
-  const homePinchDistRef = useRef<number | null>(null);
+  const pinchDistRef = useRef<number | null>(null);
   const latestRef = useRef({
     settingState,
     toggleModal,
@@ -48,27 +95,27 @@ export const useLauncherGestures = ({
         !isModalOpenRef.current && evt.nativeEvent.touches.length === 2,
       onStartShouldSetPanResponderCapture: evt =>
         !isModalOpenRef.current && evt.nativeEvent.touches.length === 2,
-      onMoveShouldSetPanResponder: (evt, gesture) => {
+      onMoveShouldSetPanResponder: (evt, g) => {
         if (isModalOpenRef.current) return false;
         if (evt.nativeEvent.touches.length === 2) return true;
-        const {dx, dy} = gesture;
-        return Math.abs(dy) > 15 || Math.abs(dx) > 30;
+        return Math.abs(g.dy) > 15 || Math.abs(g.dx) > 30;
       },
       onMoveShouldSetPanResponderCapture: evt =>
         !isModalOpenRef.current && evt.nativeEvent.touches.length === 2,
       onPanResponderGrant: evt => {
-        const touches = evt.nativeEvent.touches;
-        homePinchDistRef.current =
-          touches.length === 2 ? getTwoFingerDistance(touches) : null;
+        pinchDistRef.current =
+          evt.nativeEvent.touches.length === 2
+            ? getTwoFingerDistance(evt.nativeEvent.touches)
+            : null;
       },
       onPanResponderMove: evt => {
         const touches = evt.nativeEvent.touches;
         if (touches.length !== 2) return;
         const dist = getTwoFingerDistance(touches);
-        if (homePinchDistRef.current === null) {
-          homePinchDistRef.current = dist;
-        } else if (dist - homePinchDistRef.current > PINCH_SPREAD_THRESHOLD) {
-          homePinchDistRef.current = null;
+        if (pinchDistRef.current === null) {
+          pinchDistRef.current = dist;
+        } else if (dist - pinchDistRef.current > PINCH_SPREAD_THRESHOLD) {
+          pinchDistRef.current = null;
           latestRef.current.unlockHiddenFromHome();
         }
       },
@@ -76,32 +123,22 @@ export const useLauncherGestures = ({
         evt: GestureResponderEvent,
         gesture: PanResponderGestureState,
       ) => {
-        if (homePinchDistRef.current !== null || evt.nativeEvent.touches.length >= 2) {
-          homePinchDistRef.current = null;
+        if (pinchDistRef.current !== null || evt.nativeEvent.touches.length >= 2) {
+          pinchDistRef.current = null;
           return;
         }
-        const {dx, dy} = gesture;
-        const {settingState: s, toggleModal: openDrawer, launchApp: run} =
-          latestRef.current;
-
-        if (dy < -40 && Math.abs(dy) > Math.abs(dx)) {
-          if (s.swipeUp === 'AppDrawer' || !s.swipeUp) return openDrawer(true);
-          return run({label: 'Custom App', packageName: String(s.swipeUp), index: 0});
-        }
-        if (dy > 40 && Math.abs(dy) > Math.abs(dx)) {
-          if (s.swipeDown === 'Notifications' || !s.swipeDown) {
-            return AppList.expandNotifications();
-          }
-          return run({label: 'Custom App', packageName: String(s.swipeDown), index: 0});
-        }
-        if (dx < -50 && Math.abs(dx) > Math.abs(dy)) {
-          const pkg = s.swipeLeft || 'com.android.settings';
-          return run({label: 'Quick App Left', packageName: String(pkg), index: 1});
-        }
-        if (dx > 50 && Math.abs(dx) > Math.abs(dy)) {
-          const pkg = s.swipeRight || 'com.android.vending';
-          return run({label: 'Quick App Right', packageName: String(pkg), index: 2});
-        }
+        const {
+          settingState: currentSettings,
+          toggleModal: toggle,
+          launchApp: launch,
+        } = latestRef.current;
+        handleSwipeDirection(
+          gesture.dx,
+          gesture.dy,
+          currentSettings,
+          toggle,
+          launch,
+        );
       },
     }),
   ).current;

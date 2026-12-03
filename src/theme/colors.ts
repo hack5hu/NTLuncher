@@ -1,3 +1,5 @@
+import {ThemeMode} from '@/Constants/ConstantVar';
+
 export interface LauncherColorPalette {
   amoledBg: string;
   shadow: string;
@@ -106,11 +108,11 @@ export const LauncherThemes = {
   Amoled: AMOLED_PALETTE,
 } as const;
 
-export const isDarkTheme = (themeMode?: unknown): boolean =>
-  themeMode === 'Dark' || themeMode === 'Amoled';
+export const isDarkThemeMode = (themeMode?: unknown): boolean =>
+  themeMode === ThemeMode.DARK || themeMode === ThemeMode.AMOLED;
 
 export const getThemeColors = (themeMode?: unknown): LauncherColorPalette => {
-  if (themeMode === 'Amoled') return LauncherThemes.Amoled;
-  if (themeMode === 'Dark') return LauncherThemes.Dark;
+  if (themeMode === ThemeMode.AMOLED) return LauncherThemes.Amoled;
+  if (themeMode === ThemeMode.DARK) return LauncherThemes.Dark;
   return LauncherThemes.Light;
 };

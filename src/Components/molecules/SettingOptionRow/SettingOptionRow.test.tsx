@@ -1,20 +1,24 @@
 import React from 'react';
 import {fireEvent, render} from '@testing-library/react-native';
-import {SettingKey, ThemeMode} from '../../../Constants/ConstantVar';
-import {LauncherThemes} from '../../../theme';
+import {
+  ActionStatus,
+  GestureActionTarget,
+  SettingKey,
+  SettingOptionType,
+  ThemeMode,
+} from '@/Constants/ConstantVar';
 import SettingOptionRow from './SettingOptionRow';
 
 describe('SettingOptionRow (RNTL)', () => {
   const baseProps = {
-    activePickerKey: null as SettingKey | null,
-    setActivePickerKey: jest.fn(),
-    getPickerValues: jest.fn(() => [ThemeMode.LIGHT, ThemeMode.DARK]),
-    handleChange: jest.fn(),
+    isPickerActive: false,
+    pickerValues: [ThemeMode.LIGHT, ThemeMode.DARK],
+    onTogglePicker: jest.fn(),
+    onChangeValue: jest.fn(),
     onPickGestureApp: jest.fn(),
     getAppLabel: jest.fn(() => 'YouTube'),
-    actionStatus: null as string | null,
+    actionStatus: null as ActionStatus | null,
     onRunAction: jest.fn(),
-    themePalette: LauncherThemes.Light,
   };
 
   beforeEach(() => jest.clearAllMocks());
@@ -25,18 +29,22 @@ describe('SettingOptionRow (RNTL)', () => {
       <SettingOptionRow
         {...baseProps}
         option={{
-          title: 'Double tap to lock',
-          subtitle: 'Requires Accessibility permission.',
+          titleKey: 'doubleTapLock',
+          subtitleKey: 'doubleTapLockSub',
           key: SettingKey.DOUBLE_TAP_TO_LOCK,
-          type: 'toggle',
+          type: SettingOptionType.TOGGLE,
           onPressAction,
         }}
         value={false}
       />,
     );
-    expect(getByText('Requires Accessibility permission.')).toBeTruthy();
+    expect(
+      getByText(
+        'Requires Accessibility permission. Enable this app under Accessibility settings to lock the screen.',
+      ),
+    ).toBeTruthy();
     await fireEvent(getByRole('switch'), 'valueChange', true);
-    expect(baseProps.handleChange).toHaveBeenCalledWith(
+    expect(baseProps.onChangeValue).toHaveBeenCalledWith(
       SettingKey.DOUBLE_TAP_TO_LOCK,
       true,
     );
@@ -50,13 +58,17 @@ describe('SettingOptionRow (RNTL)', () => {
     const {getByText} = await render(
       <SettingOptionRow
         {...baseProps}
-        activePickerKey={SettingKey.THEME_MODE}
-        option={{title: 'Theme mode', key: SettingKey.THEME_MODE, type: 'picker'}}
+        isPickerActive={true}
+        option={{
+          titleKey: 'themeMode',
+          key: SettingKey.THEME_MODE,
+          type: SettingOptionType.PICKER,
+        }}
         value={ThemeMode.LIGHT}
       />,
     );
     await fireEvent.press(getByText(ThemeMode.DARK));
-    expect(baseProps.handleChange).toHaveBeenCalledWith(
+    expect(baseProps.onChangeValue).toHaveBeenCalledWith(
       SettingKey.THEME_MODE,
       ThemeMode.DARK,
     );
@@ -66,21 +78,25 @@ describe('SettingOptionRow (RNTL)', () => {
     const {getByRole, getByText, rerender} = await render(
       <SettingOptionRow
         {...baseProps}
-        option={{title: 'Swipe up', key: SettingKey.SWIPE_UP, type: 'selector'}}
+        option={{
+          titleKey: 'swipeUp',
+          key: SettingKey.SWIPE_UP,
+          type: SettingOptionType.SELECTOR,
+        }}
         value="com.google.android.youtube"
       />,
     );
     await fireEvent.press(getByRole('button', {name: 'Reset Swipe up'}));
-    expect(baseProps.handleChange).toHaveBeenCalledWith(
+    expect(baseProps.onChangeValue).toHaveBeenCalledWith(
       SettingKey.SWIPE_UP,
-      'AppDrawer',
+      GestureActionTarget.APP_DRAWER,
     );
 
     const actionOption = {
-      title: 'Change wallpaper now',
+      titleKey: 'changeWallpaperNow' as const,
       key: SettingKey.WALLPAPER_URL,
-      type: 'action' as const,
-      actionLabel: 'Refresh',
+      type: SettingOptionType.ACTION,
+      actionLabelKey: 'refresh' as const,
       onPressAction: jest.fn(),
     };
     await rerender(
@@ -88,9 +104,9 @@ describe('SettingOptionRow (RNTL)', () => {
         {...baseProps}
         option={actionOption}
         value=""
-        actionStatus="Refreshing..."
+        actionStatus={ActionStatus.REFRESHING}
       />,
     );
-    expect(getByText('Refreshing...')).toBeTruthy();
+    expect(getByText(ActionStatus.REFRESHING)).toBeTruthy();
   });
 });

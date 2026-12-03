@@ -1,9 +1,11 @@
-import {create} from 'zustand';
-import {persist, createJSONStorage} from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {initialState, actions, AppState} from './StoreState';
+import {create} from 'zustand';
+import {createJSONStorage, persist} from 'zustand/middleware';
+import {actions, AppState, initialState} from './StoreState';
 
-const useAppStore = create<any>()(
+export type AppStore = AppState & ReturnType<typeof actions>;
+
+const useAppStore = create<AppStore>()(
   persist(
     (set, _get) => ({
       ...initialState,
@@ -27,7 +29,7 @@ const useAppStore = create<any>()(
         }
         return state;
       },
-      partialize: (state: AppState) => ({
+      partialize: (state: AppStore) => ({
         apps: state.apps,
         homeApps: state.homeApps,
         settingState: state.settingState,

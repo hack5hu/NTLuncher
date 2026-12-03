@@ -1,4 +1,4 @@
-import React, {memo} from 'react';
+import React, {memo, useCallback} from 'react';
 import {
   Animated,
   FlatList,
@@ -10,11 +10,13 @@ import {
   View,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {useThemeColors} from '../../../theme';
-import InputBox from '../../atoms/InputBox/InputBox';
-import AppListEmptyState from '../../molecules/AppListEmptyState/AppListEmptyState';
-import AppListItem from '../../molecules/AppListItem/AppListItem';
-import AppItemActions from '../../organisms/AppItemActions/AppItemActions';
+import InputBox from 'atoms/InputBox/InputBox';
+import AppListEmptyState from 'molecule/AppListEmptyState/AppListEmptyState';
+import AppListItem from 'molecule/AppListItem/AppListItem';
+import AppItemActions from 'organism/AppItemActions/AppItemActions';
+import {AppItemProps} from '@/Type';
+import {useLocale} from '@/localization';
+import {responsiveHeight, useThemeColors} from '@/theme';
 import {styles} from './Styles';
 import {AppListModalProps} from './Types';
 import {useAppListModal} from './useAppListModal';
@@ -27,86 +29,93 @@ const AppListModal: React.FC<AppListModalProps> = ({
   fromSettingsModal = false,
   initialShowHidden = false,
 }) => {
-  const insets = useSafeAreaInsets();
-  const colors = useThemeColors();
-  const {
-    searchQuery,
-    setSearchQuery,
-    selectedAppKey,
-    selectAppActions,
-    closeActions,
-    rename,
-    setRename,
-    isRenaming,
-    showHiddenApps,
-    toggleHiddenView,
-    translateY,
-    filteredApps,
-    inputRef,
-    scrollRef,
-    dateTimeAlignment,
-    modalHorizontalAlign,
-    handleRename,
-    handleInfo,
-    handleDelete,
-    handleToggleHide,
-    handleScroll,
-    renameCallFn,
-    dragHandlePanResponder,
-    listPanResponder,
-    handleClose,
-    blurInput,
-  } = useAppListModal(
+  const modal = useAppListModal(
     isModalVisible,
     fromSettingsModal,
     onAppSelect,
     closeModal,
     initialShowHidden,
   );
+  const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const {t} = useLocale();
+
+  const renderAppItem = useCallback(
+    ({item}: {item: AppItemProps}) => {
+      const appKey = getAppKey(item);
+      return (
+        <View>
+          <View style={modal.dateTimeAlignment}>
+            <AppListItem
+              onPress={onAppSelect}
+              item={item}
+              onLongPress={() => modal.selectAppActions(item)}
+              index={item.index}
+              horizontalAlign={modal.modalHorizontalAlign}
+            />
+          </View>
+          {modal.selectedAppKey === appKey && (
+            <AppItemActions
+              item={item}
+              isRenaming={modal.isRenaming}
+              rename={modal.rename}
+              setRename={modal.setRename}
+              saveRename={modal.handleRename}
+              handleRename={modal.renameCallFn}
+              handleInfo={modal.handleInfo}
+              handleDelete={modal.handleDelete}
+              handleToggleHide={modal.handleToggleHide}
+              closeActions={modal.closeActions}
+            />
+          )}
+        </View>
+      );
+    },
+    [modal, onAppSelect],
+  );
 
   return (
     <Modal
       transparent={true}
       animationType="none"
-      onRequestClose={handleClose}
+      onRequestClose={modal.handleClose}
       visible={isModalVisible}>
       <View style={styles.modalOverlay}>
         <TouchableOpacity
           style={styles.dimOverlay}
           activeOpacity={1}
-          onPress={handleClose}
+          onPress={modal.handleClose}
         />
-
         <Animated.View
           style={[
             styles.modalContainer,
-            {paddingTop: insets.top, transform: [{translateY}]},
+            {paddingTop: insets.top, transform: [{translateY: modal.translateY}]},
           ]}>
           {!fromSettingsModal && (
             <View
               collapsable={false}
               style={styles.dragHandle}
-              onTouchStart={blurInput}
-              {...dragHandlePanResponder.panHandlers}
+              onTouchStart={modal.blurInput}
+              {...modal.dragHandlePanResponder.panHandlers}
             />
           )}
 
           <InputBox
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            inputRef={inputRef}
+            value={modal.searchQuery}
+            onChangeText={modal.setSearchQuery}
+            inputRef={modal.inputRef}
           />
 
-          {showHiddenApps && (
-            <TouchableWithoutFeedback onPress={blurInput}>
+          {modal.showHiddenApps && (
+            <TouchableWithoutFeedback onPress={modal.blurInput}>
               <View style={styles.hiddenAppsRow}>
                 <TouchableOpacity
                   onPress={() => {
-                    blurInput();
-                    toggleHiddenView();
+                    modal.blurInput();
+                    modal.toggleHiddenView();
                   }}>
                   <Text style={[styles.hiddenAppsText, {color: colors.textMuted}]}>
-                    ← Back to all apps
+                    {t('backToAllApps')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -116,12 +125,12 @@ const AppListModal: React.FC<AppListModalProps> = ({
           <View
             testID="list-wrapper"
             style={styles.listWrapper}
-            {...listPanResponder.panHandlers}>
+            {...modal.listPanResponder.panHandlers}>
             <FlatList
-              ref={scrollRef}
-              data={filteredApps}
+              ref={modal.scrollRef}
+              data={modal.filteredApps}
               keyExtractor={item => `${getAppKey(item)}-${item.index}`}
-              onScroll={handleScroll}
+              onScroll={modal.handleScroll}
               scrollEventThrottle={16}
               overScrollMode="never"
               bounces={false}
@@ -130,7 +139,12 @@ const AppListModal: React.FC<AppListModalProps> = ({
               keyboardShouldPersistTaps="never"
               contentContainerStyle={[
                 styles.listContent,
-                {paddingBottom: Math.max(insets.bottom + 24, 50)},
+                {
+                  paddingBottom: Math.max(
+                    insets.bottom + responsiveHeight(24),
+                    responsiveHeight(50),
+                  ),
+                },
               ]}
               showsVerticalScrollIndicator={false}
               initialNumToRender={16}
@@ -139,51 +153,22 @@ const AppListModal: React.FC<AppListModalProps> = ({
               removeClippedSubviews
               ListEmptyComponent={
                 <AppListEmptyState
-                  showHiddenApps={showHiddenApps}
-                  searchQuery={searchQuery}
+                  showHiddenApps={modal.showHiddenApps}
+                  searchQuery={modal.searchQuery}
                 />
               }
               refreshControl={
                 !fromSettingsModal ? (
                   <RefreshControl
                     refreshing={false}
-                    onRefresh={handleClose}
+                    onRefresh={modal.handleClose}
                     progressViewOffset={-1000}
-                    colors={[colors.transparent]}
-                    progressBackgroundColor={colors.transparent}
+                    colors={['transparent']}
+                    progressBackgroundColor="transparent"
                   />
                 ) : undefined
               }
-              renderItem={({item}) => {
-                const appKey = getAppKey(item);
-                return (
-                  <View>
-                    <View style={dateTimeAlignment}>
-                      <AppListItem
-                        onPress={onAppSelect}
-                        item={item}
-                        onLongPress={() => selectAppActions(item)}
-                        index={item.index}
-                        horizontalAlign={modalHorizontalAlign}
-                      />
-                    </View>
-                    {selectedAppKey === appKey && (
-                      <AppItemActions
-                        item={item}
-                        isRenaming={isRenaming}
-                        rename={rename}
-                        setRename={setRename}
-                        saveRename={handleRename}
-                        handleRename={renameCallFn}
-                        handleInfo={handleInfo}
-                        handleDelete={handleDelete}
-                        handleToggleHide={handleToggleHide}
-                        closeActions={closeActions}
-                      />
-                    )}
-                  </View>
-                );
-              }}
+              renderItem={renderAppItem}
             />
           </View>
         </Animated.View>

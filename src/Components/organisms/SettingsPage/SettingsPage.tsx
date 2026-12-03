@@ -1,20 +1,26 @@
 import React, {memo, useCallback, useMemo, useState} from 'react';
 import {Modal, ScrollView, Text, TouchableOpacity, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {DEFAULT_SETTINGS} from '../../../Constants/ConstantVar';
-import useAppStore from '../../../Store/AppStore';
-import {AppItemProps} from '../../../Type';
-import {useThemeColors} from '../../../theme';
-import SettingOptionRow from '../../molecules/SettingOptionRow/SettingOptionRow';
+import {
+  ActionStatus,
+  DEFAULT_SETTINGS,
+  GestureActionTarget,
+  SettingKey,
+} from '@/Constants/ConstantVar';
+import useAppStore from '@/Store/AppStore';
+import {AppItemProps} from '@/Type';
+import {useLocale} from '@/localization';
+import {responsiveHeight, useThemeColors} from '@/theme';
+import SettingOptionRow from 'molecule/SettingOptionRow/SettingOptionRow';
 import {styles} from './Styles';
 import {getSettingsSections, SettingOption} from './settingsConfig';
 import {useSettings} from './useSettings';
 
 const DEFAULT_PACKAGE_LABELS: Record<string, string> = {
-  AppDrawer: 'App Drawer',
-  Notifications: 'Notifications',
-  'com.android.settings': 'Settings',
-  'com.android.vending': 'Play Store',
+  [GestureActionTarget.APP_DRAWER]: 'App Drawer',
+  [GestureActionTarget.NOTIFICATIONS]: 'Notifications',
+  [GestureActionTarget.ANDROID_SETTINGS]: 'Settings',
+  [GestureActionTarget.PLAY_STORE]: 'Play Store',
 };
 
 interface SettingsModalProps {
@@ -38,32 +44,44 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     handleChange,
   } = useSettings(visible);
 
-  const rawApps = useAppStore(state => state.apps);
-  const apps = useMemo<AppItemProps[]>(() => rawApps || [], [rawApps]);
+  const storedApps = useAppStore(state => state.apps);
+  const apps: AppItemProps[] = useMemo(() => storedApps || [], [storedApps]);
   const settingsSections = useMemo(() => getSettingsSections(), []);
   const themePalette = useThemeColors();
-  const [actionStatus, setActionStatus] = useState<string | null>(null);
+  const {t} = useLocale();
+  const [actionStatus, setActionStatus] = useState<ActionStatus | null>(null);
 
   const getAppLabel = useCallback(
     (pkgValue: unknown): string => {
-      if (!pkgValue) return 'Select an App';
+      if (!pkgValue) return t('selectAnApp');
       const pkg = String(pkgValue);
       const matched = apps.find(app => app.packageName === pkg);
       if (matched) return matched.customLabel || matched.label;
+      if (pkg === GestureActionTarget.APP_DRAWER) return t('appDrawer');
+      if (pkg === GestureActionTarget.NOTIFICATIONS) return t('notifications');
+      if (pkg === GestureActionTarget.ANDROID_SETTINGS) return t('settings');
+      if (pkg === GestureActionTarget.PLAY_STORE) return t('playStore');
       return DEFAULT_PACKAGE_LABELS[pkg] ?? pkg;
     },
-    [apps],
+    [apps, t],
+  );
+
+  const handleTogglePicker = useCallback(
+    (key: SettingKey) => {
+      setActivePickerKey(prev => (prev === key ? null : key));
+    },
+    [setActivePickerKey],
   );
 
   const handleRunAction = useCallback(async (option: SettingOption) => {
     if (!option.onPressAction) return;
-    setActionStatus('Refreshing...');
+    setActionStatus(ActionStatus.REFRESHING);
     try {
       await Promise.resolve(option.onPressAction());
-      setActionStatus('Updated');
+      setActionStatus(ActionStatus.UPDATED);
       setTimeout(() => setActionStatus(null), 1500);
     } catch {
-      setActionStatus('Failed');
+      setActionStatus(ActionStatus.FAILED);
       setTimeout(() => setActionStatus(null), 1500);
     }
   }, []);
@@ -78,8 +96,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         style={[
           styles.modalContainer,
           {
-            paddingTop: Math.max(insets.top + 12, 28),
-            paddingBottom: Math.max(insets.bottom + 12, 24),
+            paddingTop: Math.max(
+              insets.top + responsiveHeight(12),
+              responsiveHeight(28),
+            ),
+            paddingBottom: Math.max(
+              insets.bottom + responsiveHeight(12),
+              responsiveHeight(24),
+            ),
           },
         ]}>
         <View
@@ -93,7 +117,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 styles.headerTitle,
                 {color: themePalette.textOnWallpaper},
               ]}>
-              Settings
+              {t('settings')}
             </Text>
           </View>
 
@@ -106,7 +130,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     styles.sectionTitleOpacity,
                     {color: themePalette.textOnWallpaper},
                   ]}>
-                  {section.title}
+                  {t(section.titleKey)}
                 </Text>
                 <View
                   style={[
@@ -118,15 +142,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                       <SettingOptionRow
                         option={option}
                         value={settingState[option.key]}
-                        activePickerKey={activePickerKey}
-                        setActivePickerKey={setActivePickerKey}
-                        getPickerValues={getPickerValues}
-                        handleChange={handleChange}
-                        onPickGestureApp={onPickGestureApp}
-                        getAppLabel={getAppLabel}
+                        isPickerActive={activePickerKey === option.key}
+                        pickerValues={getPickerValues(option.key)}
                         actionStatus={actionStatus}
+                        getAppLabel={getAppLabel}
+                        onTogglePicker={handleTogglePicker}
+                        onChangeValue={handleChange}
+                        onPickGestureApp={onPickGestureApp}
                         onRunAction={handleRunAction}
-                        themePalette={themePalette}
                       />
                     </View>
                   ))}
@@ -150,7 +173,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                   styles.actionButtonText,
                   {color: themePalette.dangerText},
                 ]}>
-                Reset
+                {t('reset')}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -164,7 +187,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                   styles.actionButtonText,
                   {color: themePalette.primaryButtonText},
                 ]}>
-                Close
+                {t('close')}
               </Text>
             </TouchableOpacity>
           </View>

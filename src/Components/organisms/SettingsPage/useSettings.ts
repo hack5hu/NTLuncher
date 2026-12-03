@@ -1,6 +1,7 @@
 import {useState, useEffect, useCallback} from 'react';
 import {NativeModules} from 'react-native';
-import useAppStore from '../../../Store/AppStore';
+import useAppStore from '@/Store/AppStore';
+import {AppLanguage} from '@/localization';
 import {
   SettingKey,
   TEXT_SIZE_RANGE,
@@ -8,7 +9,7 @@ import {
   ThemeMode,
   AppAlignmentHorizontal,
   AppAlignmentVertical,
-} from '../../../Constants/ConstantVar';
+} from '@/Constants/ConstantVar';
 
 export const useSettings = (visible: boolean) => {
   const {settingState, setSettingState} = useAppStore();
@@ -37,6 +38,8 @@ export const useSettings = (visible: boolean) => {
           return TEXT_SIZE_RANGE.VALUES;
         case SettingKey.THEME_MODE:
           return Object.values(ThemeMode);
+        case SettingKey.LANGUAGE:
+          return Object.values(AppLanguage);
         case SettingKey.APP_ALIGNMENT_HORIZONTAL:
         case SettingKey.MODAL_ALIGNMENT_HORIZONTAL:
           return Object.values(AppAlignmentHorizontal);

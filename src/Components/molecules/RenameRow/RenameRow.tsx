@@ -1,9 +1,10 @@
 import React, {memo} from 'react';
 import {TextInput, View} from 'react-native';
-import AppDetailsIcon from '../../atoms/AppDetailsIcon/AppDetailsIcon';
-import images from '../../../Assets/Assets';
-import {useThemeColors} from '../../../theme';
-import {AppItemProps} from '../../../Type';
+import AppDetailsIcon from 'atoms/AppDetailsIcon/AppDetailsIcon';
+import images from '@/Assets/Assets';
+import {useLocale} from '@/localization';
+import {useThemeColors} from '@/theme';
+import {AppItemProps} from '@/Type';
 import {styles} from './styles';
 
 interface RenameRowProps {
@@ -22,6 +23,7 @@ const RenameRow: React.FC<RenameRowProps> = ({
   closeActions,
 }) => {
   const colors = useThemeColors();
+  const {t} = useLocale();
 
   return (
     <View style={[styles.container, {backgroundColor: colors.floatingCard}]}>
@@ -35,7 +37,7 @@ const RenameRow: React.FC<RenameRowProps> = ({
           styles.input,
           {backgroundColor: colors.inputSubtleBg, color: colors.textPrimary},
         ]}
-        placeholder="Enter new App name..."
+        placeholder={t('renamePlaceholder')}
         placeholderTextColor={colors.inputPlaceholder}
         autoFocus
         returnKeyType="done"
@@ -44,14 +46,14 @@ const RenameRow: React.FC<RenameRowProps> = ({
       <View style={styles.buttonsRow}>
         <AppDetailsIcon
           image={images.edit}
-          label="Done"
+          label={t('done')}
           onPress={() => handleRename(item)}
           item={item}
           tintColor={colors.textPrimary}
         />
         <AppDetailsIcon
           image={images.close}
-          label="Cancel"
+          label={t('cancel')}
           onPress={closeActions}
           item={item}
           tintColor={colors.textPrimary}

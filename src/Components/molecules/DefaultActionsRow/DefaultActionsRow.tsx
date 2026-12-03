@@ -1,9 +1,16 @@
 import React, {memo} from 'react';
 import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
-import AppDetailsIcon from '../../atoms/AppDetailsIcon/AppDetailsIcon';
-import images from '../../../Assets/Assets';
-import {LauncherThemes, useThemeColors} from '../../../theme';
-import {AppItemProps} from '../../../Type';
+import AppDetailsIcon from 'atoms/AppDetailsIcon/AppDetailsIcon';
+import images from '@/Assets/Assets';
+import {useLocale} from '@/localization';
+import {
+  LauncherThemes,
+  responsiveHeight,
+  responsiveSize,
+  responsiveWidth,
+  useThemeColors,
+} from '@/theme';
+import {AppItemProps} from '@/Type';
 
 interface DefaultActionsRowProps {
   item: AppItemProps;
@@ -34,26 +41,28 @@ const DefaultActionsRow: React.FC<DefaultActionsRowProps> = ({
   closeActions,
 }) => {
   const colors = useThemeColors();
+  const {t} = useLocale();
+  const hideLabel = item.isHidden ? t('unhide') : t('hide');
 
   return (
     <View style={[styles.container, {backgroundColor: colors.floatingCard}]}>
       <AppDetailsIcon
         image={images.close}
-        label="Close"
+        label={t('close')}
         onPress={closeActions}
         item={item}
         tintColor={colors.textPrimary}
       />
       <AppDetailsIcon
         image={images.edit}
-        label="Rename"
+        label={t('rename')}
         onPress={() => handleRename(item)}
         item={item}
         tintColor={colors.textPrimary}
       />
       <TouchableOpacity
         accessibilityRole="button"
-        accessibilityLabel={item.isHidden ? 'Unhide' : 'Hide'}
+        accessibilityLabel={hideLabel}
         style={styles.actionButton}
         activeOpacity={0.65}
         onPress={() => handleToggleHide(item)}>
@@ -61,19 +70,19 @@ const DefaultActionsRow: React.FC<DefaultActionsRowProps> = ({
         <Text
           style={[styles.actionLabel, {color: colors.textPrimary}]}
           numberOfLines={1}>
-          {item.isHidden ? 'Unhide' : 'Hide'}
+          {hideLabel}
         </Text>
       </TouchableOpacity>
       <AppDetailsIcon
         image={images.info}
-        label="Info"
+        label={t('info')}
         onPress={() => handleInfo(item)}
         item={item}
         tintColor={colors.textPrimary}
       />
       <AppDetailsIcon
         image={images.trash}
-        label="Delete"
+        label={t('delete')}
         onPress={() => handleDelete(item)}
         item={item}
         tintColor={colors.textPrimary}
@@ -88,10 +97,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    borderRadius: 14,
-    marginVertical: 6,
+    paddingHorizontal: responsiveWidth(8),
+    paddingVertical: responsiveHeight(6),
+    borderRadius: responsiveSize(14),
+    marginVertical: responsiveHeight(6),
     shadowColor: LauncherThemes.Light.shadow,
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.1,
@@ -102,37 +111,37 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 4,
+    paddingVertical: responsiveHeight(8),
+    paddingHorizontal: responsiveWidth(4),
   },
   actionLabel: {
-    fontSize: 11,
+    fontSize: responsiveSize(11),
     fontWeight: '500',
-    marginTop: 5,
+    marginTop: responsiveHeight(5),
     textAlign: 'center',
   },
   eyeWrapper: {
-    width: 22,
-    height: 22,
+    width: responsiveSize(22),
+    height: responsiveSize(22),
     alignItems: 'center',
     justifyContent: 'center',
   },
   eyeOutline: {
-    width: 20,
-    height: 12,
-    borderRadius: 10,
+    width: responsiveSize(20),
+    height: responsiveSize(12),
+    borderRadius: responsiveSize(10),
     borderWidth: 1.8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   eyePupil: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
+    width: responsiveSize(5),
+    height: responsiveSize(5),
+    borderRadius: responsiveSize(2.5),
   },
   eyeSlash: {
     position: 'absolute',
-    width: 22,
+    width: responsiveSize(22),
     height: 2,
     borderRadius: 1,
     transform: [{rotate: '-40deg'}],

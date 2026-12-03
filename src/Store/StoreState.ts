@@ -1,6 +1,17 @@
-import {setApps, setHomeApp, setSettingState, toggleHideApp} from './StoreActions';
-import {AppItemProps} from '../Type';
-import {DEFAULT_SETTINGS, SettingKey} from '../Constants/ConstantVar';
+import {StoreApi} from 'zustand';
+import {
+  APPS_ON_HOME_RANGE,
+  DEFAULT_SETTINGS,
+  SettingKey,
+} from '@/Constants/ConstantVar';
+import {AppItemProps} from '@/Type';
+import {
+  clearNewAppFlag,
+  setApps,
+  setHomeApp,
+  setSettingState,
+  toggleHideApp,
+} from './StoreActions';
 
 export interface AppState {
   apps: AppItemProps[];
@@ -9,36 +20,37 @@ export interface AppState {
   isAppListVisible: boolean;
 }
 
+const createInitialHomeApps = (): AppItemProps[] =>
+  Array.from({length: APPS_ON_HOME_RANGE.MAX}, (_, index) => ({
+    label: 'select App',
+    packageName: '',
+    index,
+  }));
+
 export const initialState: AppState = {
   apps: [],
-  homeApps: [
-    {label: 'select App', packageName: '', index: 234543},
-    {label: 'select App', packageName: '', index: 14543},
-    {label: 'select App', packageName: '', index: 254345},
-    {label: 'select App', packageName: '', index: 365432345},
-    {label: 'select App', packageName: '', index: 4654345},
-    {label: 'select App', packageName: '', index: 2543453443},
-    {label: 'select App', packageName: '', index: 36543234345435},
-    {label: 'select App', packageName: '', index: 465434534543},
-  ],
+  homeApps: createInitialHomeApps(),
   isAppListVisible: false,
   settingState: {...DEFAULT_SETTINGS},
 };
 
-export const actions = (set: any) => ({
+export const actions = (set: StoreApi<AppState>['setState']) => ({
   setApps: (newApps: AppItemProps[]) =>
-    set((state: AppState) => setApps(newApps)(state)),
+    set(state => setApps(newApps)(state)),
 
   setHomeApp: (updatedApps: AppItemProps[]) =>
-    set((state: AppState) => setHomeApp(updatedApps)(state)),
+    set(state => setHomeApp(updatedApps)(state)),
 
   toggleHideApp: (packageName: string) =>
-    set((state: AppState) => toggleHideApp(packageName)(state)),
+    set(state => toggleHideApp(packageName)(state)),
 
   setAppListVisible: (visible: boolean) =>
-    set((state: AppState) => ({...state, isAppListVisible: visible})),
+    set(state => ({...state, isAppListVisible: visible})),
 
   setSettingState: (
     updatedSettings: Partial<Record<SettingKey, boolean | number | string>>,
-  ) => set((state: AppState) => setSettingState(updatedSettings)(state)),
+  ) => set(state => setSettingState(updatedSettings)(state)),
+
+  clearNewAppFlag: (packageName: string) =>
+    set(state => clearNewAppFlag(packageName)(state)),
 });

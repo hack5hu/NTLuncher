@@ -1,24 +1,24 @@
 import {useCallback, useEffect, useRef} from 'react';
 import {AppState} from 'react-native';
-import useAppStore from '../Store/AppStore';
-import {isDarkTheme} from '../theme';
+import {WallpaperThemeKey} from '@/Constants/ConstantVar';
+import useAppStore from '@/Store/AppStore';
+import {isDarkThemeMode} from '@/theme';
 import {
-  buildWallpaperStatePatch,
   fetchDailyWallpaper,
   getTodayDateKey,
   updateSystemWallpaper,
-} from '../helper/wallpaperHelper';
+} from '@/helper/wallpaperHelper';
 
 export const useDailyWallpaperSync = () => {
-  const settingState = useAppStore(state => state.settingState);
+  const {settingState} = useAppStore();
   const isSyncingRef = useRef(false);
 
   const syncDailyWallpaper = useCallback(async () => {
     if (!settingState.dailyNewWallpaper || isSyncingRef.current) return;
 
     const today = getTodayDateKey();
-    const isDark = isDarkTheme(settingState.themeMode);
-    const themeKey = isDark ? 'dark' : 'light';
+    const isDark = isDarkThemeMode(settingState.themeMode);
+    const themeKey = isDark ? WallpaperThemeKey.DARK : WallpaperThemeKey.LIGHT;
 
     const alreadySyncedToday =
       settingState.lastWallpaperDate === today &&
@@ -30,13 +30,14 @@ export const useDailyWallpaperSync = () => {
     isSyncingRef.current = true;
     try {
       const url = await fetchDailyWallpaper(isDark);
-      if (url) {
-        useAppStore
-          .getState()
-          .setSettingState(buildWallpaperStatePatch(url, isDark));
-        if (url !== settingState.wallpaperUrl) {
-          await updateSystemWallpaper(url);
-        }
+      if (!url) return;
+      useAppStore.getState().setSettingState({
+        wallpaperUrl: url,
+        lastWallpaperDate: today,
+        lastWallpaperTheme: themeKey,
+      });
+      if (url !== settingState.wallpaperUrl) {
+        await updateSystemWallpaper(url);
       }
     } finally {
       isSyncingRef.current = false;
@@ -59,3 +60,4 @@ export const useDailyWallpaperSync = () => {
     return () => sub.remove();
   }, [syncDailyWallpaper]);
 };
+

@@ -1,9 +1,10 @@
 import React, {memo} from 'react';
 import {Linking, Text, TouchableOpacity, View} from 'react-native';
-import {useThemeColors} from '../../../theme';
-import {styles} from '../../templates/AppListModal/Styles';
+import {useLocale} from '@/localization';
+import {useThemeColors} from '@/theme';
+import {styles} from 'templates/AppListModal/Styles';
 
-interface AppListEmptyStateProps {
+export interface AppListEmptyStateProps {
   showHiddenApps: boolean;
   searchQuery: string;
 }
@@ -13,21 +14,22 @@ const AppListEmptyState: React.FC<AppListEmptyStateProps> = ({
   searchQuery,
 }) => {
   const colors = useThemeColors();
-  const trimmedQuery = searchQuery.trim();
+  const {t} = useLocale();
+  const trimmed = searchQuery.trim();
 
   const openWebSearch = () => {
-    if (!trimmedQuery) return;
+    if (!trimmed) return;
     Linking.openURL(
-      `https://www.google.com/search?q=${encodeURIComponent(trimmedQuery)}`,
+      `https://www.google.com/search?q=${encodeURIComponent(trimmed)}`,
     ).catch(err => console.warn('Web search error:', err));
   };
 
   return (
     <View style={styles.emptyState}>
       <Text style={[styles.emptyStateText, {color: colors.textMuted}]}>
-        {showHiddenApps ? 'No hidden apps' : 'No matching apps found'}
+        {showHiddenApps ? t('noHiddenApps') : t('noMatchingApps')}
       </Text>
-      {!showHiddenApps && trimmedQuery.length > 0 && (
+      {!showHiddenApps && trimmed.length > 0 && (
         <TouchableOpacity
           style={[
             styles.webSearchButton,
@@ -35,7 +37,7 @@ const AppListEmptyState: React.FC<AppListEmptyStateProps> = ({
           ]}
           onPress={openWebSearch}>
           <Text style={[styles.webSearchText, {color: colors.textPrimary}]}>
-            Search "{trimmedQuery}" on Web
+            {t('searchOnWeb', {query: trimmed})}
           </Text>
         </TouchableOpacity>
       )}
@@ -44,4 +46,3 @@ const AppListEmptyState: React.FC<AppListEmptyStateProps> = ({
 };
 
 export default memo(AppListEmptyState);
-

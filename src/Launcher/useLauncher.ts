@@ -1,12 +1,15 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Keyboard, NativeModules} from 'react-native';
+import {Keyboard, NativeEventEmitter, NativeModules} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import useAppStore from '../Store/AppStore';
-import {AppItemProps} from '../Type';
+import useAppStore from '@/Store/AppStore';
+import {AppItemProps} from '@/Type';
+import {syncInstalledApps} from '@/helper/appListSyncHelper';
+import {authenticateHiddenApps} from '@/helper/gestureHelper';
 import {
   getAlignmentStyle,
   resolveHorizontalAlignment,
-} from '../helper/getAlignmentStyle';
+} from '@/helper/getAlignmentStyle';
+import {responsiveHeight} from '@/theme';
 import {useDailyWallpaperSync} from './useDailyWallpaperSync';
 import {useLauncherGestures} from './useLauncherGestures';
 
@@ -14,24 +17,32 @@ const {AppList} = NativeModules;
 
 export const useLauncher = () => {
   const insets = useSafeAreaInsets();
-  const {
-    homeApps,
-    setHomeApp,
-    settingState,
-    isAppListVisible,
-    setAppListVisible,
-  } = useAppStore();
+  const {homeApps, setHomeApp, settingState, isAppListVisible, setAppListVisible} =
+    useAppStore();
 
-  const [isLauncherAppModalVisible, setIsLauncherAppModalVisible] =
-    useState(false);
+  const [isLauncherAppModalVisible, setIsLauncherAppModalVisible] = useState(false);
   const [isSettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [replaceAppIndex, setReplaceAppIndex] = useState<number | null>(null);
   const [gesturePickKey, setGesturePickKey] = useState<string | null>(null);
-  const [openHiddenOnLaunch, setOpenHiddenOnLaunch] = useState<boolean>(false);
-  const isUnlockingHiddenHomeRef = useRef<boolean>(false);
-  const lastTapRef = useRef<number>(0);
+  const [openHiddenOnLaunch, setOpenHiddenOnLaunch] = useState(false);
+
+  const isUnlockingHiddenRef = useRef(false);
+  const lastTapRef = useRef(0);
+  const isModalOpenRef = useRef(false);
+  isModalOpenRef.current = isLauncherAppModalVisible || isSettingsModalVisible;
 
   useDailyWallpaperSync();
+
+  useEffect(() => {
+    if ((useAppStore.getState().apps || []).length === 0) syncInstalledApps();
+    if (!AppList?.addListener) return;
+    const sub = new NativeEventEmitter(AppList).addListener(
+      'onPackageChanged',
+      (event?: {action?: string; packageName?: string}) =>
+        syncInstalledApps(event?.action === 'added' ? event.packageName : undefined),
+    );
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     setAppListVisible(isLauncherAppModalVisible);
@@ -54,6 +65,7 @@ export const useLauncher = () => {
 
   const launchApp = useCallback((item: AppItemProps) => {
     if (!item?.packageName) return;
+    if (item.isNew) useAppStore.getState().clearNewAppFlag(item.packageName);
     AppList.launchApp(item.packageName);
   }, []);
 
@@ -66,31 +78,23 @@ export const useLauncher = () => {
     [setAppListVisible],
   );
 
-  const isModalOpenRef = useRef(false);
-  isModalOpenRef.current = isLauncherAppModalVisible || isSettingsModalVisible;
-
   const unlockHiddenFromHome = useCallback(async () => {
-    if (isUnlockingHiddenHomeRef.current || isModalOpenRef.current) return;
-    isUnlockingHiddenHomeRef.current = true;
+    if (isUnlockingHiddenRef.current || isModalOpenRef.current) return;
+    isUnlockingHiddenRef.current = true;
     try {
-      const authFn = AppList?.authenticateUser;
-      const verified = authFn
-        ? await authFn('Hidden Apps', 'Unlock to view hidden apps')
-        : true;
+      const verified = await authenticateHiddenApps();
       if (verified) {
         setOpenHiddenOnLaunch(true);
         toggleModal(true);
       }
-    } catch {
-      // Ignore canceled auth
     } finally {
-      isUnlockingHiddenHomeRef.current = false;
+      isUnlockingHiddenRef.current = false;
     }
   }, [toggleModal]);
 
   const panResponder = useLauncherGestures({
-    isModalOpenRef,
     settingState,
+    isModalOpenRef,
     toggleModal,
     launchApp,
     unlockHiddenFromHome,
@@ -132,16 +136,15 @@ export const useLauncher = () => {
   const handleModalAppSelect = useCallback(
     (item: AppItemProps) => {
       if (gesturePickKey && item?.packageName) {
-        useAppStore.getState().setSettingState({[gesturePickKey]: item.packageName});
+        useAppStore
+          .getState()
+          .setSettingState({[gesturePickKey]: item.packageName});
         setGesturePickKey(null);
         toggleModal(false);
         setSettingsModalVisible(true);
         return;
       }
-      if (replaceAppIndex !== null) {
-        replaceAppHome(item);
-        return;
-      }
+      if (replaceAppIndex !== null) return replaceAppHome(item);
       launchApp(item);
     },
     [gesturePickKey, replaceAppIndex, replaceAppHome, launchApp, toggleModal],
@@ -157,19 +160,24 @@ export const useLauncher = () => {
   }, [gesturePickKey, toggleModal]);
 
   const alignmentStyle = useMemo(
-    () => getAlignmentStyle(settingState.appAlignmentHorizontal, settingState.appAlignmentVertical, insets),
+    () =>
+      getAlignmentStyle(
+        settingState.appAlignmentHorizontal,
+        settingState.appAlignmentVertical,
+        insets,
+      ),
     [settingState.appAlignmentHorizontal, settingState.appAlignmentVertical, insets],
   );
 
-  const visibleHomeApps = useMemo(() => {
-    const count = Number(settingState?.appsOnHomeScreen) || 6;
-    return homeApps.slice(0, count);
-  }, [homeApps, settingState.appsOnHomeScreen]);
+  const visibleHomeApps = useMemo(
+    () => homeApps.slice(0, Number(settingState?.appsOnHomeScreen) || 6),
+    [homeApps, settingState.appsOnHomeScreen],
+  );
 
   const dateTimeAlignment = useMemo(
     () => ({
       alignSelf: resolveHorizontalAlignment(settingState.appAlignmentHorizontal).alignSelf,
-      top: insets.top ? insets.top + 8 : 36,
+      top: insets.top ? insets.top + responsiveHeight(8) : responsiveHeight(36),
     }),
     [settingState.appAlignmentHorizontal, insets.top],
   );
