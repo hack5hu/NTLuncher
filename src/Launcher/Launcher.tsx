@@ -3,6 +3,8 @@ import {
   FlatList,
   StatusBar,
   StyleSheet,
+  Text,
+  TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
@@ -11,17 +13,23 @@ import AppListItem from 'molecule/AppListItem/AppListItem';
 import DateAndTime from 'molecule/DateAndTime/DateAndTime';
 import SettingsModal from 'organism/SettingsPage/SettingsPage';
 import AppListModal from 'templates/AppListModal/AppListModal';
+import {SettingKey} from '@/Constants/ConstantVar';
+import {useLocale} from '@/localization';
+import {isDarkThemeMode, responsiveHeight, useThemeColors} from '@/theme';
 import {styles} from './Launcher.styles';
 import {useLauncher} from './useLauncher';
 
 const LauncherScreen: React.FC = () => {
   const {
+    insets,
     visibleHomeApps,
     settingState,
     isAppListVisible,
     isLauncherAppModalVisible,
     isSettingsModalVisible,
+    replaceAppIndex,
     gesturePickKey,
+    directPickKey,
     openHiddenOnLaunch,
     panResponder,
     alignmentStyle,
@@ -30,11 +38,15 @@ const LauncherScreen: React.FC = () => {
     selectAppForHome,
     openSettings,
     closeSettings,
+    openDefaultLauncherSettings,
     openGestureAppPicker,
+    openDirectAppPicker,
     handleModalAppSelect,
     handleCloseAppModal,
     handleHomeBackgroundPress,
   } = useLauncher();
+  const colors = useThemeColors();
+  const {t} = useLocale();
 
   const overlayVisibilityStyle =
     isAppListVisible || isSettingsModalVisible
@@ -52,7 +64,14 @@ const LauncherScreen: React.FC = () => {
         delayLongPress={500}>
         <View style={StyleSheet.absoluteFill} />
       </TouchableWithoutFeedback>
-      <StatusBar hidden={!settingState.statusBarOnTop} />
+      <StatusBar
+        barStyle={
+          isDarkThemeMode(settingState.themeMode)
+            ? 'light-content'
+            : 'dark-content'
+        }
+        hidden={!settingState.statusBarOnTop}
+      />
 
       {settingState.showDateTime !== false && (
         <View
@@ -61,7 +80,10 @@ const LauncherScreen: React.FC = () => {
             dateTimeAlignment,
             overlayVisibilityStyle,
           ]}>
-          <DateAndTime />
+          <DateAndTime
+            onLongPressTime={() => openDirectAppPicker(SettingKey.CLOCK_APP)}
+            onLongPressDate={() => openDirectAppPicker(SettingKey.CALENDAR_APP)}
+          />
         </View>
       )}
 
@@ -87,11 +109,38 @@ const LauncherScreen: React.FC = () => {
         />
       </View>
 
+      {!settingState.isDefaultLauncher && (
+        <TouchableOpacity
+          testID="set-default-launcher-btn"
+          activeOpacity={0.8}
+          onPress={openDefaultLauncherSettings}
+          style={[
+            styles.defaultLauncherBtn,
+            {
+              bottom: Math.max(
+                insets.bottom + responsiveHeight(20),
+                responsiveHeight(28),
+              ),
+              backgroundColor: colors.floatingCard,
+            },
+            overlayVisibilityStyle,
+          ]}>
+          <Text style={[styles.defaultLauncherText, {color: colors.textPrimary}]}>
+            {t('setDefaultLauncher')}
+          </Text>
+        </TouchableOpacity>
+      )}
+
       <AppListModal
         onAppSelect={handleModalAppSelect}
         closeModal={handleCloseAppModal}
         isModalVisible={isLauncherAppModalVisible}
         fromSettingsModal={Boolean(gesturePickKey)}
+        isSelectingApp={
+          Boolean(gesturePickKey) ||
+          Boolean(directPickKey) ||
+          replaceAppIndex !== null
+        }
         initialShowHidden={openHiddenOnLaunch}
       />
 

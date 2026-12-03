@@ -1,4 +1,4 @@
-import {useCallback, useState} from 'react';
+import {useCallback, useMemo, useState} from 'react';
 import {NativeModules} from 'react-native';
 import useAppStore from '@/Store/AppStore';
 import {AppItemProps} from '@/Type';
@@ -14,7 +14,8 @@ const applyRenameToList = (
 ): AppItemProps[] =>
   list.map(entry =>
     entry.packageName === target.packageName &&
-    Boolean(entry.isWorkApp) === Boolean(target.isWorkApp)
+    Boolean(entry.isWorkApp) === Boolean(target.isWorkApp) &&
+    entry.label === target.label
       ? {...entry, customLabel, isRenamed}
       : entry,
   );
@@ -95,19 +96,33 @@ export const useAppActions = () => {
     setSelectedAppKey(null);
   }, []);
 
-  return {
-    selectedAppKey,
-    setSelectedAppKey,
-    selectAppActions,
-    closeActions,
-    rename,
-    setRename,
-    isRenaming,
-    setIsRenaming,
-    handleRename,
-    handleInfo,
-    handleDelete,
-    handleToggleHide,
-    renameCallFn,
-  };
+  return useMemo(
+    () => ({
+      selectedAppKey,
+      setSelectedAppKey,
+      selectAppActions,
+      closeActions,
+      rename,
+      setRename,
+      isRenaming,
+      setIsRenaming,
+      handleRename,
+      handleInfo,
+      handleDelete,
+      handleToggleHide,
+      renameCallFn,
+    }),
+    [
+      selectedAppKey,
+      selectAppActions,
+      closeActions,
+      rename,
+      isRenaming,
+      handleRename,
+      handleInfo,
+      handleDelete,
+      handleToggleHide,
+      renameCallFn,
+    ],
+  );
 };

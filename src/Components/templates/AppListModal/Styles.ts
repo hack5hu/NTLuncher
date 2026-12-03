@@ -25,10 +25,17 @@ export const styles = StyleSheet.create({
   },
   dragHandle: {
     width: '100%',
-    height: responsiveHeight(48),
+    height: responsiveHeight(16),
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: LauncherThemes.Light.touchTargetTransparent,
+    marginBottom: responsiveHeight(4),
+  },
+  dragPill: {
+    width: responsiveWidth(36),
+    height: responsiveHeight(4),
+    borderRadius: responsiveSize(2),
+    opacity: 0.35,
   },
   hiddenAppsRow: {
     flexDirection: 'row',
@@ -38,6 +45,27 @@ export const styles = StyleSheet.create({
   },
   hiddenAppsText: {
     fontSize: responsiveSize(13),
+  },
+  selectAppHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: responsiveWidth(4),
+    marginBottom: responsiveHeight(10),
+  },
+  selectAppTitle: {
+    fontSize: responsiveSize(20),
+    fontWeight: '700',
+    letterSpacing: -0.3,
+  },
+  selectAppCancelBtn: {
+    paddingHorizontal: responsiveWidth(12),
+    paddingVertical: responsiveHeight(6),
+    borderRadius: responsiveSize(14),
+  },
+  selectAppCancelText: {
+    fontSize: responsiveSize(13),
+    fontWeight: '600',
   },
   listWrapper: {
     flex: 1,

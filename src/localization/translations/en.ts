@@ -43,12 +43,21 @@ export const EN_STRINGS: LocaleStrings = {
   appAlignH: 'App alignment (H)',
   appAlignV: 'App alignment (V)',
   lockHomeApps: 'Lock home apps',
-  lockHomeAppsSub: 'Prevent accidental app replacement on long press.',
+  lockHomeAppsSub:
+    'Prevent accidental app replacement. Long-pressing a home app opens its App Info instead.',
+  notificationDots: 'Notification dots',
+  notificationDotsSub:
+    'Show a subtle dot after app names with unread notifications. Requires Notification Access.',
   showDateTime: 'Show date time',
   clock24Hour: '24-hour clock',
   screenTime: 'Screen time',
   screenTimeSub:
     'Requires Usage Access permission. Enable it in Settings to view daily screen time.',
+  screenTimeLabel: 'Screen time',
+  screenTimeLimit: 'Daily screen time limit',
+  screenTimeLimitSub:
+    'Highlight screen time in amber near the limit and red once exceeded.',
+  screenTimeLimitReached: 'Limit reached',
   autoShowKeyboard: 'Auto show keyboard',
   autoLaunchSearch: 'Auto launch on search',
   drawerAlignH: 'Drawer alignment (H)',
@@ -72,5 +81,10 @@ export const EN_STRINGS: LocaleStrings = {
   appDrawer: 'App Drawer',
   notifications: 'Notifications',
   playStore: 'Play Store',
+  appInfo: 'App Info',
+  share: 'Share',
+  rate: 'Rate',
+  privacy: 'Privacy',
+  aboutTagline: 'Digital Minimalism · v1.0',
 };
 

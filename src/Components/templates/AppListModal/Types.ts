@@ -8,5 +8,6 @@ export interface AppListModalProps {
   onLongPress?: () => void;
   isModalVisible: boolean;
   fromSettingsModal?: boolean;
+  isSelectingApp?: boolean;
   initialShowHidden?: boolean;
 }

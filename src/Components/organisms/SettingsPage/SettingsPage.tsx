@@ -1,5 +1,13 @@
 import React, {memo, useCallback, useMemo, useState} from 'react';
-import {Modal, ScrollView, Text, TouchableOpacity, View} from 'react-native';
+import {
+  Linking,
+  Modal,
+  ScrollView,
+  Share,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {
   ActionStatus,
@@ -10,7 +18,7 @@ import {
 import useAppStore from '@/Store/AppStore';
 import {AppItemProps} from '@/Type';
 import {useLocale} from '@/localization';
-import {responsiveHeight, useThemeColors} from '@/theme';
+import {responsiveHeight, responsiveSize, useThemeColors} from '@/theme';
 import SettingOptionRow from 'molecule/SettingOptionRow/SettingOptionRow';
 import {styles} from './Styles';
 import {getSettingsSections, SettingOption} from './settingsConfig';
@@ -50,6 +58,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   const themePalette = useThemeColors();
   const {t} = useLocale();
   const [actionStatus, setActionStatus] = useState<ActionStatus | null>(null);
+  const textSizeDelta = Math.max(
+    -4,
+    Math.min(8, (Number(settingState.textSize) || 16) - 16),
+  );
 
   const getAppLabel = useCallback(
     (pkgValue: unknown): string => {
@@ -90,16 +102,21 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     <Modal
       animationType="slide"
       transparent
+      statusBarTranslucent
+      navigationBarTranslucent
       visible={visible}
       onRequestClose={closeSettingsModal}>
       <View
         style={[
           styles.modalContainer,
           {
-            paddingTop: Math.max(
-              insets.top + responsiveHeight(12),
-              responsiveHeight(28),
-            ),
+            paddingTop:
+              settingState.statusBarOnTop !== false
+                ? Math.max(
+                    insets.top + responsiveHeight(12),
+                    responsiveHeight(28),
+                  )
+                : responsiveHeight(12),
             paddingBottom: Math.max(
               insets.bottom + responsiveHeight(12),
               responsiveHeight(24),
@@ -115,10 +132,29 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             <Text
               style={[
                 styles.headerTitle,
-                {color: themePalette.textOnWallpaper},
+                {
+                  color: themePalette.textOnWallpaper,
+                  fontSize: responsiveSize(22 + Math.round(textSizeDelta * 0.75)),
+                },
               ]}>
               {t('settings')}
             </Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t('appInfo')}
+              style={[
+                styles.infoButton,
+                {backgroundColor: themePalette.actionPillBg},
+              ]}
+              onPress={() => Linking.openSettings().catch(() => {})}>
+              <Text
+                style={[
+                  styles.infoButtonText,
+                  {color: themePalette.textOnWallpaper},
+                ]}>
+                i
+              </Text>
+            </TouchableOpacity>
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false}>
@@ -128,7 +164,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                   style={[
                     styles.sectionTitle,
                     styles.sectionTitleOpacity,
-                    {color: themePalette.textOnWallpaper},
+                    {
+                      color: themePalette.textOnWallpaper,
+                      fontSize: responsiveSize(
+                        13 + Math.round(textSizeDelta * 0.5),
+                      ),
+                    },
                   ]}>
                   {t(section.titleKey)}
                 </Text>
@@ -141,7 +182,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     <View key={optIdx} style={styles.optionContainer}>
                       <SettingOptionRow
                         option={option}
-                        value={settingState[option.key]}
+                        value={settingState[option.key] ?? DEFAULT_SETTINGS[option.key]}
                         isPickerActive={activePickerKey === option.key}
                         pickerValues={getPickerValues(option.key)}
                         actionStatus={actionStatus}
@@ -156,6 +197,64 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 </View>
               </View>
             ))}
+
+            <View style={styles.footerSection}>
+              <View style={styles.footerLinksRow}>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={() =>
+                    Share.share({
+                      message:
+                        'Check out NTLuncher — a fast, minimal, ad-free Android launcher.',
+                    }).catch(() => {})
+                  }>
+                  <Text
+                    style={[
+                      styles.footerLinkText,
+                      {color: themePalette.textOnWallpaper},
+                    ]}>
+                    {t('share')}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={() =>
+                    Linking.openURL(
+                      'https://play.google.com/store/apps/details?id=com.dummy',
+                    ).catch(() => {})
+                  }>
+                  <Text
+                    style={[
+                      styles.footerLinkText,
+                      {color: themePalette.textOnWallpaper},
+                    ]}>
+                    {t('rate')}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={() =>
+                    Linking.openURL(
+                      'https://github.com/tanujnotes/olauncher/blob/main/PRIVACY.md',
+                    ).catch(() => {})
+                  }>
+                  <Text
+                    style={[
+                      styles.footerLinkText,
+                      {color: themePalette.textOnWallpaper},
+                    ]}>
+                    {t('privacy')}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              <Text
+                style={[
+                  styles.footerTagline,
+                  {color: themePalette.textOnWallpaper},
+                ]}>
+                {t('aboutTagline')}
+              </Text>
+            </View>
           </ScrollView>
 
           <View style={styles.actionsFooter}>

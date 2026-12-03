@@ -109,4 +109,23 @@ describe('SettingOptionRow (RNTL)', () => {
     );
     expect(getByText(ActionStatus.REFRESHING)).toBeTruthy();
   });
+
+  it('renders TEXT_SIZE picker chips with both sample text and size number', async () => {
+    const {getByText} = await render(
+      <SettingOptionRow
+        {...baseProps}
+        isPickerActive={true}
+        pickerValues={[14, 16, 20]}
+        option={{
+          titleKey: 'textSize',
+          key: SettingKey.TEXT_SIZE,
+          type: SettingOptionType.PICKER,
+        }}
+        value={16}
+      />,
+    );
+    expect(getByText('Text (14)')).toBeTruthy();
+    expect(getByText('Text (16)')).toBeTruthy();
+    expect(getByText('Text (20)')).toBeTruthy();
+  });
 });

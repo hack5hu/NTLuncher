@@ -33,14 +33,14 @@ const WallpaperBackground = () => {
             />
           )}
         </>
-      ) : isAmoled ? (
+      ) : (
         <View
           style={[
             StyleSheet.absoluteFill,
-            {backgroundColor: colors.amoledBg},
+            {backgroundColor: isAmoled ? colors.amoledBg : colors.surface},
           ]}
         />
-      ) : null}
+      )}
     </View>
   );
 };

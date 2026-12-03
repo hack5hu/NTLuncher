@@ -28,6 +28,17 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: responsiveHeight(16),
   },
+  infoButton: {
+    width: responsiveSize(32),
+    height: responsiveSize(32),
+    borderRadius: responsiveSize(16),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  infoButtonText: {
+    fontSize: responsiveSize(16),
+    fontWeight: '700',
+  },
   headerTitle: {
     fontSize: responsiveSize(22),
     fontWeight: '700',
@@ -38,14 +49,14 @@ export const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: responsiveSize(13),
-    fontWeight: '600',
+    fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.8,
     marginBottom: responsiveHeight(8),
     paddingHorizontal: responsiveWidth(4),
   },
   sectionTitleOpacity: {
-    opacity: 0.75,
+    opacity: 0.9,
   },
   sectionCard: {
     borderRadius: responsiveSize(14),
@@ -60,7 +71,7 @@ export const styles = StyleSheet.create({
   },
   optionTitle: {
     fontSize: responsiveSize(15),
-    fontWeight: '500',
+    fontWeight: '600',
   },
   optionLabelGroup: {
     flex: 1,
@@ -121,5 +132,25 @@ export const styles = StyleSheet.create({
   actionButtonText: {
     fontSize: responsiveSize(15),
     fontWeight: '600',
+  },
+  footerSection: {
+    alignItems: 'center',
+    paddingVertical: responsiveHeight(14),
+    gap: responsiveHeight(8),
+  },
+  footerLinksRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    gap: responsiveWidth(18),
+  },
+  footerLinkText: {
+    fontSize: responsiveSize(13),
+    fontWeight: '600',
+  },
+  footerTagline: {
+    fontSize: responsiveSize(12),
+    opacity: 0.7,
   },
 });

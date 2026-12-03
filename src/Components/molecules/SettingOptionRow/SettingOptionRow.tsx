@@ -6,6 +6,7 @@ import {
   SettingKey,
   SettingOptionType,
 } from '@/Constants/ConstantVar';
+import useAppStore from '@/Store/AppStore';
 import {LANGUAGE_OPTIONS, useLocale} from '@/localization';
 import {responsiveSize, useThemeColors} from '@/theme';
 import {SettingOption} from 'organism/SettingsPage/settingsConfig';
@@ -25,13 +26,14 @@ export interface SettingOptionRowProps {
 }
 
 const getDisplayValue = (key: SettingKey, val: unknown): string => {
+  const resolved = val ?? DEFAULT_SETTINGS[key];
   if (key === SettingKey.LANGUAGE) {
     return (
-      LANGUAGE_OPTIONS.find(opt => opt.code === String(val))?.label ??
-      String(val)
+      LANGUAGE_OPTIONS.find(opt => opt.code === String(resolved))?.label ??
+      String(resolved)
     );
   }
-  return String(val);
+  return String(resolved);
 };
 
 const ACTION_STATUS_KEYS = {
@@ -45,11 +47,28 @@ const renderOptionLabel = (
   titleColor: string,
   subtitle?: string,
   subtitleColor?: string,
+  titleSize?: number,
+  subtitleSize?: number,
 ) => (
   <View style={styles.optionLabelGroup}>
-    <Text style={[styles.optionTitle, {color: titleColor}]}>{title}</Text>
+    <Text
+      style={[
+        styles.optionTitle,
+        {color: titleColor},
+        titleSize !== undefined && {fontSize: titleSize},
+      ]}>
+      {title}
+    </Text>
     {subtitle ? (
-      <Text style={[styles.optionSubtitle, {color: subtitleColor}]}>
+      <Text
+        style={[
+          styles.optionSubtitle,
+          {color: subtitleColor},
+          subtitleSize !== undefined && {
+            fontSize: subtitleSize,
+            lineHeight: Math.round(subtitleSize * 1.35),
+          },
+        ]}>
         {subtitle}
       </Text>
     ) : null}
@@ -62,6 +81,11 @@ const SettingOptionRow: React.FC<SettingOptionRowProps> = ({
 }) => {
   const colors = useThemeColors();
   const {t} = useLocale();
+  const storedTextSize = useAppStore(state => state.settingState?.textSize);
+  const delta = Math.max(-4, Math.min(8, (Number(storedTextSize) || 16) - 16));
+  const titleSize = responsiveSize(15 + delta);
+  const subtitleSize = responsiveSize(12 + Math.round(delta * 0.75));
+  const valueSize = responsiveSize(14 + Math.round(delta * 0.75));
   const title = t(option.titleKey);
   const subtitle = option.subtitleKey ? t(option.subtitleKey) : undefined;
 
@@ -69,7 +93,14 @@ const SettingOptionRow: React.FC<SettingOptionRowProps> = ({
     case SettingOptionType.TOGGLE:
       return (
         <>
-          {renderOptionLabel(title, colors.textPrimary, subtitle, colors.textSecondary)}
+          {renderOptionLabel(
+            title,
+            colors.textPrimary,
+            subtitle,
+            colors.textSecondary,
+            titleSize,
+            subtitleSize,
+          )}
           <Switch
             value={Boolean(value)}
             trackColor={{false: colors.switchTrackOff, true: colors.switchTrackOn}}
@@ -108,7 +139,7 @@ const SettingOptionRow: React.FC<SettingOptionRowProps> = ({
                     },
                   ]}>
                   {option.key === SettingKey.TEXT_SIZE
-                    ? t('textSample')
+                    ? `${t('textSample')} (${item})`
                     : getDisplayValue(option.key, item)}
                 </Text>
               </TouchableOpacity>
@@ -119,8 +150,19 @@ const SettingOptionRow: React.FC<SettingOptionRowProps> = ({
         <TouchableOpacity
           style={styles.pickerTriggerRow}
           onPress={() => onTogglePicker(option.key)}>
-          {renderOptionLabel(title, colors.textPrimary, subtitle, colors.textSecondary)}
-          <Text style={[styles.optionValue, {color: colors.textSecondary}]}>
+          {renderOptionLabel(
+            title,
+            colors.textPrimary,
+            subtitle,
+            colors.textSecondary,
+            titleSize,
+            subtitleSize,
+          )}
+          <Text
+            style={[
+              styles.optionValue,
+              {color: colors.textSecondary, fontSize: valueSize},
+            ]}>
             {getDisplayValue(option.key, value)}
           </Text>
         </TouchableOpacity>
@@ -134,7 +176,11 @@ const SettingOptionRow: React.FC<SettingOptionRowProps> = ({
           <TouchableOpacity
             style={styles.optionLabelGroup}
             onPress={() => onPickGestureApp(option.key)}>
-            <Text style={[styles.optionTitle, {color: colors.textPrimary}]}>
+            <Text
+              style={[
+                styles.optionTitle,
+                {color: colors.textPrimary, fontSize: titleSize},
+              ]}>
               {title}
             </Text>
           </TouchableOpacity>
@@ -153,7 +199,10 @@ const SettingOptionRow: React.FC<SettingOptionRowProps> = ({
             )}
             <TouchableOpacity onPress={() => onPickGestureApp(option.key)}>
               <Text
-                style={[styles.optionValue, {color: colors.textSecondary}]}
+                style={[
+                  styles.optionValue,
+                  {color: colors.textSecondary, fontSize: valueSize},
+                ]}
                 numberOfLines={1}>
                 {getAppLabel(value)}
               </Text>
@@ -174,10 +223,18 @@ const SettingOptionRow: React.FC<SettingOptionRowProps> = ({
           style={styles.pickerTriggerRow}
           disabled={actionStatus === ActionStatus.REFRESHING}
           onPress={() => onRunAction(option)}>
-          <Text style={[styles.optionTitle, {color: colors.textPrimary}]}>
+          <Text
+            style={[
+              styles.optionTitle,
+              {color: colors.textPrimary, fontSize: titleSize},
+            ]}>
             {title}
           </Text>
-          <Text style={[styles.optionValue, {color: colors.textSecondary}]}>
+          <Text
+            style={[
+              styles.optionValue,
+              {color: colors.textSecondary, fontSize: valueSize},
+            ]}>
             {statusLabel}
           </Text>
         </TouchableOpacity>
@@ -187,8 +244,20 @@ const SettingOptionRow: React.FC<SettingOptionRowProps> = ({
     default:
       return (
         <>
-          <Text style={[styles.optionTitle, {color: colors.textPrimary}]}>{title}</Text>
-          <Text style={[styles.optionValue, {color: colors.textSecondary}]}>{String(value)}</Text>
+          <Text
+            style={[
+              styles.optionTitle,
+              {color: colors.textPrimary, fontSize: titleSize},
+            ]}>
+            {title}
+          </Text>
+          <Text
+            style={[
+              styles.optionValue,
+              {color: colors.textSecondary, fontSize: valueSize},
+            ]}>
+            {String(value)}
+          </Text>
         </>
       );
   }

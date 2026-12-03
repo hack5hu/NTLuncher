@@ -6,34 +6,69 @@ import {useLocale} from '@/localization';
 import {styles} from './DateAndTime.styles';
 import {useDateAndTime} from './useDateAndTime';
 
-const DateAndTime: React.FC = () => {
+interface DateAndTimeProps {
+  onLongPressTime?: () => void;
+  onLongPressDate?: () => void;
+}
+
+const DateAndTime: React.FC<DateAndTimeProps> = ({
+  onLongPressTime,
+  onLongPressDate,
+}) => {
   const {settingState} = useAppStore();
   const {t} = useLocale();
   const {
     currentTime,
     currentDate,
+    batteryLevel,
     screenTime,
+    screenTimeLimitLabel,
+    isOverLimit,
+    screenTimeColor,
     showScreenTime,
     hasUsagePermission,
     textColor,
     openClock,
     openCalendar,
     openScreenTime,
-  } = useDateAndTime();
+  } = useDateAndTime(onLongPressTime, onLongPressDate);
 
   const {alignItems} = useMemo(
     () => resolveHorizontalAlignment(settingState.appAlignmentHorizontal),
     [settingState.appAlignmentHorizontal],
   );
 
+  const periodMatch = currentTime.match(/^(.*?)\s+(AM|PM)$/i);
+  const timeDigits = periodMatch ? periodMatch[1] : currentTime;
+  const timePeriod = periodMatch ? periodMatch[2].toUpperCase() : '';
+
   return (
     <View style={[styles.container, {alignItems}]}>
-      <TouchableOpacity activeOpacity={0.7} onPress={openClock}>
-        <Text style={[styles.time, {color: textColor}]}>{currentTime}</Text>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={openClock}
+        onLongPress={onLongPressTime}
+        delayLongPress={400}>
+        <Text style={[styles.time, {color: textColor}]}>
+          {timeDigits}
+          {timePeriod ? (
+            <Text style={[styles.timePeriod, {color: textColor}]}>
+              {` ${timePeriod}`}
+            </Text>
+          ) : null}
+        </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity activeOpacity={0.7} onPress={openCalendar}>
-        <Text style={[styles.date, {color: textColor}]}>{currentDate}</Text>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={openCalendar}
+        onLongPress={onLongPressDate}
+        delayLongPress={400}>
+        <Text style={[styles.date, {color: textColor}]}>
+          {batteryLevel !== null
+            ? `${currentDate} · ${batteryLevel}%`
+            : currentDate}
+        </Text>
       </TouchableOpacity>
 
       {showScreenTime && (
@@ -41,11 +76,19 @@ const DateAndTime: React.FC = () => {
           activeOpacity={0.7}
           style={styles.screenTimeRow}
           onPress={openScreenTime}>
-          <Text style={[styles.screenTimeText, {color: textColor}]}>
-            ⏱{' '}
+          <Text
+            style={[
+              styles.screenTimeText,
+              isOverLimit && styles.screenTimeTextWarning,
+              {color: hasUsagePermission ? screenTimeColor : textColor},
+            ]}>
             {hasUsagePermission
-              ? screenTime || t('calculating')
-              : t('grantScreenTimePermission')}
+              ? screenTime
+                ? `${isOverLimit ? '⚠' : '⏱'} ${t('screenTimeLabel')}: ${screenTime}${
+                    screenTimeLimitLabel ? ` / ${screenTimeLimitLabel}` : ''
+                  }${isOverLimit ? ` · ${t('screenTimeLimitReached')}` : ''}`
+                : `⏱ ${t('calculating')}`
+              : `⏱ ${t('grantScreenTimePermission')}`}
           </Text>
         </TouchableOpacity>
       )}

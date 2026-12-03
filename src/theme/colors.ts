@@ -27,6 +27,8 @@ export interface LauncherColorPalette {
   switchThumb: string;
   dangerBg: string;
   dangerText: string;
+  warningText: string;
+  terminalPrompt: string;
   primaryButtonBg: string;
   primaryButtonText: string;
 }
@@ -41,7 +43,7 @@ const SHARED_BASE = {
 
 const LIGHT_PALETTE: LauncherColorPalette = {
   ...SHARED_BASE,
-  wallpaperOverlay: 'rgba(0,0,0,0.15)',
+  wallpaperOverlay: 'rgba(0,0,0,0.08)',
   surface: '#F6F7F9',
   card: '#FFFFFF',
   translucentCard: 'rgba(255, 255, 255, 0.78)',
@@ -62,13 +64,15 @@ const LIGHT_PALETTE: LauncherColorPalette = {
   switchThumb: '#FFFFFF',
   dangerBg: '#FEE2E2',
   dangerText: '#DC2626',
+  warningText: '#D97706',
+  terminalPrompt: '#0284C7',
   primaryButtonBg: '#18181B',
   primaryButtonText: '#FFFFFF',
 };
 
 const DARK_PALETTE: LauncherColorPalette = {
   ...SHARED_BASE,
-  wallpaperOverlay: 'rgba(0,0,0,0.35)',
+  wallpaperOverlay: 'rgba(0,0,0,0.18)',
   surface: '#18181B',
   card: '#232329',
   translucentCard: 'rgba(24, 24, 27, 0.72)',
@@ -89,13 +93,15 @@ const DARK_PALETTE: LauncherColorPalette = {
   switchThumb: '#18181B',
   dangerBg: '#2A1B1D',
   dangerText: '#FCA5A5',
+  warningText: '#FBBF24',
+  terminalPrompt: '#38BDF8',
   primaryButtonBg: '#F3F4F6',
   primaryButtonText: '#111827',
 };
 
 const AMOLED_PALETTE: LauncherColorPalette = {
   ...DARK_PALETTE,
-  wallpaperOverlay: 'rgba(0,0,0,0.45)',
+  wallpaperOverlay: 'rgba(0,0,0,0.25)',
   surface: '#000000',
   card: '#111113',
   translucentCard: 'rgba(12, 12, 14, 0.72)',

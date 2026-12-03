@@ -4,8 +4,10 @@ import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.os.BatteryManager
 import android.content.pm.ActivityInfo
 import android.content.pm.LauncherApps
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -70,6 +72,82 @@ class AppListModule(reactContext: ReactApplicationContext?) :
             launcherAppsService = reactContext?.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
             launcherAppsService?.registerCallback(launcherAppsCallback)
         } catch (_: Exception) {}
+        NotificationBadgeService.onPackagesChanged = { pkgs ->
+            emitNotificationsChanged(pkgs)
+        }
+        clearStaleOwnCache()
+    }
+
+    private fun clearStaleOwnCache() {
+        Thread {
+            try {
+                val cutoff = System.currentTimeMillis() - 24L * 60L * 60L * 1000L
+                listOfNotNull(
+                    reactApplicationContext.cacheDir,
+                    reactApplicationContext.externalCacheDir
+                ).forEach { dir ->
+                    deleteStaleFiles(dir, cutoff)
+                }
+            } catch (_: Exception) {}
+        }.start()
+    }
+
+    private fun deleteStaleFiles(file: java.io.File, cutoffMs: Long) {
+        val children = file.listFiles() ?: return
+        for (child in children) {
+            if (child.isDirectory) {
+                deleteStaleFiles(child, cutoffMs)
+                if (child.listFiles()?.isEmpty() == true) {
+                    child.delete()
+                }
+            } else if (child.lastModified() < cutoffMs) {
+                child.delete()
+            }
+        }
+    }
+
+    private fun emitNotificationsChanged(packages: Set<String>) {
+        try {
+            if (!reactApplicationContext.hasActiveReactInstance()) return
+            val json = JSONArray(packages.toList()).toString()
+            reactApplicationContext
+                .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+                .emit("onNotificationsChanged", json)
+        } catch (_: Exception) {}
+    }
+
+    @ReactMethod
+    fun isNotificationAccessGranted(promise: Promise) {
+        try {
+            val enabled = Settings.Secure.getString(
+                reactApplicationContext.contentResolver,
+                "enabled_notification_listeners"
+            ) ?: ""
+            promise.resolve(enabled.contains(reactApplicationContext.packageName))
+        } catch (_: Exception) {
+            promise.resolve(false)
+        }
+    }
+
+    @ReactMethod
+    fun openNotificationAccessSettings() {
+        try {
+            val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            reactApplicationContext.startActivity(intent)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    @ReactMethod
+    fun getActiveNotificationPackages(promise: Promise) {
+        try {
+            promise.resolve(JSONArray(NotificationBadgeService.getActivePackages().toList()).toString())
+        } catch (_: Exception) {
+            promise.resolve("[]")
+        }
     }
 
     private fun emitPackageChanged(action: String, packageName: String) {
@@ -104,7 +182,15 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     override fun onNewIntent(intent: Intent) {
-        // No-op
+        if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
+            try {
+                if (reactApplicationContext.hasActiveReactInstance()) {
+                    reactApplicationContext
+                        .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+                        .emit("onHomeButtonPressed", null)
+                }
+            } catch (_: Exception) {}
+        }
     }
 
     companion object {
@@ -118,6 +204,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
         try {
             launcherAppsService?.unregisterCallback(launcherAppsCallback)
         } catch (_: Exception) {}
+        NotificationBadgeService.onPackagesChanged = null
         launcherAppsService = null
         authPromise = null
         super.invalidate()
@@ -270,6 +357,34 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
+    fun getBatteryLevel(promise: Promise) {
+        try {
+            val bm = reactApplicationContext.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+            val level = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
+            promise.resolve(level)
+        } catch (_: Exception) {
+            promise.resolve(-1)
+        }
+    }
+
+    @ReactMethod
+    fun isDefaultLauncher(promise: Promise) {
+        try {
+            val intent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_HOME)
+            }
+            val resolveInfo = reactApplicationContext.packageManager.resolveActivity(
+                intent,
+                PackageManager.MATCH_DEFAULT_ONLY
+            )
+            val isDefault = resolveInfo?.activityInfo?.packageName == reactApplicationContext.packageName
+            promise.resolve(isDefault)
+        } catch (e: Exception) {
+            promise.resolve(false)
+        }
+    }
+
+    @ReactMethod
     fun openDefaultLauncherSettings() {
         try {
             val intent = Intent(Settings.ACTION_HOME_SETTINGS).apply {
@@ -352,8 +467,38 @@ class AppListModule(reactContext: ReactApplicationContext?) :
         }
     }
 
+    private fun hasUsageStatsPermission(): Boolean {
+        val appOps = reactApplicationContext.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        val mode = appOps.unsafeCheckOpNoThrow(
+            AppOpsManager.OPSTR_GET_USAGE_STATS,
+            android.os.Process.myUid(),
+            reactApplicationContext.packageName
+        )
+        return mode == AppOpsManager.MODE_ALLOWED
+    }
+
     @ReactMethod
     fun openDigitalWellbeingOrUsageSettings() {
+        if (!hasUsageStatsPermission()) {
+            try {
+                val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+                    data = Uri.parse("package:${reactApplicationContext.packageName}")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                reactApplicationContext.startActivity(intent)
+                return
+            } catch (e: Exception) {
+                try {
+                    val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    reactApplicationContext.startActivity(intent)
+                    return
+                } catch (fallbackEx: Exception) {
+                    fallbackEx.printStackTrace()
+                }
+            }
+        }
         try {
             val intent = Intent().apply {
                 action = Intent.ACTION_MAIN
@@ -442,14 +587,17 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun openClock() {
+    fun openClock(promise: Promise) {
         val intents = listOf(
             Intent(AlarmClock.ACTION_SHOW_ALARMS),
             Intent(AlarmClock.ACTION_SET_ALARM)
         )
-        if (intents.any { launchIntentSafely(it) }) return
+        if (intents.any { launchIntentSafely(it) }) {
+            promise.resolve(true)
+            return
+        }
 
-        launchFirstMatchingPackage(
+        val launched = launchFirstMatchingPackage(
             listOf(
                 "com.google.android.deskclock",
                 "com.android.deskclock",
@@ -458,25 +606,30 @@ class AppListModule(reactContext: ReactApplicationContext?) :
                 "com.miui.clock"
             )
         )
+        promise.resolve(launched)
     }
 
     @ReactMethod
-    fun openCalendar() {
+    fun openCalendar(promise: Promise) {
         val intents = listOf(
             Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR),
             Intent(Intent.ACTION_VIEW).apply {
                 data = CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build()
             }
         )
-        if (intents.any { launchIntentSafely(it) }) return
+        if (intents.any { launchIntentSafely(it) }) {
+            promise.resolve(true)
+            return
+        }
 
-        launchFirstMatchingPackage(
+        val launched = launchFirstMatchingPackage(
             listOf(
                 "com.google.android.calendar",
                 "com.android.calendar",
                 "com.samsung.android.calendar"
             )
         )
+        promise.resolve(launched)
     }
 
     @ReactMethod

@@ -14,9 +14,14 @@ const AppListItem: React.FC<AppListProps> = ({
   index,
   horizontalAlign,
 }) => {
-  const {settingState} = useAppStore();
+  const {settingState, notificationPackages} = useAppStore();
   const colors = useThemeColors();
   const {t} = useLocale();
+
+  const hasNotificationDot =
+    Boolean(settingState.notificationDots) &&
+    Boolean(item.packageName) &&
+    (notificationPackages || []).includes(item.packageName);
 
   const prefix = `${item.isNew ? '★ ' : ''}${
     item.isWorkApp
@@ -37,6 +42,7 @@ const AppListItem: React.FC<AppListProps> = ({
   return (
     <TouchableOpacity
       style={[styles.appItem, {alignItems}]}
+      hitSlop={{top: 6, bottom: 8, left: 12, right: 12}}
       onPress={() => onPress(item)}
       onLongPress={onLongPress ? () => onLongPress(item, index) : undefined}
       delayLongPress={300}>
@@ -52,6 +58,7 @@ const AppListItem: React.FC<AppListProps> = ({
           ]}>
           {prefix}
           {item.customLabel || item.label}
+          {hasNotificationDot ? ' •' : ''}
         </Text>
       </View>
     </TouchableOpacity>

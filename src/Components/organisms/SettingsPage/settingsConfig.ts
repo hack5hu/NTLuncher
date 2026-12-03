@@ -56,8 +56,6 @@ export const getSettingsSections = (): SettingsSection[] => [
         subtitleKey: 'setDefaultLauncherSub',
         key: SettingKey.IS_DEFAULT_LAUNCHER,
         type: SettingOptionType.TOGGLE,
-        onPressAction: () =>
-          NativeModules.AppList?.openDefaultLauncherSettings?.(),
       },
       {
         titleKey: 'lockPortrait',
@@ -84,6 +82,12 @@ export const getSettingsSections = (): SettingsSection[] => [
         key: SettingKey.LOCK_HOME_APPS,
         type: SettingOptionType.TOGGLE,
       },
+      {
+        titleKey: 'notificationDots',
+        subtitleKey: 'notificationDotsSub',
+        key: SettingKey.NOTIFICATION_DOTS,
+        type: SettingOptionType.TOGGLE,
+      },
     ],
   },
   {
@@ -97,6 +101,12 @@ export const getSettingsSections = (): SettingsSection[] => [
         key: SettingKey.SCREEN_TIME,
         type: SettingOptionType.TOGGLE,
         onPressAction: requestUsagePermissionIfNeeded,
+      },
+      {
+        titleKey: 'screenTimeLimit',
+        subtitleKey: 'screenTimeLimitSub',
+        key: SettingKey.SCREEN_TIME_LIMIT,
+        type: SettingOptionType.PICKER,
       },
     ],
   },

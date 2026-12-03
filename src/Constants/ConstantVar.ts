@@ -62,6 +62,17 @@ export enum ActionStatus {
   FAILED = 'Failed',
 }
 
+export const SCREEN_TIME_LIMIT_OPTIONS = [
+  'Off',
+  '30m',
+  '1h',
+  '2h',
+  '3h',
+  '4h',
+  '5h',
+  '6h',
+] as const;
+
 export enum SettingKey {
   IS_DEFAULT_LAUNCHER = 'isDefaultLauncher',
   APPS_ON_HOME_SCREEN = 'appsOnHomeScreen',
@@ -70,6 +81,7 @@ export enum SettingKey {
   APP_ALIGNMENT_VERTICAL = 'appAlignmentVertical',
   MODAL_ALIGNMENT_HORIZONTAL = 'modalAlignmentHorizontal',
   SCREEN_TIME = 'screenTime',
+  SCREEN_TIME_LIMIT = 'screenTimeLimit',
   AUTO_SHOW_KEYBOARD = 'autoShowKeyboard',
   AUTO_LAUNCH_SEARCH = 'autoLaunchSearch',
   DAILY_NEW_WALLPAPER = 'dailyNewWallpaper',
@@ -86,7 +98,10 @@ export enum SettingKey {
   LAST_WALLPAPER_DATE = 'lastWallpaperDate',
   LAST_WALLPAPER_THEME = 'lastWallpaperTheme',
   CLOCK_24_HOUR = 'clock24Hour',
+  CLOCK_APP = 'clockApp',
+  CALENDAR_APP = 'calendarApp',
   LOCK_HOME_APPS = 'lockHomeApps',
+  NOTIFICATION_DOTS = 'notificationDots',
   DOUBLE_TAP_TO_LOCK = 'doubleTapToLock',
   LOCK_PORTRAIT = 'lockPortrait',
   DIM_WALLPAPER = 'dimWallpaper',
@@ -100,6 +115,7 @@ export const DEFAULT_SETTINGS: Record<SettingKey, boolean | number | string> = {
   [SettingKey.APP_ALIGNMENT_VERTICAL]: AppAlignmentVertical.CENTER,
   [SettingKey.MODAL_ALIGNMENT_HORIZONTAL]: AppAlignmentHorizontal.LEFT,
   [SettingKey.SCREEN_TIME]: false,
+  [SettingKey.SCREEN_TIME_LIMIT]: 'Off',
   [SettingKey.AUTO_SHOW_KEYBOARD]: true,
   [SettingKey.AUTO_LAUNCH_SEARCH]: true,
   [SettingKey.DAILY_NEW_WALLPAPER]: true,
@@ -116,7 +132,10 @@ export const DEFAULT_SETTINGS: Record<SettingKey, boolean | number | string> = {
   [SettingKey.LAST_WALLPAPER_DATE]: '',
   [SettingKey.LAST_WALLPAPER_THEME]: '',
   [SettingKey.CLOCK_24_HOUR]: true,
+  [SettingKey.CLOCK_APP]: '',
+  [SettingKey.CALENDAR_APP]: '',
   [SettingKey.LOCK_HOME_APPS]: false,
+  [SettingKey.NOTIFICATION_DOTS]: false,
   [SettingKey.DOUBLE_TAP_TO_LOCK]: false,
   [SettingKey.LOCK_PORTRAIT]: true,
   [SettingKey.DIM_WALLPAPER]: true,

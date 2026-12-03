@@ -93,10 +93,16 @@ export interface LocaleStrings {
   appAlignV: string;
   lockHomeApps: string;
   lockHomeAppsSub: string;
+  notificationDots: string;
+  notificationDotsSub: string;
   showDateTime: string;
   clock24Hour: string;
   screenTime: string;
   screenTimeSub: string;
+  screenTimeLabel: string;
+  screenTimeLimit: string;
+  screenTimeLimitSub: string;
+  screenTimeLimitReached: string;
   autoShowKeyboard: string;
   autoLaunchSearch: string;
   drawerAlignH: string;
@@ -118,6 +124,11 @@ export interface LocaleStrings {
   appDrawer: string;
   notifications: string;
   playStore: string;
+  appInfo: string;
+  share: string;
+  rate: string;
+  privacy: string;
+  aboutTagline: string;
 }
 
 export type LocaleKey = keyof LocaleStrings;
