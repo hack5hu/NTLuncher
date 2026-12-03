@@ -45,6 +45,11 @@ const AppListModal: React.FC<AppListModalProps> = ({
     state => state.settingState?.statusBarOnTop !== false,
   );
 
+  const keyExtractor = useCallback(
+    (item: AppItemProps) => `${getAppKey(item)}-${item.index}`,
+    [],
+  );
+
   const renderAppItem = useCallback(
     ({item}: {item: AppItemProps}) => {
       const appKey = getAppKey(item);
@@ -144,6 +149,7 @@ const AppListModal: React.FC<AppListModalProps> = ({
             value={modal.searchQuery}
             onChangeText={modal.setSearchQuery}
             inputRef={modal.inputRef}
+            isActive={isModalVisible && !modal.isRenaming}
           />
 
           {modal.showHiddenApps && (
@@ -172,7 +178,8 @@ const AppListModal: React.FC<AppListModalProps> = ({
             <FlatList
               ref={modal.scrollRef}
               data={modal.filteredApps}
-              keyExtractor={item => `${getAppKey(item)}-${item.index}`}
+              extraData={`${modal.selectedAppKey ?? ''}-${modal.isRenaming}-${modal.rename}`}
+              keyExtractor={keyExtractor}
               onScroll={modal.handleScroll}
               onScrollToIndexFailed={modal.handleScrollToIndexFailed}
               scrollEventThrottle={16}

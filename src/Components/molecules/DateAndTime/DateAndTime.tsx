@@ -15,7 +15,9 @@ const DateAndTime: React.FC<DateAndTimeProps> = ({
   onLongPressTime,
   onLongPressDate,
 }) => {
-  const {settingState} = useAppStore();
+  const appAlignmentHorizontal = useAppStore(
+    state => state.settingState?.appAlignmentHorizontal,
+  );
   const {t} = useLocale();
   const {
     currentTime,
@@ -34,8 +36,8 @@ const DateAndTime: React.FC<DateAndTimeProps> = ({
   } = useDateAndTime(onLongPressTime, onLongPressDate);
 
   const {alignItems} = useMemo(
-    () => resolveHorizontalAlignment(settingState.appAlignmentHorizontal),
-    [settingState.appAlignmentHorizontal],
+    () => resolveHorizontalAlignment(appAlignmentHorizontal),
+    [appAlignmentHorizontal],
   );
 
   const periodMatch = currentTime.match(/^(.*?)\s+(AM|PM)$/i);

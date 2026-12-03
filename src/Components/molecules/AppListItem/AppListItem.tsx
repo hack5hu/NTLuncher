@@ -14,14 +14,18 @@ const AppListItem: React.FC<AppListProps> = ({
   index,
   horizontalAlign,
 }) => {
-  const {settingState, notificationPackages} = useAppStore();
+  const textSize = useAppStore(state => state.settingState?.textSize);
+  const appAlignmentHorizontal = useAppStore(
+    state => state.settingState?.appAlignmentHorizontal,
+  );
+  const hasNotificationDot = useAppStore(
+    state =>
+      Boolean(state.settingState?.notificationDots) &&
+      Boolean(item.packageName) &&
+      (state.notificationPackages || []).includes(item.packageName),
+  );
   const colors = useThemeColors();
   const {t} = useLocale();
-
-  const hasNotificationDot =
-    Boolean(settingState.notificationDots) &&
-    Boolean(item.packageName) &&
-    (notificationPackages || []).includes(item.packageName);
 
   const prefix = `${item.isNew ? '★ ' : ''}${
     item.isWorkApp
@@ -33,10 +37,8 @@ const AppListItem: React.FC<AppListProps> = ({
 
   const {alignItems, textAlign} = useMemo(
     () =>
-      resolveHorizontalAlignment(
-        horizontalAlign ?? settingState.appAlignmentHorizontal,
-      ),
-    [horizontalAlign, settingState.appAlignmentHorizontal],
+      resolveHorizontalAlignment(horizontalAlign ?? appAlignmentHorizontal),
+    [horizontalAlign, appAlignmentHorizontal],
   );
 
   return (
@@ -51,7 +53,7 @@ const AppListItem: React.FC<AppListProps> = ({
           style={[
             styles.appLabel,
             {
-              fontSize: responsiveSize(Number(settingState.textSize)),
+              fontSize: responsiveSize(Number(textSize)),
               color: colors.textOnWallpaper,
               textAlign,
             },

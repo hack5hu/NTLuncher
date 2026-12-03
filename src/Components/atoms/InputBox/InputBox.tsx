@@ -18,6 +18,7 @@ interface SearchInputProps {
   inputRef?: React.RefObject<React.ComponentRef<typeof TextInput> | null>;
   placeholder?: string;
   customStyle?: StyleProp<TextStyle>;
+  isActive?: boolean;
 }
 
 const InputBox: React.FC<SearchInputProps> = ({
@@ -26,6 +27,7 @@ const InputBox: React.FC<SearchInputProps> = ({
   inputRef,
   placeholder,
   customStyle,
+  isActive = true,
 }) => {
   const fallbackRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
   const resolvedRef = inputRef ?? fallbackRef;
@@ -35,6 +37,11 @@ const InputBox: React.FC<SearchInputProps> = ({
   const isEmpty = value.length === 0;
 
   useEffect(() => {
+    if (!isActive) {
+      cursorOpacity.setValue(0);
+      return;
+    }
+    cursorOpacity.setValue(1);
     const blink = Animated.loop(
       Animated.sequence([
         Animated.timing(cursorOpacity, {
@@ -51,7 +58,7 @@ const InputBox: React.FC<SearchInputProps> = ({
     );
     blink.start();
     return () => blink.stop();
-  }, [cursorOpacity]);
+  }, [isActive, cursorOpacity]);
 
   return (
     <View style={styles.container}>

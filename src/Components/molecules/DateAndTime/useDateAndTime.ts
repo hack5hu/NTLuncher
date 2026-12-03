@@ -29,10 +29,16 @@ export const useDateAndTime = (
   const [screenTime, setScreenTime] = useState<string>('');
   const [screenTimeMs, setScreenTimeMs] = useState<number>(0);
   const [hasUsagePermission, setHasUsagePermission] = useState<boolean>(true);
-  const {settingState} = useAppStore();
+  const screenTimeEnabled = useAppStore(state => state.settingState?.screenTime);
+  const clock24Hour = useAppStore(state => state.settingState?.clock24Hour);
+  const screenTimeLimit = useAppStore(
+    state => state.settingState?.screenTimeLimit,
+  );
+  const clockApp = useAppStore(state => state.settingState?.clockApp);
+  const calendarApp = useAppStore(state => state.settingState?.calendarApp);
 
-  const showScreenTime = Boolean(settingState.screenTime);
-  const use24Hour = settingState.clock24Hour !== false;
+  const showScreenTime = Boolean(screenTimeEnabled);
+  const use24Hour = clock24Hour !== false;
 
   const fetchScreenTime = useCallback(async () => {
     if (!showScreenTime || !AppList?.getScreenTime) return;
@@ -152,7 +158,7 @@ export const useDateAndTime = (
   }, []);
 
   const openClock = useCallback(async () => {
-    const customClock = String(settingState.clockApp || '');
+    const customClock = String(clockApp || '');
     if (customClock) {
       AppList?.launchApp?.(customClock);
       return;
@@ -169,10 +175,10 @@ export const useDateAndTime = (
     } catch {
       onClockFallback?.();
     }
-  }, [settingState.clockApp, onClockFallback]);
+  }, [clockApp, onClockFallback]);
 
   const openCalendar = useCallback(async () => {
-    const customCalendar = String(settingState.calendarApp || '');
+    const customCalendar = String(calendarApp || '');
     if (customCalendar) {
       AppList?.launchApp?.(customCalendar);
       return;
@@ -189,13 +195,13 @@ export const useDateAndTime = (
     } catch {
       onCalendarFallback?.();
     }
-  }, [settingState.calendarApp, onCalendarFallback]);
+  }, [calendarApp, onCalendarFallback]);
 
   const colors = useThemeColors();
   const textColor = colors.textOnWallpaper;
-  const limitMs = parseScreenTimeLimitMs(settingState.screenTimeLimit);
+  const limitMs = parseScreenTimeLimitMs(screenTimeLimit);
   const screenTimeLimitLabel =
-    limitMs !== null ? String(settingState.screenTimeLimit) : '';
+    limitMs !== null ? String(screenTimeLimit) : '';
   const isOverLimit = limitMs !== null && screenTimeMs >= limitMs;
   const isNearLimit =
     limitMs !== null && !isOverLimit && screenTimeMs >= limitMs * 0.8;

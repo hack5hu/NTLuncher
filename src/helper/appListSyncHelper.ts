@@ -20,12 +20,14 @@ export const syncInstalledApps = async (
 
     const {apps: currentApps = [], setApps} = useAppStore.getState();
     const hasExistingCatalog = currentApps.length > 0;
+    const existingByKey = new Map<string, AppItemProps>();
+    for (const app of currentApps) {
+      existingByKey.set(`${app.packageName}::${Boolean(app.isWorkApp)}`, app);
+    }
 
     const updatedApps: AppItemProps[] = parsedApps.map(newApp => {
-      const existingApp = currentApps.find(
-        app =>
-          app.packageName === newApp.packageName &&
-          Boolean(app.isWorkApp) === Boolean(newApp.isWorkApp),
+      const existingApp = existingByKey.get(
+        `${newApp.packageName}::${Boolean(newApp.isWorkApp)}`,
       );
       const isNewlyDetected =
         Boolean(newlyAddedPackage && newApp.packageName === newlyAddedPackage) ||

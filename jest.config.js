@@ -9,6 +9,6 @@ module.exports = {
     '^templates/(.*)$': '<rootDir>/src/Components/templates/$1',
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(jest-)?react-native|@react-native|react-native-reanimated|react-native-worklets)/',
+    'node_modules/(?!(jest-)?react-native|@react-native)/',
   ],
 };
