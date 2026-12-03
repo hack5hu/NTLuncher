@@ -135,7 +135,10 @@ export const useAppListModal = (
       trimmed.length >= 2 &&
       filteredApps.length === 1 &&
       isModalVisible &&
-      !fromSettingsModal
+      !fromSettingsModal &&
+      !actions.selectedAppKey &&
+      !actions.isRenaming &&
+      !showHiddenApps
     ) {
       const targetApp = filteredApps[0];
       const timer = setTimeout(() => {
@@ -150,6 +153,9 @@ export const useAppListModal = (
     settingState.autoLaunchSearch,
     isModalVisible,
     fromSettingsModal,
+    actions.selectedAppKey,
+    actions.isRenaming,
+    showHiddenApps,
     onAppSelect,
     closeModal,
   ]);

@@ -17,6 +17,7 @@ import android.os.UserManager
 import android.os.UserHandle
 import android.util.Base64
 import android.app.WallpaperManager
+import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.app.AppOpsManager
 import com.facebook.react.bridge.ActivityEventListener
@@ -328,6 +329,27 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
+    fun openAppSettingsForProfile(packageName: String?, isWorkApp: Boolean) {
+        if (packageName.isNullOrBlank()) return
+        if (isWorkApp) {
+            try {
+                val userManager = reactApplicationContext.getSystemService(Context.USER_SERVICE) as? UserManager
+                val launcherApps = launcherAppsService ?: (reactApplicationContext.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps)
+                val myUser = android.os.Process.myUserHandle()
+                val workProfile = userManager?.userProfiles?.firstOrNull { it != myUser }
+                if (workProfile != null && launcherApps != null) {
+                    val activity = launcherApps.getActivityList(packageName, workProfile).firstOrNull()
+                    if (activity != null) {
+                        launcherApps.startAppDetailsActivity(activity.componentName, workProfile, null, null)
+                        return
+                    }
+                }
+            } catch (_: Exception) {}
+        }
+        openAppSettings(packageName)
+    }
+
+    @ReactMethod
     fun uninstallApp(packageName: String?) {
         if (packageName.isNullOrBlank()) return
         launchIntentSafely(
@@ -433,19 +455,36 @@ class AppListModule(reactContext: ReactApplicationContext?) :
             }
             val startTime = calendar.timeInMillis
             val endTime = System.currentTimeMillis()
+            val selfPackage = reactApplicationContext.packageName
 
-            val stats = usageStatsManager.queryUsageStats(
-                UsageStatsManager.INTERVAL_DAILY,
-                startTime,
-                endTime
-            )
-
+            val events = usageStatsManager.queryEvents(startTime, endTime)
+            val event = UsageEvents.Event()
+            val foregroundStartMap = mutableMapOf<String, Long>()
             var totalTimeMs: Long = 0
-            if (stats != null) {
-                for (usageStat in stats) {
-                    if (usageStat.lastTimeUsed >= startTime) {
-                        totalTimeMs += usageStat.totalTimeInForeground
+
+            while (events.hasNextEvent()) {
+                events.getNextEvent(event)
+                val pkg = event.packageName ?: continue
+                if (pkg == selfPackage) continue
+
+                when (event.eventType) {
+                    UsageEvents.Event.ACTIVITY_RESUMED -> {
+                        if (!foregroundStartMap.containsKey(pkg)) {
+                            foregroundStartMap[pkg] = event.timeStamp
+                        }
                     }
+                    UsageEvents.Event.ACTIVITY_PAUSED -> {
+                        val startedAt = foregroundStartMap.remove(pkg)
+                        if (startedAt != null && event.timeStamp >= startedAt) {
+                            totalTimeMs += (event.timeStamp - startedAt)
+                        }
+                    }
+                }
+            }
+
+            for ((_, startedAt) in foregroundStartMap) {
+                if (endTime > startedAt) {
+                    totalTimeMs += (endTime - startedAt)
                 }
             }
 

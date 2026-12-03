@@ -43,8 +43,8 @@ export const actions = (set: StoreApi<AppState>['setState']) => ({
   setHomeApp: (updatedApps: AppItemProps[]) =>
     set(state => setHomeApp(updatedApps)(state)),
 
-  toggleHideApp: (packageName: string) =>
-    set(state => toggleHideApp(packageName)(state)),
+  toggleHideApp: (packageName: string, isWorkApp?: boolean) =>
+    set(state => toggleHideApp(packageName, isWorkApp)(state)),
 
   setAppListVisible: (visible: boolean) =>
     set(state => ({...state, isAppListVisible: visible})),

@@ -49,7 +49,11 @@ export const useAppActions = () => {
   const handleInfo = useCallback((item: AppItemProps) => {
     if (!item?.packageName) return;
     try {
-      AppList.openAppSettings(item.packageName);
+      if (item.isWorkApp && AppList?.openAppSettingsForProfile) {
+        AppList.openAppSettingsForProfile(item.packageName, true);
+      } else {
+        AppList.openAppSettings(item.packageName);
+      }
     } catch (error) {
       console.error('Error opening app settings:', error);
     } finally {
@@ -71,7 +75,7 @@ export const useAppActions = () => {
   const handleToggleHide = useCallback(
     (item: AppItemProps) => {
       if (!item?.packageName) return;
-      toggleHideApp(item.packageName);
+      toggleHideApp(item.packageName, Boolean(item.isWorkApp));
       setSelectedAppKey(null);
       setIsRenaming(false);
       setRename('');

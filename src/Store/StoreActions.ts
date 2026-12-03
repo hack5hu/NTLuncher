@@ -14,10 +14,11 @@ export const setHomeApp =
   });
 
 export const toggleHideApp =
-  (packageName: string) => (state: AppState): AppState => ({
+  (packageName: string, isWorkApp?: boolean) => (state: AppState): AppState => ({
     ...state,
     apps: state.apps.map(app =>
-      app.packageName === packageName
+      app.packageName === packageName &&
+      (isWorkApp === undefined || Boolean(app.isWorkApp) === Boolean(isWorkApp))
         ? {...app, isHidden: !app.isHidden}
         : app,
     ),
