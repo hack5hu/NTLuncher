@@ -301,10 +301,8 @@ export const useLauncher = () => {
     () => ({
       alignSelf: resolveHorizontalAlignment(settingState.appAlignmentHorizontal).alignSelf,
       top: settingState.statusBarOnTop
-        ? insets.top
-          ? insets.top + responsiveHeight(8)
-          : responsiveHeight(36)
-        : responsiveHeight(16),
+        ? (insets.top || responsiveHeight(28)) + responsiveHeight(8)
+        : insets.top + responsiveHeight(16),
     }),
     [
       settingState.appAlignmentHorizontal,
