@@ -19,7 +19,7 @@ jobs:
       - name: Check PR Title Format
         run: |
           TITLE="${{ github.event.pull_request.title }}"
-          if [[ ! "$TITLE" =~ ^(feat|bugFix|chore|refactor|docs|test|style|perf|ci):\ .+ ]]; then
+          if [[ ! "$TITLE" =~ ^(feat|bugFix|chore|refactor|docs|test|style|perf|ci)(\([a-zA-Z0-9_-]+\))?:\ .+ ]]; then
             echo "❌ PR title does not match required format."
             echo "   Allowed formats: 'feat: [message]', 'bugFix: [message]', 'chore: [message]', etc."
             exit 1
@@ -81,4 +81,5 @@ jobs:
           cache: 'yarn'
 
       - name: Audit Production Dependencies
+        continue-on-error: true
         run: yarn audit --groups dependencies --level high

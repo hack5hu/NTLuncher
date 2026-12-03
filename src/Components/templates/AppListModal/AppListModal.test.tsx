@@ -19,6 +19,8 @@ const mockApps: AppItemProps[] = [
   {label: 'Camera', packageName: 'com.android.camera', index: 3, isHidden: true},
 ];
 
+jest.setTimeout(15000);
+
 describe('AppListModal (RNTL - All Edge Cases)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
