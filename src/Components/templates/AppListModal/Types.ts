@@ -1,4 +1,4 @@
-import {AppItemProps} from '../../../Type';
+import {AppItemProps} from '@/Type';
 
 export interface AppListModalProps {
   /** Unused — kept for caller compatibility; modal manages its own gestures */

@@ -9,7 +9,7 @@ import {
   pickWallpaperFromGistData,
   resetWallpaperCache,
   updateSystemWallpaper,
-} from '../src/helper/wallpaperHelper';
+} from '@/helper/wallpaperHelper';
 
 describe('wallpaperHelper - Daily Wallpaper & Edge Cases', () => {
   const sampleDate = new Date(2026, 10, 27); // Nov 27, 2026 -> month=10, day-1=26

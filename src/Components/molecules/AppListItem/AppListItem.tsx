@@ -1,9 +1,11 @@
+import React, {memo, useMemo} from 'react';
 import {Text, TouchableOpacity, View} from 'react-native';
-import React, {useMemo} from 'react';
+import useAppStore from '@/Store/AppStore';
+import {resolveHorizontalAlignment} from '@/helper/getAlignmentStyle';
+import {useLocale} from '@/localization';
+import {responsiveSize, useThemeColors} from '@/theme';
 import {styles} from './Styles';
 import {AppListProps} from './Types';
-import useAppStore from '../../../Store/AppStore';
-import {useThemeColors} from '../../../theme';
 
 const AppListItem: React.FC<AppListProps> = ({
   item,
@@ -14,23 +16,23 @@ const AppListItem: React.FC<AppListProps> = ({
 }) => {
   const {settingState} = useAppStore();
   const colors = useThemeColors();
+  const {t} = useLocale();
 
-  const {alignItems, textAlign} = useMemo(() => {
-    const align = String(horizontalAlign ?? settingState.appAlignmentHorizontal);
-    if (align === 'Left') {
-      return {alignItems: 'flex-start' as const, textAlign: 'left' as const};
-    }
-    if (align === 'Center') {
-      return {alignItems: 'center' as const, textAlign: 'center' as const};
-    }
-    return {alignItems: 'flex-end' as const, textAlign: 'right' as const};
-  }, [horizontalAlign, settingState.appAlignmentHorizontal]);
+  const prefix = `${item.isNew ? '★ ' : ''}${
+    item.isWorkApp
+      ? t('workAppPrefix')
+      : item.isDualApp
+      ? t('duplicatePrefix')
+      : ''
+  }`;
 
-  const prefix = item.isWorkApp
-    ? 'work app '
-    : item.isDualApp
-    ? 'duplicate '
-    : '';
+  const {alignItems, textAlign} = useMemo(
+    () =>
+      resolveHorizontalAlignment(
+        horizontalAlign ?? settingState.appAlignmentHorizontal,
+      ),
+    [horizontalAlign, settingState.appAlignmentHorizontal],
+  );
 
   return (
     <TouchableOpacity
@@ -43,7 +45,7 @@ const AppListItem: React.FC<AppListProps> = ({
           style={[
             styles.appLabel,
             {
-              fontSize: Number(settingState.textSize),
+              fontSize: responsiveSize(Number(settingState.textSize)),
               color: colors.textOnWallpaper,
               textAlign,
             },
@@ -56,4 +58,4 @@ const AppListItem: React.FC<AppListProps> = ({
   );
 };
 
-export default React.memo(AppListItem);
+export default memo(AppListItem);

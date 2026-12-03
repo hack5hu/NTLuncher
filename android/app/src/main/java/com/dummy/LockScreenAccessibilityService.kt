@@ -8,6 +8,7 @@ import android.view.accessibility.AccessibilityEvent
 class LockScreenAccessibilityService : AccessibilityService() {
 
     companion object {
+        @Volatile
         var instance: LockScreenAccessibilityService? = null
     }
 

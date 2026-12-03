@@ -1,9 +1,9 @@
 import React from 'react';
 import ReactTestRenderer, {act} from 'react-test-renderer';
 import {Text, TouchableOpacity} from 'react-native';
-import useAppStore from '../src/Store/AppStore';
-import {DEFAULT_SETTINGS, SettingKey} from '../src/Constants/ConstantVar';
-import SettingsPage from '../src/Components/organisms/SettingsPage/SettingsPage';
+import useAppStore from '@/Store/AppStore';
+import {DEFAULT_SETTINGS, SettingKey} from '@/Constants/ConstantVar';
+import SettingsPage from 'organism/SettingsPage/SettingsPage';
 
 describe('SettingsPage - Gesture Reset & Labels', () => {
   beforeEach(() => {

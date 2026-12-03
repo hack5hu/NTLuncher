@@ -1,7 +1,7 @@
 import React from 'react';
-import RenameRow from '../../molecules/RenameRow/RenameRow';
-import DefaultActionsRow from '../../molecules/DefaultActionsRow/DefaultActionsRow';
-import {AppItemProps} from '../../../Type';
+import RenameRow from 'molecule/RenameRow/RenameRow';
+import DefaultActionsRow from 'molecule/DefaultActionsRow/DefaultActionsRow';
+import {AppItemProps} from '@/Type';
 
 interface AppItemActionsProps {
   item: AppItemProps;

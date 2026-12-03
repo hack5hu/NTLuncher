@@ -1,11 +1,14 @@
 import React, {memo, useMemo} from 'react';
-import {View, Text, TouchableOpacity} from 'react-native';
-import useAppStore from '../../../Store/AppStore';
-import {useDateAndTime} from './useDateAndTime';
+import {Text, TouchableOpacity, View} from 'react-native';
+import useAppStore from '@/Store/AppStore';
+import {resolveHorizontalAlignment} from '@/helper/getAlignmentStyle';
+import {useLocale} from '@/localization';
 import {styles} from './DateAndTime.styles';
+import {useDateAndTime} from './useDateAndTime';
 
 const DateAndTime: React.FC = () => {
   const {settingState} = useAppStore();
+  const {t} = useLocale();
   const {
     currentTime,
     currentDate,
@@ -18,41 +21,31 @@ const DateAndTime: React.FC = () => {
     openScreenTime,
   } = useDateAndTime();
 
-  const alignItems = useMemo<'flex-start' | 'center' | 'flex-end'>(() => {
-    const map: Record<string, 'flex-start' | 'center' | 'flex-end'> = {
-      Left: 'flex-start',
-      Center: 'center',
-      Right: 'flex-end',
-    };
-    return map[String(settingState.appAlignmentHorizontal)] ?? 'flex-start';
-  }, [settingState.appAlignmentHorizontal]);
+  const {alignItems} = useMemo(
+    () => resolveHorizontalAlignment(settingState.appAlignmentHorizontal),
+    [settingState.appAlignmentHorizontal],
+  );
 
   return (
     <View style={[styles.container, {alignItems}]}>
-      {/* Clock */}
-      <TouchableOpacity
-        activeOpacity={0.7}
-        onPress={openClock}>
+      <TouchableOpacity activeOpacity={0.7} onPress={openClock}>
         <Text style={[styles.time, {color: textColor}]}>{currentTime}</Text>
       </TouchableOpacity>
 
-      {/* Date */}
-      <TouchableOpacity
-        activeOpacity={0.7}
-        onPress={openCalendar}>
-        <Text style={[styles.date, {color: textColor, opacity: 0.8}]}>
-          {currentDate}
-        </Text>
+      <TouchableOpacity activeOpacity={0.7} onPress={openCalendar}>
+        <Text style={[styles.date, {color: textColor}]}>{currentDate}</Text>
       </TouchableOpacity>
 
-      {/* Screen Time Widget (Olauncher style with Digital Wellbeing launch) */}
       {showScreenTime && (
         <TouchableOpacity
           activeOpacity={0.7}
           style={styles.screenTimeRow}
           onPress={openScreenTime}>
           <Text style={[styles.screenTimeText, {color: textColor}]}>
-            ⏱ {hasUsagePermission ? (screenTime || 'Calculating...') : 'Grant permission for screen time'}
+            ⏱{' '}
+            {hasUsagePermission
+              ? screenTime || t('calculating')
+              : t('grantScreenTimePermission')}
           </Text>
         </TouchableOpacity>
       )}

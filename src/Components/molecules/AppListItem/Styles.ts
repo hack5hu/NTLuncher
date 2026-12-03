@@ -1,13 +1,14 @@
 import {StyleSheet} from 'react-native';
+import {responsiveHeight, responsiveSize, responsiveWidth} from '@/theme';
 
 export const styles = StyleSheet.create({
   appItem: {
-    paddingVertical: 5,
-    paddingHorizontal: 12,
+    paddingVertical: responsiveHeight(5),
+    paddingHorizontal: responsiveWidth(12),
   },
   appLabel: {
-    fontSize: 30,
-    lineHeight: 46,
+    fontSize: responsiveSize(30),
+    lineHeight: responsiveSize(46),
     includeFontPadding: false,
   },
   rowContainer: {

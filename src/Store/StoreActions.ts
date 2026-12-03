@@ -1,5 +1,5 @@
-import {SettingKey} from '../Constants/ConstantVar';
-import {AppItemProps} from '../Type';
+import {SettingKey} from '@/Constants/ConstantVar';
+import {AppItemProps} from '@/Type';
 import {AppState} from './StoreState';
 
 export const setApps = (newApps: AppItemProps[]) => (state: AppState) => ({
@@ -37,3 +37,13 @@ export const setAppListVisible = (visible: boolean) => (state: AppState) => ({
   ...state,
   isAppListVisible: visible,
 });
+
+export const clearNewAppFlag =
+  (packageName: string) => (state: AppState): AppState => ({
+    ...state,
+    apps: state.apps.map(app =>
+      app.packageName === packageName && app.isNew
+        ? {...app, isNew: false}
+        : app,
+    ),
+  });

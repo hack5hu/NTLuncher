@@ -1,15 +1,20 @@
 import {StyleSheet} from 'react-native';
-import {LauncherThemes} from '../../../theme';
+import {
+  LauncherThemes,
+  responsiveHeight,
+  responsiveSize,
+  responsiveWidth,
+} from '@/theme';
 
 export const styles = StyleSheet.create({
   container: {
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 14,
-    marginVertical: 6,
+    paddingHorizontal: responsiveWidth(10),
+    paddingVertical: responsiveHeight(8),
+    borderRadius: responsiveSize(14),
+    marginVertical: responsiveHeight(6),
     shadowColor: LauncherThemes.Light.shadow,
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.1,
@@ -18,15 +23,15 @@ export const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    fontSize: 15,
-    marginRight: 8,
+    paddingVertical: responsiveHeight(8),
+    paddingHorizontal: responsiveWidth(12),
+    borderRadius: responsiveSize(10),
+    fontSize: responsiveSize(15),
+    marginRight: responsiveWidth(8),
   },
   buttonsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: 116,
+    width: responsiveWidth(116),
   },
 });

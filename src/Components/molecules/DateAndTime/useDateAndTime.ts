@@ -1,7 +1,7 @@
 import {useState, useEffect, useCallback} from 'react';
 import {NativeModules, AppState as RNAppState} from 'react-native';
-import useAppStore from '../../../Store/AppStore';
-import {useThemeColors} from '../../../theme';
+import useAppStore from '@/Store/AppStore';
+import {useThemeColors} from '@/theme';
 
 const {AppList} = NativeModules;
 
@@ -12,8 +12,6 @@ export const useDateAndTime = () => {
   const [hasUsagePermission, setHasUsagePermission] = useState<boolean>(true);
   const {settingState} = useAppStore();
 
-  const isAmoled = settingState.themeMode === 'Amoled';
-  const isDark = settingState.themeMode === 'Dark' || isAmoled;
   const showScreenTime = Boolean(settingState.screenTime);
   const use24Hour = settingState.clock24Hour !== false;
 

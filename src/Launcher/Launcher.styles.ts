@@ -1,4 +1,5 @@
 import {StyleSheet} from 'react-native';
+import {responsiveHeight, responsiveWidth} from '@/theme';
 
 export const styles = StyleSheet.create({
   container: {
@@ -11,10 +12,16 @@ export const styles = StyleSheet.create({
   },
   dateTimeContainer: {
     position: 'absolute',
-    top: 36,
+    top: responsiveHeight(36),
     zIndex: 10,
     flexDirection: 'row',
-    marginHorizontal: 20,
+    marginHorizontal: responsiveWidth(20),
+  },
+  hiddenOverlay: {
+    opacity: 0,
+  },
+  visibleOverlay: {
+    opacity: 1,
   },
 });
 

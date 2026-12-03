@@ -1,18 +1,18 @@
 import React, {memo} from 'react';
 import {
-  View,
   FlatList,
+  StatusBar,
   StyleSheet,
   TouchableWithoutFeedback,
-  StatusBar,
+  View,
 } from 'react-native';
-import AppListModal from '../Components/templates/AppListModal/AppListModal';
-import AppListItem from '../Components/molecules/AppListItem/AppListItem';
-import SettingsModal from '../Components/organisms/SettingsPage/SettingsPage';
-import DateAndTime from '../Components/molecules/DateAndTime/DateAndTime';
-import WallpaperBackground from '../Components/atoms/WallpaperBackground/WallpaperBackground';
-import {useLauncher} from './useLauncher';
+import WallpaperBackground from 'atoms/WallpaperBackground/WallpaperBackground';
+import AppListItem from 'molecule/AppListItem/AppListItem';
+import DateAndTime from 'molecule/DateAndTime/DateAndTime';
+import SettingsModal from 'organism/SettingsPage/SettingsPage';
+import AppListModal from 'templates/AppListModal/AppListModal';
 import {styles} from './Launcher.styles';
+import {useLauncher} from './useLauncher';
 
 const LauncherScreen: React.FC = () => {
   const {
@@ -36,11 +36,15 @@ const LauncherScreen: React.FC = () => {
     handleHomeBackgroundPress,
   } = useLauncher();
 
+  const overlayVisibilityStyle =
+    isAppListVisible || isSettingsModalVisible
+      ? styles.hiddenOverlay
+      : styles.visibleOverlay;
+
   return (
     <View style={styles.container} {...panResponder.panHandlers}>
       <WallpaperBackground />
 
-      {/* Long press to open settings; double tap to lock screen */}
       <TouchableWithoutFeedback
         onPress={handleHomeBackgroundPress}
         onLongPress={openSettings}
@@ -49,24 +53,22 @@ const LauncherScreen: React.FC = () => {
       </TouchableWithoutFeedback>
       <StatusBar hidden={!settingState.statusBarOnTop} />
 
-      {/* Date & Time */}
       {settingState.showDateTime !== false && (
         <View
           style={[
             styles.dateTimeContainer,
             dateTimeAlignment,
-            {opacity: isAppListVisible || isSettingsModalVisible ? 0 : 1},
+            overlayVisibilityStyle,
           ]}>
           <DateAndTime />
         </View>
       )}
 
-      {/* Home Apps */}
       <View
         style={[
           styles.bottomContainer,
           alignmentStyle,
-          {opacity: isAppListVisible || isSettingsModalVisible ? 0 : 1},
+          overlayVisibilityStyle,
         ]}>
         <FlatList
           data={visibleHomeApps}
@@ -84,7 +86,6 @@ const LauncherScreen: React.FC = () => {
         />
       </View>
 
-      {/* Single shared App List Modal */}
       <AppListModal
         onAppSelect={handleModalAppSelect}
         closeModal={handleCloseAppModal}
@@ -93,7 +94,6 @@ const LauncherScreen: React.FC = () => {
         initialShowHidden={openHiddenOnLaunch}
       />
 
-      {/* Settings Modal */}
       <SettingsModal
         visible={isSettingsModalVisible}
         closeSettingsModal={closeSettings}

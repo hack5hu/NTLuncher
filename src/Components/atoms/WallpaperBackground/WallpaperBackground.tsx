@@ -1,8 +1,8 @@
 import React from 'react';
 import {Image, StyleSheet, View} from 'react-native';
-import useAppStore from '../../../Store/AppStore';
-import {ThemeMode} from '../../../Constants/ConstantVar';
-import {useThemeColors} from '../../../theme';
+import useAppStore from '@/Store/AppStore';
+import {ThemeMode} from '@/Constants/ConstantVar';
+import {useThemeColors} from '@/theme';
 
 const WallpaperBackground = () => {
   const {settingState} = useAppStore();

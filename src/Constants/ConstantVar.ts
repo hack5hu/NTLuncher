@@ -1,47 +1,67 @@
-// constants/settings.constants.ts
+import {AppLanguage} from '@/localization';
 
-// Text size range constants
 export const TEXT_SIZE_RANGE = {
   MIN: 12,
   MAX: 24,
   VALUES: Array.from({length: 11}, (_, i) => i + 12),
 } as const;
 
-// Apps on home screen range constants
 export const APPS_ON_HOME_RANGE = {
   MIN: 1,
   MAX: 8,
   VALUES: Array.from({length: 8}, (_, i) => i + 1),
 } as const;
 
-// Enum for Yes/No boolean settings
 export enum ToggleOption {
   YES = 'Yes',
   NO = 'No',
 }
 
-// Enum for theme mode
 export enum ThemeMode {
   LIGHT = 'Light',
   DARK = 'Dark',
   AMOLED = 'Amoled',
 }
 
-// Enum for horizontal app alignment
+export enum WallpaperThemeKey {
+  DARK = 'dark',
+  LIGHT = 'light',
+}
+
 export enum AppAlignmentHorizontal {
   LEFT = 'Left',
   CENTER = 'Center',
   RIGHT = 'Right',
 }
 
-// Enum for vertical app alignment
 export enum AppAlignmentVertical {
   TOP = 'Top',
   CENTER = 'Center',
   BOTTOM = 'Bottom',
 }
 
-// Setting keys to maintain single source of truth
+export enum SettingOptionType {
+  TOGGLE = 'toggle',
+  TEXT = 'text',
+  NUMBER = 'number',
+  PICKER = 'picker',
+  SELECTOR = 'selector',
+  ACTION = 'action',
+}
+
+export enum GestureActionTarget {
+  APP_DRAWER = 'AppDrawer',
+  NOTIFICATIONS = 'Notifications',
+  ANDROID_SETTINGS = 'com.android.settings',
+  PLAY_STORE = 'com.android.vending',
+}
+
+export enum ActionStatus {
+  REFRESHING = 'Refreshing...',
+  UPDATED = 'Updated',
+  FAILED = 'Failed',
+}
+
 export enum SettingKey {
   IS_DEFAULT_LAUNCHER = 'isDefaultLauncher',
   APPS_ON_HOME_SCREEN = 'appsOnHomeScreen',
@@ -55,6 +75,7 @@ export enum SettingKey {
   DAILY_NEW_WALLPAPER = 'dailyNewWallpaper',
   STATUS_BAR_ON_TOP = 'statusBarOnTop',
   THEME_MODE = 'themeMode',
+  LANGUAGE = 'language',
   TEXT_SIZE = 'textSize',
   SWIPE_UP = 'swipeUp',
   SWIPE_DOWN = 'swipeDown',
@@ -71,7 +92,6 @@ export enum SettingKey {
   DIM_WALLPAPER = 'dimWallpaper',
 }
 
-// Type-safe map of all default settings
 export const DEFAULT_SETTINGS: Record<SettingKey, boolean | number | string> = {
   [SettingKey.IS_DEFAULT_LAUNCHER]: false,
   [SettingKey.APPS_ON_HOME_SCREEN]: 8,
@@ -85,11 +105,12 @@ export const DEFAULT_SETTINGS: Record<SettingKey, boolean | number | string> = {
   [SettingKey.DAILY_NEW_WALLPAPER]: true,
   [SettingKey.STATUS_BAR_ON_TOP]: true,
   [SettingKey.THEME_MODE]: ThemeMode.LIGHT,
+  [SettingKey.LANGUAGE]: AppLanguage.EN,
   [SettingKey.TEXT_SIZE]: 16,
-  [SettingKey.SWIPE_UP]: 'AppDrawer',
-  [SettingKey.SWIPE_DOWN]: 'Notifications',
-  [SettingKey.SWIPE_LEFT]: 'com.android.settings',
-  [SettingKey.SWIPE_RIGHT]: 'com.android.vending',
+  [SettingKey.SWIPE_UP]: GestureActionTarget.APP_DRAWER,
+  [SettingKey.SWIPE_DOWN]: GestureActionTarget.NOTIFICATIONS,
+  [SettingKey.SWIPE_LEFT]: GestureActionTarget.ANDROID_SETTINGS,
+  [SettingKey.SWIPE_RIGHT]: GestureActionTarget.PLAY_STORE,
   [SettingKey.ICON_PACK]: 'Default',
   [SettingKey.WALLPAPER_URL]: '',
   [SettingKey.LAST_WALLPAPER_DATE]: '',

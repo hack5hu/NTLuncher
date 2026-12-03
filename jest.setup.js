@@ -1,3 +1,4 @@
+/* eslint-env jest */
 import {NativeModules} from 'react-native';
 
 jest.mock('react-native-worklets', () =>

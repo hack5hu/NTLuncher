@@ -1,13 +1,13 @@
 import React from 'react';
 import ReactTestRenderer, {act} from 'react-test-renderer';
-import {Linking, NativeModules, Text, TextInput, TouchableOpacity, View} from 'react-native';
-import useAppStore from '../src/Store/AppStore';
-import {initialState} from '../src/Store/StoreState';
-import {toggleHideApp} from '../src/Store/StoreActions';
-import AppListModal from '../src/Components/templates/AppListModal/AppListModal';
-import DefaultActionsRow from '../src/Components/molecules/DefaultActionsRow/DefaultActionsRow';
-import RenameRow from '../src/Components/molecules/RenameRow/RenameRow';
-import {AppItemProps} from '../src/Type';
+import {Linking, NativeModules, Text, TextInput, TouchableOpacity} from 'react-native';
+import useAppStore from '@/Store/AppStore';
+import {initialState} from '@/Store/StoreState';
+import {toggleHideApp} from '@/Store/StoreActions';
+import AppListModal from 'templates/AppListModal/AppListModal';
+import DefaultActionsRow from 'molecule/DefaultActionsRow/DefaultActionsRow';
+import RenameRow from 'molecule/RenameRow/RenameRow';
+import {AppItemProps} from '@/Type';
 
 const mockApps: AppItemProps[] = [
   {label: 'YouTube', packageName: 'com.google.android.youtube', index: 0, isWorkApp: false},

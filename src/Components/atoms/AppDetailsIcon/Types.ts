@@ -1,5 +1,5 @@
 import {ImageSourcePropType} from 'react-native';
-import {AppItemProps} from '../../../Type';
+import {AppItemProps} from '@/Type';
 
 export interface AppDetailsProps {
   image: ImageSourcePropType;

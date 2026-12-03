@@ -5,8 +5,7 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
-import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
+import android.content.pm.LauncherApps
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -19,10 +18,12 @@ import android.app.WallpaperManager
 import android.app.usage.UsageStatsManager
 import android.app.AppOpsManager
 import com.facebook.react.bridge.ActivityEventListener
+import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.modules.core.DeviceEventManagerModule
 import org.json.JSONArray
 import org.json.JSONObject
 import android.provider.AlarmClock
@@ -34,15 +35,64 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.lang.reflect.Method
 import java.util.Calendar
-import android.os.AsyncTask
 
 class AppListModule(reactContext: ReactApplicationContext?) :
     ReactContextBaseJavaModule(reactContext), ActivityEventListener {
 
     private var authPromise: Promise? = null
+    private var launcherAppsService: LauncherApps? = null
+
+    private val launcherAppsCallback = object : LauncherApps.Callback() {
+        override fun onPackageRemoved(packageName: String, user: UserHandle) {
+            emitPackageChanged("removed", packageName)
+        }
+
+        override fun onPackageAdded(packageName: String, user: UserHandle) {
+            emitPackageChanged("added", packageName)
+        }
+
+        override fun onPackageChanged(packageName: String, user: UserHandle) {
+            emitPackageChanged("changed", packageName)
+        }
+
+        override fun onPackagesAvailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) {
+            emitPackageChanged("available", packageNames.firstOrNull() ?: "")
+        }
+
+        override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) {
+            emitPackageChanged("unavailable", packageNames.firstOrNull() ?: "")
+        }
+    }
 
     init {
         reactContext?.addActivityEventListener(this)
+        try {
+            launcherAppsService = reactContext?.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
+            launcherAppsService?.registerCallback(launcherAppsCallback)
+        } catch (_: Exception) {}
+    }
+
+    private fun emitPackageChanged(action: String, packageName: String) {
+        try {
+            if (!reactApplicationContext.hasActiveReactInstance()) return
+            val params = Arguments.createMap().apply {
+                putString("action", action)
+                putString("packageName", packageName)
+            }
+            reactApplicationContext
+                .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+                .emit("onPackageChanged", params)
+        } catch (_: Exception) {}
+    }
+
+    @ReactMethod
+    fun addListener(_eventName: String) {
+        // Required for NativeEventEmitter
+    }
+
+    @ReactMethod
+    fun removeListeners(_count: Int) {
+        // Required for NativeEventEmitter
     }
 
     override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
@@ -61,8 +111,33 @@ class AppListModule(reactContext: ReactApplicationContext?) :
         private const val REQUEST_CODE_CONFIRM_CREDENTIAL = 9102
     }
 
-    override fun getName(): String {
-        return "AppList"
+    override fun getName(): String = "AppList"
+
+    override fun invalidate() {
+        reactApplicationContext.removeActivityEventListener(this)
+        try {
+            launcherAppsService?.unregisterCallback(launcherAppsCallback)
+        } catch (_: Exception) {}
+        launcherAppsService = null
+        authPromise = null
+        super.invalidate()
+    }
+
+    private fun launchIntentSafely(intent: Intent): Boolean = try {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        reactApplicationContext.startActivity(intent)
+        true
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun launchFirstMatchingPackage(packages: List<String>): Boolean {
+        val pm = reactApplicationContext.packageManager
+        for (pkg in packages) {
+            val launchIntent = pm.getLaunchIntentForPackage(pkg) ?: continue
+            if (launchIntentSafely(launchIntent)) return true
+        }
+        return false
     }
 
     @ReactMethod
@@ -129,48 +204,50 @@ class AppListModule(reactContext: ReactApplicationContext?) :
 
     @ReactMethod
     fun launchApp(packageName: String?) {
+        if (packageName.isNullOrBlank()) return
         try {
             val pm = reactApplicationContext.packageManager
-            var launchIntent = pm.getLaunchIntentForPackage(packageName!!)
+            var launchIntent = pm.getLaunchIntentForPackage(packageName)
 
             if (launchIntent == null) {
-                val intent = Intent(Intent.ACTION_MAIN, null)
-                intent.addCategory(Intent.CATEGORY_LAUNCHER)
-                intent.setPackage(packageName)
+                val intent = Intent(Intent.ACTION_MAIN, null).apply {
+                    addCategory(Intent.CATEGORY_LAUNCHER)
+                    setPackage(packageName)
+                }
                 val activities = pm.queryIntentActivities(intent, 0)
                 if (activities.isNotEmpty()) {
                     val activityInfo = activities[0].activityInfo
-                    launchIntent = Intent(Intent.ACTION_MAIN)
-                    launchIntent.addCategory(Intent.CATEGORY_LAUNCHER)
-                    launchIntent.setClassName(activityInfo.packageName, activityInfo.name)
+                    launchIntent = Intent(Intent.ACTION_MAIN).apply {
+                        addCategory(Intent.CATEGORY_LAUNCHER)
+                        setClassName(activityInfo.packageName, activityInfo.name)
+                    }
                 }
             }
 
-            launchIntent?.let {
-                it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                reactApplicationContext.startActivity(it)
-            }
+            launchIntent?.let { launchIntentSafely(it) }
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
 
     @ReactMethod
-    fun openAppSettings(packageName: String) {
-        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-            data = Uri.parse("package:$packageName")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        reactApplicationContext.startActivity(intent)
+    fun openAppSettings(packageName: String?) {
+        if (packageName.isNullOrBlank()) return
+        launchIntentSafely(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.parse("package:$packageName")
+            }
+        )
     }
 
     @ReactMethod
-    fun uninstallApp(packageName: String) {
-        val intent = Intent(Intent.ACTION_DELETE).apply {
-            data = Uri.parse("package:$packageName")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        reactApplicationContext.startActivity(intent)
+    fun uninstallApp(packageName: String?) {
+        if (packageName.isNullOrBlank()) return
+        launchIntentSafely(
+            Intent(Intent.ACTION_DELETE).apply {
+                data = Uri.parse("package:$packageName")
+            }
+        )
     }
 
     @ReactMethod
@@ -300,7 +377,11 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun setWallpaper(imageUrl: String, promise: Promise) {
+    fun setWallpaper(imageUrl: String?, promise: Promise) {
+        if (imageUrl.isNullOrBlank() || (!imageUrl.startsWith("https://") && !imageUrl.startsWith("http://"))) {
+            promise.reject("Error", "Invalid wallpaper URL")
+            return
+        }
         Thread {
             var connection: HttpURLConnection? = null
             try {
@@ -312,6 +393,10 @@ class AppListModule(reactContext: ReactApplicationContext?) :
                     setRequestProperty("User-Agent", "NTLuncher/1.0")
                     connect()
                 }
+                if (connection.responseCode !in 200..299) {
+                    promise.reject("Error", "Wallpaper request failed with HTTP ${connection.responseCode}")
+                    return@Thread
+                }
                 val bitmap = connection.inputStream.use { inputStream ->
                     BitmapFactory.decodeStream(inputStream)
                 }
@@ -319,9 +404,12 @@ class AppListModule(reactContext: ReactApplicationContext?) :
                     promise.reject("Error", "Failed to decode wallpaper image")
                     return@Thread
                 }
-                val wallpaperManager = WallpaperManager.getInstance(reactApplicationContext)
-                wallpaperManager.setBitmap(bitmap)
-                bitmap.recycle()
+                try {
+                    val wallpaperManager = WallpaperManager.getInstance(reactApplicationContext)
+                    wallpaperManager.setBitmap(bitmap)
+                } finally {
+                    bitmap.recycle()
+                }
                 promise.resolve(true)
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -334,89 +422,61 @@ class AppListModule(reactContext: ReactApplicationContext?) :
 
     @ReactMethod
     fun getIconPacks(promise: Promise) {
-        val pm = reactApplicationContext.packageManager
-        val iconPacks = JSONArray()
-        
-        val intent = Intent("com.novalauncher.THEME")
-        val activities = pm.queryIntentActivities(intent, 0)
-        
-        for (ri in activities) {
-            val obj = JSONObject().apply {
-                put("label", ri.loadLabel(pm).toString())
-                put("packageName", ri.activityInfo.packageName)
+        try {
+            val pm = reactApplicationContext.packageManager
+            val iconPacks = JSONArray()
+            val intent = Intent("com.novalauncher.THEME")
+            val activities = pm.queryIntentActivities(intent, 0)
+
+            for (ri in activities) {
+                val obj = JSONObject().apply {
+                    put("label", ri.loadLabel(pm).toString())
+                    put("packageName", ri.activityInfo.packageName)
+                }
+                iconPacks.put(obj)
             }
-            iconPacks.put(obj)
+            promise.resolve(iconPacks.toString())
+        } catch (e: Exception) {
+            promise.reject("Error", e)
         }
-        promise.resolve(iconPacks.toString())
     }
 
     @ReactMethod
     fun openClock() {
-        val pm = reactApplicationContext.packageManager
         val intents = listOf(
-            Intent(AlarmClock.ACTION_SHOW_ALARMS).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            },
-            Intent(AlarmClock.ACTION_SET_ALARM).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
+            Intent(AlarmClock.ACTION_SHOW_ALARMS),
+            Intent(AlarmClock.ACTION_SET_ALARM)
         )
-        for (intent in intents) {
-            try {
-                reactApplicationContext.startActivity(intent)
-                return
-            } catch (_: Exception) {}
-        }
+        if (intents.any { launchIntentSafely(it) }) return
 
-        val fallbackPackages = listOf(
-            "com.google.android.deskclock",
-            "com.android.deskclock",
-            "com.sec.android.app.clockpackage",
-            "com.oneplus.deskclock",
-            "com.miui.clock"
+        launchFirstMatchingPackage(
+            listOf(
+                "com.google.android.deskclock",
+                "com.android.deskclock",
+                "com.sec.android.app.clockpackage",
+                "com.oneplus.deskclock",
+                "com.miui.clock"
+            )
         )
-        for (pkg in fallbackPackages) {
-            val launchIntent = pm.getLaunchIntentForPackage(pkg)
-            if (launchIntent != null) {
-                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                reactApplicationContext.startActivity(launchIntent)
-                return
-            }
-        }
     }
 
     @ReactMethod
     fun openCalendar() {
-        val pm = reactApplicationContext.packageManager
         val intents = listOf(
-            Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            },
+            Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR),
             Intent(Intent.ACTION_VIEW).apply {
                 data = CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build()
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
         )
-        for (intent in intents) {
-            try {
-                reactApplicationContext.startActivity(intent)
-                return
-            } catch (_: Exception) {}
-        }
+        if (intents.any { launchIntentSafely(it) }) return
 
-        val fallbackPackages = listOf(
-            "com.google.android.calendar",
-            "com.android.calendar",
-            "com.samsung.android.calendar"
+        launchFirstMatchingPackage(
+            listOf(
+                "com.google.android.calendar",
+                "com.android.calendar",
+                "com.samsung.android.calendar"
+            )
         )
-        for (pkg in fallbackPackages) {
-            val launchIntent = pm.getLaunchIntentForPackage(pkg)
-            if (launchIntent != null) {
-                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                reactApplicationContext.startActivity(launchIntent)
-                return
-            }
-        }
     }
 
     @ReactMethod

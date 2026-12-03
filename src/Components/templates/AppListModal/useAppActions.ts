@@ -1,10 +1,23 @@
 import {useCallback, useState} from 'react';
 import {NativeModules} from 'react-native';
-import useAppStore from '../../../Store/AppStore';
-import {AppItemProps} from '../../../Type';
+import useAppStore from '@/Store/AppStore';
+import {AppItemProps} from '@/Type';
 import {getAppKey} from './useAppQuery';
 
 const {AppList} = NativeModules;
+
+const applyRenameToList = (
+  list: AppItemProps[],
+  target: AppItemProps,
+  customLabel: string,
+  isRenamed: boolean,
+): AppItemProps[] =>
+  list.map(entry =>
+    entry.packageName === target.packageName &&
+    Boolean(entry.isWorkApp) === Boolean(target.isWorkApp)
+      ? {...entry, customLabel, isRenamed}
+      : entry,
+  );
 
 export const useAppActions = () => {
   const {apps, homeApps, setApps, setHomeApp, toggleHideApp} = useAppStore();
@@ -17,31 +30,12 @@ export const useAppActions = () => {
       if (!item?.packageName) return;
       const trimmed = rename.trim();
       const shouldReset = trimmed.length === 0;
+      const customLabel = shouldReset ? '' : trimmed;
+      const isRenamed = !shouldReset;
 
-      const updatedApps = (apps || []).map((app: AppItemProps) =>
-        app.packageName === item.packageName &&
-        Boolean(app.isWorkApp) === Boolean(item.isWorkApp)
-          ? {
-              ...app,
-              customLabel: shouldReset ? '' : trimmed,
-              isRenamed: !shouldReset,
-            }
-          : app,
-      );
-      setApps(updatedApps);
-
+      setApps(applyRenameToList(apps || [], item, customLabel, isRenamed));
       if (Array.isArray(homeApps)) {
-        const updatedHomeApps = homeApps.map((homeApp: AppItemProps) =>
-          homeApp.packageName === item.packageName &&
-          Boolean(homeApp.isWorkApp) === Boolean(item.isWorkApp)
-            ? {
-                ...homeApp,
-                customLabel: shouldReset ? '' : trimmed,
-                isRenamed: !shouldReset,
-              }
-            : homeApp,
-        );
-        setHomeApp(updatedHomeApps);
+        setHomeApp(applyRenameToList(homeApps, item, customLabel, isRenamed));
       }
 
       setSelectedAppKey(null);
