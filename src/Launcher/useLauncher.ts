@@ -1,6 +1,12 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Keyboard, NativeEventEmitter, NativeModules} from 'react-native';
+import {
+  AppState,
+  Keyboard,
+  NativeEventEmitter,
+  NativeModules,
+} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {SettingKey} from '@/Constants/ConstantVar';
 import useAppStore from '@/Store/AppStore';
 import {AppItemProps} from '@/Type';
 import {syncInstalledApps} from '@/helper/appListSyncHelper';
@@ -24,6 +30,7 @@ export const useLauncher = () => {
   const [isSettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [replaceAppIndex, setReplaceAppIndex] = useState<number | null>(null);
   const [gesturePickKey, setGesturePickKey] = useState<string | null>(null);
+  const [directPickKey, setDirectPickKey] = useState<string | null>(null);
   const [openHiddenOnLaunch, setOpenHiddenOnLaunch] = useState(false);
 
   const isUnlockingHiddenRef = useRef(false);
@@ -36,17 +43,96 @@ export const useLauncher = () => {
   useEffect(() => {
     if ((useAppStore.getState().apps || []).length === 0) syncInstalledApps();
     if (!AppList?.addListener) return;
-    const sub = new NativeEventEmitter(AppList).addListener(
+    const emitter = new NativeEventEmitter(AppList);
+    const pkgSub = emitter.addListener(
       'onPackageChanged',
       (event?: {action?: string; packageName?: string}) =>
         syncInstalledApps(event?.action === 'added' ? event.packageName : undefined),
     );
-    return () => sub.remove();
-  }, []);
+    const homeSub = emitter.addListener('onHomeButtonPressed', () => {
+      Keyboard.dismiss();
+      setIsLauncherAppModalVisible(false);
+      setAppListVisible(false);
+      setSettingsModalVisible(false);
+      setReplaceAppIndex(null);
+      setGesturePickKey(null);
+      setOpenHiddenOnLaunch(false);
+    });
+    return () => {
+      pkgSub.remove();
+      homeSub.remove();
+    };
+  }, [setAppListVisible]);
 
   useEffect(() => {
     setAppListVisible(isLauncherAppModalVisible);
   }, [isLauncherAppModalVisible, setAppListVisible]);
+
+  useEffect(() => {
+    const syncDefaultLauncher = async () => {
+      try {
+        if (typeof AppList?.isDefaultLauncher === 'function') {
+          const isDefault = await AppList.isDefaultLauncher();
+          useAppStore
+            .getState()
+            .setSettingState({[SettingKey.IS_DEFAULT_LAUNCHER]: Boolean(isDefault)});
+        }
+      } catch {
+        // ignore native check errors
+      }
+    };
+    syncDefaultLauncher();
+    const appStateSub = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active') {
+        syncDefaultLauncher();
+      }
+    });
+    return () => appStateSub.remove();
+  }, []);
+
+  useEffect(() => {
+    if (!settingState.notificationDots) {
+      useAppStore.getState().setNotificationPackages([]);
+      return;
+    }
+    const syncNotifications = async () => {
+      try {
+        if (typeof AppList?.getActiveNotificationPackages !== 'function') return;
+        const json = await AppList.getActiveNotificationPackages();
+        const parsed = JSON.parse(json || '[]');
+        if (Array.isArray(parsed)) {
+          useAppStore.getState().setNotificationPackages(parsed);
+        }
+      } catch {
+        // ignore parse/native errors
+      }
+    };
+    syncNotifications();
+    const eventSub = AppList?.addListener
+      ? new NativeEventEmitter(AppList).addListener(
+          'onNotificationsChanged',
+          (json?: unknown) => {
+            try {
+              const parsed = JSON.parse(typeof json === 'string' ? json : '[]');
+              if (Array.isArray(parsed)) {
+                useAppStore.getState().setNotificationPackages(parsed);
+              }
+            } catch {
+              // ignore parse errors
+            }
+          },
+        )
+      : null;
+    const appStateSub = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active') {
+        syncNotifications();
+      }
+    });
+    return () => {
+      eventSub?.remove();
+      appStateSub.remove();
+    };
+  }, [settingState.notificationDots]);
 
   useEffect(() => {
     AppList?.setPortraitLock?.(settingState.lockPortrait !== false);
@@ -65,15 +151,16 @@ export const useLauncher = () => {
 
   const launchApp = useCallback((item: AppItemProps) => {
     if (!item?.packageName) return;
+    Keyboard.dismiss();
     if (item.isNew) useAppStore.getState().clearNewAppFlag(item.packageName);
     AppList.launchApp(item.packageName);
   }, []);
 
   const toggleModal = useCallback(
     (open: boolean) => {
+      Keyboard.dismiss();
       setIsLauncherAppModalVisible(open);
       setAppListVisible(open);
-      if (open) Keyboard.dismiss();
     },
     [setAppListVisible],
   );
@@ -102,11 +189,17 @@ export const useLauncher = () => {
 
   const selectAppForHome = useCallback(
     (index: number) => {
-      if (settingState.lockHomeApps) return;
+      if (settingState.lockHomeApps) {
+        const target = homeApps[index];
+        if (target?.packageName) {
+          AppList?.openAppSettings?.(target.packageName);
+        }
+        return;
+      }
       setReplaceAppIndex(index);
       toggleModal(true);
     },
-    [settingState.lockHomeApps, toggleModal],
+    [homeApps, settingState.lockHomeApps, toggleModal],
   );
 
   const replaceAppHome = useCallback(
@@ -123,11 +216,23 @@ export const useLauncher = () => {
 
   const openSettings = useCallback(() => setSettingsModalVisible(true), []);
   const closeSettings = useCallback(() => setSettingsModalVisible(false), []);
+  const openDefaultLauncherSettings = useCallback(
+    () => AppList?.openDefaultLauncherSettings?.(),
+    [],
+  );
 
   const openGestureAppPicker = useCallback(
     (key: string) => {
       setGesturePickKey(key);
       setSettingsModalVisible(false);
+      toggleModal(true);
+    },
+    [toggleModal],
+  );
+
+  const openDirectAppPicker = useCallback(
+    (key: SettingKey.CALENDAR_APP | SettingKey.CLOCK_APP) => {
+      setDirectPickKey(key);
       toggleModal(true);
     },
     [toggleModal],
@@ -144,15 +249,33 @@ export const useLauncher = () => {
         setSettingsModalVisible(true);
         return;
       }
+      if (directPickKey && item?.packageName) {
+        useAppStore
+          .getState()
+          .setSettingState({[directPickKey]: item.packageName});
+        setDirectPickKey(null);
+        toggleModal(false);
+        return;
+      }
       if (replaceAppIndex !== null) return replaceAppHome(item);
       launchApp(item);
+      toggleModal(false);
     },
-    [gesturePickKey, replaceAppIndex, replaceAppHome, launchApp, toggleModal],
+    [
+      gesturePickKey,
+      directPickKey,
+      replaceAppIndex,
+      replaceAppHome,
+      launchApp,
+      toggleModal,
+    ],
   );
 
   const handleCloseAppModal = useCallback(() => {
     toggleModal(false);
     setOpenHiddenOnLaunch(false);
+    setReplaceAppIndex(null);
+    setDirectPickKey(null);
     if (gesturePickKey) {
       setGesturePickKey(null);
       setSettingsModalVisible(true);
@@ -177,18 +300,26 @@ export const useLauncher = () => {
   const dateTimeAlignment = useMemo(
     () => ({
       alignSelf: resolveHorizontalAlignment(settingState.appAlignmentHorizontal).alignSelf,
-      top: insets.top ? insets.top + responsiveHeight(8) : responsiveHeight(36),
+      top: settingState.statusBarOnTop
+        ? insets.top
+          ? insets.top + responsiveHeight(8)
+          : responsiveHeight(36)
+        : responsiveHeight(16),
     }),
-    [settingState.appAlignmentHorizontal, insets.top],
+    [
+      settingState.appAlignmentHorizontal,
+      settingState.statusBarOnTop,
+      insets.top,
+    ],
   );
 
   return {
     insets, homeApps, visibleHomeApps, settingState, isAppListVisible,
     isLauncherAppModalVisible, isSettingsModalVisible, replaceAppIndex,
-    gesturePickKey, openHiddenOnLaunch, panResponder, alignmentStyle,
+    gesturePickKey, directPickKey, openHiddenOnLaunch, panResponder, alignmentStyle,
     dateTimeAlignment, launchApp, toggleModal, selectAppForHome,
-    replaceAppHome, openSettings, closeSettings, openGestureAppPicker,
-    handleModalAppSelect, handleCloseAppModal, handleHomeBackgroundPress,
+    replaceAppHome, openSettings, closeSettings, openDefaultLauncherSettings, openGestureAppPicker,
+    openDirectAppPicker, handleModalAppSelect, handleCloseAppModal, handleHomeBackgroundPress,
     setSettingsModalVisible, setIsLauncherAppModalVisible,
   };
 };

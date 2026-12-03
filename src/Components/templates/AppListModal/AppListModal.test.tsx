@@ -43,7 +43,7 @@ describe('AppListModal (RNTL - All Edge Cases)', () => {
   });
 
   it('filters hidden apps by default, supports search + clear, and shows web search fallback', async () => {
-    const {getAllByText, getByPlaceholderText, getByRole, getByText, queryByText} =
+    const {getAllByText, getByLabelText, getByRole, getByText, queryByText} =
       await render(
         <AppListModal
           isModalVisible={true}
@@ -56,7 +56,7 @@ describe('AppListModal (RNTL - All Edge Cases)', () => {
     expect(queryByText(/Camera/)).toBeNull();
     expect(queryByText('View hidden apps')).toBeNull();
 
-    const searchInput = getByPlaceholderText('Search apps...');
+    const searchInput = getByLabelText('Search apps...');
     await fireEvent.changeText(searchInput, '  youtube  ');
     expect(getByText(/YouTube/)).toBeTruthy();
     expect(queryByText(/Calendar/)).toBeNull();
@@ -166,7 +166,7 @@ describe('AppListModal (RNTL - All Edge Cases)', () => {
     const onAppSelect = jest.fn();
     const closeModal = jest.fn();
 
-    const {getByPlaceholderText, rerender} = await render(
+    const {getByLabelText, rerender} = await render(
       <AppListModal
         isModalVisible={true}
         onAppSelect={onAppSelect}
@@ -175,7 +175,7 @@ describe('AppListModal (RNTL - All Edge Cases)', () => {
       />,
     );
 
-    await fireEvent.changeText(getByPlaceholderText('Search apps...'), 'YouT');
+    await fireEvent.changeText(getByLabelText('Search apps...'), 'YouT');
     await act(async () => jest.advanceTimersByTime(300));
     expect(onAppSelect).not.toHaveBeenCalled();
 
@@ -227,5 +227,76 @@ describe('AppListModal (RNTL - All Edge Cases)', () => {
     expect(closeModal).toHaveBeenCalled();
     panSpy.mockRestore();
     jest.useRealTimers();
+  });
+
+  it('does not steal focus to top search bar while typing rename with autoShowKeyboard enabled', async () => {
+    jest.useFakeTimers();
+    useAppStore.setState({
+      settingState: {
+        ...initialState.settingState,
+        autoShowKeyboard: true,
+        autoLaunchSearch: false,
+      },
+    });
+
+    const {getByLabelText, getByPlaceholderText, getByRole, getByText} = await render(
+      <AppListModal
+        isModalVisible={true}
+        onAppSelect={jest.fn()}
+        closeModal={jest.fn()}
+      />,
+    );
+
+    const searchInput = getByLabelText('Search apps...');
+    const focusSpy = jest.fn();
+    Object.defineProperty(searchInput, 'focus', {
+      value: focusSpy,
+      configurable: true,
+    });
+
+    await act(async () => jest.advanceTimersByTime(450));
+    focusSpy.mockClear();
+
+    await fireEvent(getByText(/YouTube/), 'longPress');
+    await fireEvent.press(getByRole('button', {name: 'Rename'}));
+
+    const renameInput = getByPlaceholderText('Enter new App name...');
+    await fireEvent.changeText(renameInput, 'My');
+    await act(async () => jest.advanceTimersByTime(500));
+    await fireEvent.changeText(renameInput, 'My Video');
+    await act(async () => jest.advanceTimersByTime(500));
+
+    expect(focusSpy).not.toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+
+  it('opens actions and renames only the targeted app when multiple apps share a packageName', async () => {
+    const sharedPackageApps: AppItemProps[] = [
+      {label: 'Google', packageName: 'com.google.android.googlequicksearchbox', index: 0, isWorkApp: false},
+      {label: 'Voice Search', packageName: 'com.google.android.googlequicksearchbox', index: 1, isWorkApp: false},
+    ];
+    useAppStore.setState({apps: sharedPackageApps, homeApps: []});
+
+    const {getAllByRole, getByPlaceholderText, getByRole, getByText} =
+      await render(
+        <AppListModal
+          isModalVisible={true}
+          onAppSelect={jest.fn()}
+          closeModal={jest.fn()}
+        />,
+      );
+
+    await fireEvent(getByText(/Voice Search/), 'longPress');
+    expect(getAllByRole('button', {name: 'Rename'}).length).toBe(1);
+
+    await fireEvent.press(getByRole('button', {name: 'Rename'}));
+    await fireEvent.changeText(
+      getByPlaceholderText('Enter new App name...'),
+      'Assistant',
+    );
+    await fireEvent.press(getByRole('button', {name: 'Done'}));
+
+    expect(getByText(/Google/)).toBeTruthy();
+    expect(getByText(/Assistant/)).toBeTruthy();
   });
 });

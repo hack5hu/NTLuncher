@@ -84,6 +84,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+        resConfigs "en"
     }
     signingConfigs {
         debug {
@@ -97,6 +98,26 @@ android {
             storePassword '123456'
             keyAlias 'release'
             keyPassword '123456'
+        }
+    }
+    splits {
+        abi {
+            reset()
+            enable !gradle.startParameter.taskNames.any { it.toLowerCase().contains("bundle") }
+            universalApk false
+            include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+        }
+    }
+    packaging {
+        resources {
+            excludes += [
+                "META-INF/*.kotlin_module",
+                "META-INF/DEPENDENCIES",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*",
+                "META-INF/*.version",
+                "DebugProbesKt.bin",
+            ]
         }
     }
     buildTypes {

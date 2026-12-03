@@ -12,14 +12,24 @@ describe('InputBox (RNTL)', () => {
   it('hides clear button when empty, shows when non-empty, and clears text on press', async () => {
     const onChangeText = jest.fn();
     const {getByPlaceholderText, queryByRole, rerender} = await render(
-      <InputBox value="" onChangeText={onChangeText} />,
+      <InputBox
+        value=""
+        onChangeText={onChangeText}
+        placeholder="Search apps..."
+      />,
     );
 
     expect(queryByRole('button', {name: 'Clear search'})).toBeNull();
     await fireEvent.changeText(getByPlaceholderText('Search apps...'), 'maps');
     expect(onChangeText).toHaveBeenCalledWith('maps');
 
-    await rerender(<InputBox value="maps" onChangeText={onChangeText} />);
+    await rerender(
+      <InputBox
+        value="maps"
+        onChangeText={onChangeText}
+        placeholder="Search apps..."
+      />,
+    );
     const clearBtn = queryByRole('button', {name: 'Clear search'});
     expect(clearBtn).toBeTruthy();
     await fireEvent.press(clearBtn!);

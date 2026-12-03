@@ -1,9 +1,10 @@
-import {useState, useEffect, useCallback} from 'react';
-import {NativeModules} from 'react-native';
+import {useState, useEffect, useCallback, useRef} from 'react';
+import {AppState, NativeModules} from 'react-native';
 import useAppStore from '@/Store/AppStore';
 import {AppLanguage} from '@/localization';
 import {
   SettingKey,
+  SCREEN_TIME_LIMIT_OPTIONS,
   TEXT_SIZE_RANGE,
   APPS_ON_HOME_RANGE,
   ThemeMode,
@@ -15,6 +16,18 @@ export const useSettings = (visible: boolean) => {
   const {settingState, setSettingState} = useAppStore();
   const [activePickerKey, setActivePickerKey] = useState<SettingKey | null>(null);
   const [iconPacks, setIconPacks] = useState<string[]>(['Default']);
+  const pendingNotifEnableRef = useRef(false);
+
+  const syncDefaultLauncherStatus = useCallback(async () => {
+    try {
+      if (typeof NativeModules.AppList?.isDefaultLauncher === 'function') {
+        const isDefault = await NativeModules.AppList.isDefaultLauncher();
+        setSettingState({[SettingKey.IS_DEFAULT_LAUNCHER]: Boolean(isDefault)});
+      }
+    } catch {
+      // ignore native check errors
+    }
+  }, [setSettingState]);
 
   useEffect(() => {
     const fetchPacks = async () => {
@@ -26,8 +39,39 @@ export const useSettings = (visible: boolean) => {
         console.log('Error fetching icon packs', e);
       }
     };
-    if (visible) fetchPacks();
-  }, [visible]);
+    if (visible) {
+      fetchPacks();
+      syncDefaultLauncherStatus();
+    }
+  }, [visible, syncDefaultLauncherStatus]);
+
+  const syncNotificationAccessStatus = useCallback(async () => {
+    try {
+      if (typeof NativeModules.AppList?.isNotificationAccessGranted !== 'function') {
+        return;
+      }
+      const granted = await NativeModules.AppList.isNotificationAccessGranted();
+      if (granted && pendingNotifEnableRef.current) {
+        pendingNotifEnableRef.current = false;
+        setSettingState({[SettingKey.NOTIFICATION_DOTS]: true});
+      } else if (!granted && useAppStore.getState().settingState.notificationDots) {
+        setSettingState({[SettingKey.NOTIFICATION_DOTS]: false});
+      }
+    } catch {
+      // ignore native check errors
+    }
+  }, [setSettingState]);
+
+  useEffect(() => {
+    if (!visible) return;
+    const sub = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active') {
+        syncDefaultLauncherStatus();
+        syncNotificationAccessStatus();
+      }
+    });
+    return () => sub.remove();
+  }, [visible, syncDefaultLauncherStatus, syncNotificationAccessStatus]);
 
   const getPickerValues = useCallback(
     (key: SettingKey): (string | number)[] => {
@@ -47,6 +91,8 @@ export const useSettings = (visible: boolean) => {
           return Object.values(AppAlignmentVertical);
         case SettingKey.ICON_PACK:
           return iconPacks;
+        case SettingKey.SCREEN_TIME_LIMIT:
+          return [...SCREEN_TIME_LIMIT_OPTIONS];
         default:
           return [];
       }
@@ -56,6 +102,32 @@ export const useSettings = (visible: boolean) => {
 
   const handleChange = useCallback(
     (key: SettingKey, value: boolean | string | number) => {
+      if (key === SettingKey.IS_DEFAULT_LAUNCHER) {
+        NativeModules.AppList?.openDefaultLauncherSettings?.();
+        return;
+      }
+      if (key === SettingKey.NOTIFICATION_DOTS) {
+        if (value === true) {
+          if (typeof NativeModules.AppList?.isNotificationAccessGranted === 'function') {
+            NativeModules.AppList.isNotificationAccessGranted()
+              .then((granted: boolean) => {
+                if (granted) {
+                  setSettingState({[SettingKey.NOTIFICATION_DOTS]: true});
+                } else {
+                  pendingNotifEnableRef.current = true;
+                  NativeModules.AppList?.openNotificationAccessSettings?.();
+                }
+              })
+              .catch(() => {
+                pendingNotifEnableRef.current = true;
+                NativeModules.AppList?.openNotificationAccessSettings?.();
+              });
+            return;
+          }
+        } else {
+          pendingNotifEnableRef.current = false;
+        }
+      }
       if (key === SettingKey.DAILY_NEW_WALLPAPER && value === true) {
         setSettingState({[key]: value, lastWallpaperDate: ''});
       } else {

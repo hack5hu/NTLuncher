@@ -2,6 +2,7 @@ import {NativeModules} from 'react-native';
 import {SettingKey, SettingOptionType} from '@/Constants/ConstantVar';
 import useAppStore from '@/Store/AppStore';
 import {refreshAndApplyWallpaper} from '@/helper/wallpaperHelper';
+import {checkForAppUpdate} from '@/helper/updateHelper';
 import {LocaleKey} from '@/localization';
 import {isDarkThemeMode} from '@/theme';
 
@@ -11,7 +12,7 @@ export interface SettingOption {
   key: SettingKey;
   type: SettingOptionType;
   actionLabelKey?: LocaleKey;
-  onPressAction?: () => void | Promise<void>;
+  onPressAction?: () => void | Promise<unknown>;
 }
 
 export interface SettingsSection {
@@ -56,8 +57,6 @@ export const getSettingsSections = (): SettingsSection[] => [
         subtitleKey: 'setDefaultLauncherSub',
         key: SettingKey.IS_DEFAULT_LAUNCHER,
         type: SettingOptionType.TOGGLE,
-        onPressAction: () =>
-          NativeModules.AppList?.openDefaultLauncherSettings?.(),
       },
       {
         titleKey: 'lockPortrait',
@@ -69,6 +68,14 @@ export const getSettingsSections = (): SettingsSection[] => [
         titleKey: 'language',
         key: SettingKey.LANGUAGE,
         type: SettingOptionType.PICKER,
+      },
+      {
+        titleKey: 'checkForUpdates',
+        subtitleKey: 'checkForUpdatesSub',
+        key: SettingKey.CHECK_UPDATES,
+        type: SettingOptionType.ACTION,
+        actionLabelKey: 'check',
+        onPressAction: () => checkForAppUpdate(),
       },
     ],
   },
@@ -84,6 +91,12 @@ export const getSettingsSections = (): SettingsSection[] => [
         key: SettingKey.LOCK_HOME_APPS,
         type: SettingOptionType.TOGGLE,
       },
+      {
+        titleKey: 'notificationDots',
+        subtitleKey: 'notificationDotsSub',
+        key: SettingKey.NOTIFICATION_DOTS,
+        type: SettingOptionType.TOGGLE,
+      },
     ],
   },
   {
@@ -97,6 +110,12 @@ export const getSettingsSections = (): SettingsSection[] => [
         key: SettingKey.SCREEN_TIME,
         type: SettingOptionType.TOGGLE,
         onPressAction: requestUsagePermissionIfNeeded,
+      },
+      {
+        titleKey: 'screenTimeLimit',
+        subtitleKey: 'screenTimeLimitSub',
+        key: SettingKey.SCREEN_TIME_LIMIT,
+        type: SettingOptionType.PICKER,
       },
     ],
   },

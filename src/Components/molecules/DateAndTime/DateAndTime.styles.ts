@@ -6,15 +6,20 @@ export const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   time: {
-    fontSize: responsiveSize(64),
-    fontWeight: '300',
-    letterSpacing: -2,
+    fontSize: responsiveSize(48),
+    fontWeight: '500',
+    letterSpacing: -1.5,
+  },
+  timePeriod: {
+    fontSize: responsiveSize(18),
+    fontWeight: '500',
+    letterSpacing: 0.5,
   },
   date: {
     fontSize: responsiveSize(18),
     fontWeight: '400',
-    marginTop: responsiveHeight(-4),
-    opacity: 0.8,
+    marginTop: responsiveHeight(-2),
+    opacity: 0.9,
   },
   screenTimeRow: {
     flexDirection: 'row',
@@ -24,7 +29,14 @@ export const styles = StyleSheet.create({
   screenTimeText: {
     fontSize: responsiveSize(13),
     fontWeight: '500',
-    opacity: 0.75,
+    opacity: 0.9,
+    textShadowColor: 'rgba(0, 0, 0, 0.75)',
+    textShadowOffset: {width: 0, height: 1},
+    textShadowRadius: 4,
+  },
+  screenTimeTextWarning: {
+    fontWeight: '600',
+    opacity: 1,
   },
 });
 

@@ -4,7 +4,7 @@ import {AppItemProps} from '@/Type';
 import {syncInstalledApps} from '@/helper/appListSyncHelper';
 
 export const getAppKey = (item: AppItemProps): string =>
-  `${item.packageName}::${Boolean(item.isWorkApp)}`;
+  `${item.packageName}::${Boolean(item.isWorkApp)}::${item.index}::${item.label}`;
 
 export const useAppQuery = (searchQuery: string, showHiddenApps: boolean) => {
   const {apps} = useAppStore();

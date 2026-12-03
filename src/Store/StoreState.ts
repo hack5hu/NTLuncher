@@ -18,11 +18,12 @@ export interface AppState {
   homeApps: AppItemProps[];
   settingState: Record<SettingKey, boolean | number | string>;
   isAppListVisible: boolean;
+  notificationPackages: string[];
 }
 
 const createInitialHomeApps = (): AppItemProps[] =>
   Array.from({length: APPS_ON_HOME_RANGE.MAX}, (_, index) => ({
-    label: 'select App',
+    label: 'App',
     packageName: '',
     index,
   }));
@@ -31,6 +32,7 @@ export const initialState: AppState = {
   apps: [],
   homeApps: createInitialHomeApps(),
   isAppListVisible: false,
+  notificationPackages: [],
   settingState: {...DEFAULT_SETTINGS},
 };
 
@@ -41,8 +43,8 @@ export const actions = (set: StoreApi<AppState>['setState']) => ({
   setHomeApp: (updatedApps: AppItemProps[]) =>
     set(state => setHomeApp(updatedApps)(state)),
 
-  toggleHideApp: (packageName: string) =>
-    set(state => toggleHideApp(packageName)(state)),
+  toggleHideApp: (packageName: string, isWorkApp?: boolean) =>
+    set(state => toggleHideApp(packageName, isWorkApp)(state)),
 
   setAppListVisible: (visible: boolean) =>
     set(state => ({...state, isAppListVisible: visible})),
@@ -53,4 +55,7 @@ export const actions = (set: StoreApi<AppState>['setState']) => ({
 
   clearNewAppFlag: (packageName: string) =>
     set(state => clearNewAppFlag(packageName)(state)),
+
+  setNotificationPackages: (packages: string[]) =>
+    set(state => ({...state, notificationPackages: packages})),
 });

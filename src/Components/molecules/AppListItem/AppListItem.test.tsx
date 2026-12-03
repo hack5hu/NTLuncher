@@ -51,4 +51,32 @@ describe('AppListItem (RNTL)', () => {
       expect.arrayContaining([expect.objectContaining({textAlign: 'center'})]),
     );
   });
+
+  it('places notification dot on opposite side based on alignment', async () => {
+    useAppStore.setState({
+      settingState: {...DEFAULT_SETTINGS, notificationDots: true},
+      notificationPackages: ['com.wa'],
+    });
+    const waItem = {label: 'WhatsApp', packageName: 'com.wa', index: 0};
+
+    const {getByText, rerender} = await render(
+      <AppListItem
+        item={waItem}
+        onPress={jest.fn()}
+        horizontalAlign="Left"
+        index={0}
+      />,
+    );
+    expect(getByText('WhatsApp •')).toBeTruthy();
+
+    await rerender(
+      <AppListItem
+        item={waItem}
+        onPress={jest.fn()}
+        horizontalAlign="Right"
+        index={0}
+      />,
+    );
+    expect(getByText('• WhatsApp')).toBeTruthy();
+  });
 });

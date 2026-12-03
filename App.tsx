@@ -2,7 +2,6 @@ import React, {useEffect} from 'react';
 import {View, BackHandler} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import LauncherScreen from './src/Launcher/Launcher';
-import 'react-native-reanimated';
 
 function App(): React.JSX.Element {
   const backgroundStyle = {

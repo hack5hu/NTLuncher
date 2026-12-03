@@ -15,6 +15,7 @@ import AppListEmptyState from 'molecule/AppListEmptyState/AppListEmptyState';
 import AppListItem from 'molecule/AppListItem/AppListItem';
 import AppItemActions from 'organism/AppItemActions/AppItemActions';
 import {AppItemProps} from '@/Type';
+import useAppStore from '@/Store/AppStore';
 import {useLocale} from '@/localization';
 import {responsiveHeight, useThemeColors} from '@/theme';
 import {styles} from './Styles';
@@ -27,6 +28,7 @@ const AppListModal: React.FC<AppListModalProps> = ({
   closeModal,
   isModalVisible,
   fromSettingsModal = false,
+  isSelectingApp = false,
   initialShowHidden = false,
 }) => {
   const modal = useAppListModal(
@@ -39,6 +41,14 @@ const AppListModal: React.FC<AppListModalProps> = ({
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const {t} = useLocale();
+  const statusBarOnTop = useAppStore(
+    state => state.settingState?.statusBarOnTop !== false,
+  );
+
+  const keyExtractor = useCallback(
+    (item: AppItemProps) => `${getAppKey(item)}-${item.index}`,
+    [],
+  );
 
   const renderAppItem = useCallback(
     ({item}: {item: AppItemProps}) => {
@@ -77,6 +87,8 @@ const AppListModal: React.FC<AppListModalProps> = ({
   return (
     <Modal
       transparent={true}
+      statusBarTranslucent={true}
+      navigationBarTranslucent={true}
       animationType="none"
       onRequestClose={modal.handleClose}
       visible={isModalVisible}>
@@ -89,7 +101,12 @@ const AppListModal: React.FC<AppListModalProps> = ({
         <Animated.View
           style={[
             styles.modalContainer,
-            {paddingTop: insets.top, transform: [{translateY: modal.translateY}]},
+            {
+              paddingTop: statusBarOnTop
+                ? Math.max(insets.top + responsiveHeight(8), responsiveHeight(20))
+                : responsiveHeight(12),
+              transform: [{translateY: modal.translateY}],
+            },
           ]}>
           {!fromSettingsModal && (
             <View
@@ -100,10 +117,39 @@ const AppListModal: React.FC<AppListModalProps> = ({
             />
           )}
 
+          {(isSelectingApp || fromSettingsModal) && (
+            <View style={styles.selectAppHeader}>
+              <Text
+                style={[
+                  styles.selectAppTitle,
+                  {color: colors.textOnWallpaper},
+                ]}>
+                {t('selectAnApp')}
+              </Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={t('cancel')}
+                style={[
+                  styles.selectAppCancelBtn,
+                  {backgroundColor: colors.actionPillBg},
+                ]}
+                onPress={modal.handleClose}>
+                <Text
+                  style={[
+                    styles.selectAppCancelText,
+                    {color: colors.textOnWallpaper},
+                  ]}>
+                  {t('cancel')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
           <InputBox
             value={modal.searchQuery}
             onChangeText={modal.setSearchQuery}
             inputRef={modal.inputRef}
+            isActive={isModalVisible && !modal.isRenaming}
           />
 
           {modal.showHiddenApps && (
@@ -124,19 +170,24 @@ const AppListModal: React.FC<AppListModalProps> = ({
 
           <View
             testID="list-wrapper"
-            style={styles.listWrapper}
+            style={[
+              styles.listWrapper,
+              modal.keyboardHeight > 0 && {paddingBottom: modal.keyboardHeight},
+            ]}
             {...modal.listPanResponder.panHandlers}>
             <FlatList
               ref={modal.scrollRef}
               data={modal.filteredApps}
-              keyExtractor={item => `${getAppKey(item)}-${item.index}`}
+              extraData={`${modal.selectedAppKey ?? ''}-${modal.isRenaming}-${modal.rename}`}
+              keyExtractor={keyExtractor}
               onScroll={modal.handleScroll}
+              onScrollToIndexFailed={modal.handleScrollToIndexFailed}
               scrollEventThrottle={16}
               overScrollMode="never"
               bounces={false}
               decelerationRate="normal"
               keyboardDismissMode="on-drag"
-              keyboardShouldPersistTaps="never"
+              keyboardShouldPersistTaps="handled"
               contentContainerStyle={[
                 styles.listContent,
                 {

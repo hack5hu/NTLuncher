@@ -1,9 +1,11 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Animated,
+  AppState,
   Dimensions,
   FlatList,
   Keyboard,
+  Platform,
   TextInput,
 } from 'react-native';
 import useAppStore from '@/Store/AppStore';
@@ -11,7 +13,7 @@ import {AppItemProps} from '@/Type';
 import {authenticateHiddenApps} from '@/helper/gestureHelper';
 import {resolveHorizontalAlignment} from '@/helper/getAlignmentStyle';
 import {useAppActions} from './useAppActions';
-import {useAppQuery} from './useAppQuery';
+import {getAppKey, useAppQuery} from './useAppQuery';
 import {useModalGestures} from './useModalGestures';
 
 const {height} = Dimensions.get('window');
@@ -25,6 +27,7 @@ export const useAppListModal = (
 ) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showHiddenApps, setShowHiddenApps] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const translateY = useRef(new Animated.Value(height)).current;
   const {settingState} = useAppStore();
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -34,6 +37,9 @@ export const useAppListModal = (
   const isUnlockingHiddenRef = useRef(false);
 
   const actions = useAppActions();
+  const {closeActions, isRenaming, selectedAppKey} = actions;
+  const isRenamingRef = useRef(isRenaming);
+  isRenamingRef.current = isRenaming;
   const {filteredApps, fetchInstalledApps} = useAppQuery(
     searchQuery,
     showHiddenApps,
@@ -66,15 +72,82 @@ export const useAppListModal = (
   ]);
 
   useEffect(() => {
-    if (isModalVisible && settingState.autoShowKeyboard && inputRef.current) {
-      setTimeout(() => inputRef.current?.focus(), 400);
+    if (isModalVisible && settingState.autoShowKeyboard) {
+      const timer = setTimeout(() => {
+        if (!isRenamingRef.current) {
+          inputRef.current?.focus();
+        }
+      }, 400);
+      return () => clearTimeout(timer);
     }
     if (!isModalVisible) {
+      Keyboard.dismiss();
       setSearchQuery('');
-      actions.closeActions();
+      closeActions();
       setShowHiddenApps(false);
+      setKeyboardHeight(0);
     }
-  }, [isModalVisible, settingState.autoShowKeyboard, actions]);
+  }, [isModalVisible, settingState.autoShowKeyboard, closeActions]);
+
+  useEffect(() => {
+    if (!isModalVisible || !settingState.autoShowKeyboard) return;
+    let focusTimer: ReturnType<typeof setTimeout> | null = null;
+    const sub = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active' && !isRenamingRef.current) {
+        if (focusTimer) clearTimeout(focusTimer);
+        focusTimer = setTimeout(() => {
+          if (!isRenamingRef.current) {
+            inputRef.current?.focus();
+          }
+        }, 250);
+      }
+    });
+    return () => {
+      if (focusTimer) clearTimeout(focusTimer);
+      sub.remove();
+    };
+  }, [isModalVisible, settingState.autoShowKeyboard]);
+
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent =
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showSub = Keyboard.addListener(showEvent, e => {
+      setKeyboardHeight(e.endCoordinates?.height ?? 0);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(0);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  const scrollToRenamingItem = useCallback(() => {
+    if (!isRenaming || !selectedAppKey) return;
+    const index = filteredApps.findIndex(
+      app => getAppKey(app) === selectedAppKey,
+    );
+    if (index >= 0) {
+      scrollRef.current?.scrollToIndex({
+        index,
+        animated: true,
+        viewPosition: 0.5,
+      });
+    }
+  }, [filteredApps, isRenaming, selectedAppKey]);
+
+  useEffect(() => {
+    if (!isModalVisible || !isRenaming || !selectedAppKey) return;
+    const timer = setTimeout(scrollToRenamingItem, 100);
+    const sub = Keyboard.addListener('keyboardDidShow', scrollToRenamingItem);
+    return () => {
+      clearTimeout(timer);
+      sub.remove();
+    };
+  }, [isModalVisible, isRenaming, selectedAppKey, scrollToRenamingItem]);
 
   useEffect(() => {
     const trimmed = searchQuery.trim();
@@ -83,7 +156,10 @@ export const useAppListModal = (
       trimmed.length >= 2 &&
       filteredApps.length === 1 &&
       isModalVisible &&
-      !fromSettingsModal
+      !fromSettingsModal &&
+      !actions.selectedAppKey &&
+      !actions.isRenaming &&
+      !showHiddenApps
     ) {
       const targetApp = filteredApps[0];
       const timer = setTimeout(() => {
@@ -98,6 +174,9 @@ export const useAppListModal = (
     settingState.autoLaunchSearch,
     isModalVisible,
     fromSettingsModal,
+    actions.selectedAppKey,
+    actions.isRenaming,
+    showHiddenApps,
     onAppSelect,
     closeModal,
   ]);
@@ -155,6 +234,16 @@ export const useAppListModal = (
     [],
   );
 
+  const handleScrollToIndexFailed = useCallback(
+    (info: {index: number; averageItemLength: number}) => {
+      scrollRef.current?.scrollToOffset({
+        offset: info.averageItemLength * info.index,
+        animated: true,
+      });
+    },
+    [],
+  );
+
   const modalHorizontalAlign = String(
     settingState.modalAlignmentHorizontal ?? 'Left',
   );
@@ -172,6 +261,7 @@ export const useAppListModal = (
     setSearchQuery,
     showHiddenApps,
     setShowHiddenApps,
+    keyboardHeight,
     toggleHiddenView,
     unlockHiddenApps,
     translateY,
@@ -181,6 +271,7 @@ export const useAppListModal = (
     dateTimeAlignment,
     modalHorizontalAlign,
     handleScroll,
+    handleScrollToIndexFailed,
     dragHandlePanResponder,
     listPanResponder,
     handleClose,

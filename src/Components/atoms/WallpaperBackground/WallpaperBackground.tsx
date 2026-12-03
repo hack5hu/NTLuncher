@@ -5,13 +5,18 @@ import {ThemeMode} from '@/Constants/ConstantVar';
 import {useThemeColors} from '@/theme';
 
 const WallpaperBackground = () => {
-  const {settingState} = useAppStore();
+  const dailyNewWallpaper = useAppStore(
+    state => state.settingState?.dailyNewWallpaper,
+  );
+  const storedWallpaperUrl = useAppStore(
+    state => state.settingState?.wallpaperUrl,
+  );
+  const themeMode = useAppStore(state => state.settingState?.themeMode);
+  const dimWallpaper = useAppStore(state => state.settingState?.dimWallpaper);
   const colors = useThemeColors();
-  const wallpaperUrl = settingState.dailyNewWallpaper
-    ? settingState.wallpaperUrl
-    : '';
-  const isAmoled = settingState.themeMode === ThemeMode.AMOLED;
-  const shouldDim = settingState.dimWallpaper !== false;
+  const wallpaperUrl = dailyNewWallpaper ? storedWallpaperUrl : '';
+  const isAmoled = themeMode === ThemeMode.AMOLED;
+  const shouldDim = dimWallpaper !== false;
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -33,14 +38,14 @@ const WallpaperBackground = () => {
             />
           )}
         </>
-      ) : isAmoled ? (
+      ) : (
         <View
           style={[
             StyleSheet.absoluteFill,
-            {backgroundColor: colors.amoledBg},
+            {backgroundColor: isAmoled ? colors.amoledBg : colors.surface},
           ]}
         />
-      ) : null}
+      )}
     </View>
   );
 };

@@ -1,5 +1,5 @@
-import {useCallback, useState} from 'react';
-import {NativeModules} from 'react-native';
+import {useCallback, useMemo, useState} from 'react';
+import {Keyboard, NativeModules} from 'react-native';
 import useAppStore from '@/Store/AppStore';
 import {AppItemProps} from '@/Type';
 import {getAppKey} from './useAppQuery';
@@ -14,7 +14,8 @@ const applyRenameToList = (
 ): AppItemProps[] =>
   list.map(entry =>
     entry.packageName === target.packageName &&
-    Boolean(entry.isWorkApp) === Boolean(target.isWorkApp)
+    Boolean(entry.isWorkApp) === Boolean(target.isWorkApp) &&
+    entry.label === target.label
       ? {...entry, customLabel, isRenamed}
       : entry,
   );
@@ -47,8 +48,13 @@ export const useAppActions = () => {
 
   const handleInfo = useCallback((item: AppItemProps) => {
     if (!item?.packageName) return;
+    Keyboard.dismiss();
     try {
-      AppList.openAppSettings(item.packageName);
+      if (item.isWorkApp && AppList?.openAppSettingsForProfile) {
+        AppList.openAppSettingsForProfile(item.packageName, true);
+      } else {
+        AppList.openAppSettings(item.packageName);
+      }
     } catch (error) {
       console.error('Error opening app settings:', error);
     } finally {
@@ -58,6 +64,7 @@ export const useAppActions = () => {
 
   const handleDelete = useCallback(async (item: AppItemProps) => {
     if (!item?.packageName) return;
+    Keyboard.dismiss();
     try {
       await AppList.uninstallApp(item.packageName);
     } catch (error) {
@@ -70,7 +77,7 @@ export const useAppActions = () => {
   const handleToggleHide = useCallback(
     (item: AppItemProps) => {
       if (!item?.packageName) return;
-      toggleHideApp(item.packageName);
+      toggleHideApp(item.packageName, Boolean(item.isWorkApp));
       setSelectedAppKey(null);
       setIsRenaming(false);
       setRename('');
@@ -95,19 +102,33 @@ export const useAppActions = () => {
     setSelectedAppKey(null);
   }, []);
 
-  return {
-    selectedAppKey,
-    setSelectedAppKey,
-    selectAppActions,
-    closeActions,
-    rename,
-    setRename,
-    isRenaming,
-    setIsRenaming,
-    handleRename,
-    handleInfo,
-    handleDelete,
-    handleToggleHide,
-    renameCallFn,
-  };
+  return useMemo(
+    () => ({
+      selectedAppKey,
+      setSelectedAppKey,
+      selectAppActions,
+      closeActions,
+      rename,
+      setRename,
+      isRenaming,
+      setIsRenaming,
+      handleRename,
+      handleInfo,
+      handleDelete,
+      handleToggleHide,
+      renameCallFn,
+    }),
+    [
+      selectedAppKey,
+      selectAppActions,
+      closeActions,
+      rename,
+      isRenaming,
+      handleRename,
+      handleInfo,
+      handleDelete,
+      handleToggleHide,
+      renameCallFn,
+    ],
+  );
 };
