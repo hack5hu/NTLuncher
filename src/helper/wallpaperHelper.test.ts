@@ -112,6 +112,7 @@ describe('wallpaperHelper - Daily Wallpaper & Edge Cases', () => {
     expect(await updateSystemWallpaper('https://example.com/wall.jpg')).toBe(true);
     expect(NativeModules.AppList.setWallpaper).toHaveBeenCalledWith(
       'https://example.com/wall.jpg',
+      false,
     );
   });
 

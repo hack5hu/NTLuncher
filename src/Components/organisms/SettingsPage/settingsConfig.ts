@@ -139,6 +139,7 @@ export const getSettingsSections = (): SettingsSection[] => [
     options: [
       {titleKey: 'themeMode', key: SettingKey.THEME_MODE, type: SettingOptionType.PICKER},
       {titleKey: 'dailyWallpaper', key: SettingKey.DAILY_NEW_WALLPAPER, type: SettingOptionType.TOGGLE},
+      {titleKey: 'setLockScreenWallpaper', key: SettingKey.SET_LOCK_SCREEN_WALLPAPER, type: SettingOptionType.TOGGLE},
       {titleKey: 'dimWallpaper', key: SettingKey.DIM_WALLPAPER, type: SettingOptionType.TOGGLE},
       {
         titleKey: 'changeWallpaperNow',

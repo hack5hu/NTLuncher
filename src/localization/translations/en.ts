@@ -67,6 +67,7 @@ export const EN_STRINGS: LocaleStrings = {
     'Select an installed icon pack (text-only mode stays active by default).',
   themeMode: 'Theme mode',
   dailyWallpaper: 'Daily new wallpaper',
+  setLockScreenWallpaper: 'Set lock screen wallpaper',
   dimWallpaper: 'Dim wallpaper',
   changeWallpaperNow: 'Change wallpaper now',
   statusBarOnTop: 'Status bar on top',

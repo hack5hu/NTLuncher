@@ -37,13 +37,17 @@ export const useDailyWallpaperSync = () => {
         lastWallpaperTheme: themeKey,
       });
       if (url !== settingState.wallpaperUrl) {
-        await updateSystemWallpaper(url);
+        await updateSystemWallpaper(
+          url,
+          Boolean(settingState.setLockScreenWallpaper),
+        );
       }
     } finally {
       isSyncingRef.current = false;
     }
   }, [
     settingState.dailyNewWallpaper,
+    settingState.setLockScreenWallpaper,
     settingState.lastWallpaperDate,
     settingState.lastWallpaperTheme,
     settingState.themeMode,

@@ -5,6 +5,7 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.os.BatteryManager
+import android.os.Build
 import android.content.pm.ActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
@@ -228,6 +229,61 @@ class AppListModule(reactContext: ReactApplicationContext?) :
         return false
     }
 
+    private fun isPrivateProfile(launcherApps: LauncherApps, profile: UserHandle): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return false
+        return try {
+            launcherApps.getLauncherUserInfo(profile)?.userType == UserManager.USER_TYPE_PROFILE_PRIVATE
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    @ReactMethod
+    fun getPrivateSpaceStatus(promise: Promise) {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                promise.resolve(Arguments.createMap().apply {
+                    putBoolean("supported", false)
+                    putBoolean("hasPrivateSpace", false)
+                    putBoolean("isLocked", false)
+                })
+                return
+            }
+            val launcherApps = reactApplicationContext.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
+            val userManager = reactApplicationContext.getSystemService(Context.USER_SERVICE) as UserManager
+            val privateProfile = userManager.userProfiles.firstOrNull { isPrivateProfile(launcherApps, it) }
+            promise.resolve(Arguments.createMap().apply {
+                putBoolean("supported", true)
+                putBoolean("hasPrivateSpace", privateProfile != null)
+                putBoolean("isLocked", privateProfile?.let { userManager.isQuietModeEnabled(it) } ?: false)
+            })
+        } catch (e: Exception) {
+            promise.reject("Error", e)
+        }
+    }
+
+    @ReactMethod
+    fun togglePrivateSpaceLock(promise: Promise) {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                promise.resolve(false)
+                return
+            }
+            val launcherApps = reactApplicationContext.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
+            val userManager = reactApplicationContext.getSystemService(Context.USER_SERVICE) as UserManager
+            val privateProfile = userManager.userProfiles.firstOrNull { isPrivateProfile(launcherApps, it) }
+            if (privateProfile == null) {
+                promise.resolve(false)
+                return
+            }
+            val currentlyLocked = userManager.isQuietModeEnabled(privateProfile)
+            val result = userManager.requestQuietModeEnabled(!currentlyLocked, privateProfile)
+            promise.resolve(result)
+        } catch (e: Exception) {
+            promise.reject("Error", e)
+        }
+    }
+
     @ReactMethod
     fun getInstalledApps(promise: Promise) {
         Thread {
@@ -240,6 +296,10 @@ class AppListModule(reactContext: ReactApplicationContext?) :
                 var indexCounter = 0
 
                 profiles.forEach { profile ->
+                    val isPrivate = isPrivateProfile(launcherApps, profile)
+                    if (isPrivate && userManager.isQuietModeEnabled(profile)) {
+                        return@forEach
+                    }
                     val appsForProfile = launcherApps.getActivityList(null, profile)
 
                     appsForProfile.forEach { appInfo ->
@@ -247,7 +307,10 @@ class AppListModule(reactContext: ReactApplicationContext?) :
                             put("label", appInfo.label.toString())
                             put("packageName", appInfo.applicationInfo.packageName)
                             put("index", indexCounter++)
-                            put("isWorkApp", profile != android.os.Process.myUserHandle())
+                            put("isWorkApp", !isPrivate && profile != android.os.Process.myUserHandle())
+                            if (isPrivate) {
+                                put("isPrivateApp", true)
+                            }
                         }
                         appList.put(obj)
                     }
@@ -561,7 +624,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun setWallpaper(imageUrl: String?, promise: Promise) {
+    fun setWallpaper(imageUrl: String?, setLockScreen: Boolean, promise: Promise) {
         if (imageUrl.isNullOrBlank() || (!imageUrl.startsWith("https://") && !imageUrl.startsWith("http://"))) {
             promise.reject("Error", "Invalid wallpaper URL")
             return
@@ -590,7 +653,16 @@ class AppListModule(reactContext: ReactApplicationContext?) :
                 }
                 try {
                     val wallpaperManager = WallpaperManager.getInstance(reactApplicationContext)
-                    wallpaperManager.setBitmap(bitmap)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                        val flags = if (setLockScreen) {
+                            WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+                        } else {
+                            WallpaperManager.FLAG_SYSTEM
+                        }
+                        wallpaperManager.setBitmap(bitmap, null, true, flags)
+                    } else {
+                        wallpaperManager.setBitmap(bitmap)
+                    }
                 } finally {
                     bitmap.recycle()
                 }

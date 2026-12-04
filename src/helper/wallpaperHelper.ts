@@ -131,10 +131,13 @@ export const fetchRandomDailyWallpaper = async (
   return fetchDailyWallpaper(isDark);
 };
 
-export const updateSystemWallpaper = async (url: string): Promise<boolean> => {
+export const updateSystemWallpaper = async (
+  url: string,
+  setLockScreen: boolean = false,
+): Promise<boolean> => {
   if (!url || !AppList?.setWallpaper) return false;
   try {
-    await AppList.setWallpaper(url);
+    await AppList.setWallpaper(url, setLockScreen);
     return true;
   } catch (error) {
     console.warn('Error setting system wallpaper:', error);
@@ -157,9 +160,10 @@ export const refreshAndApplyWallpaper = async (
   isDark: boolean,
   currentUrl: string,
   setSettingState: (patch: Record<string, boolean | number | string>) => void,
+  setLockScreen: boolean = false,
 ): Promise<void> => {
   const url = await fetchRandomDailyWallpaper(isDark, currentUrl);
   if (!url) throw new Error('Unable to fetch wallpaper');
   setSettingState(buildWallpaperStatePatch(url, isDark));
-  updateSystemWallpaper(url);
+  updateSystemWallpaper(url, setLockScreen);
 };
