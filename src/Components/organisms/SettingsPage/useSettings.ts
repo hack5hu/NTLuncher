@@ -1,3 +1,4 @@
+import NativeAppList from '@/specs/NativeAppList';
 import {useState, useEffect, useCallback, useRef} from 'react';
 import {AppState, NativeModules} from 'react-native';
 import useAppStore from '@/Store/AppStore';
@@ -20,8 +21,8 @@ export const useSettings = (visible: boolean) => {
 
   const syncDefaultLauncherStatus = useCallback(async () => {
     try {
-      if (typeof NativeModules.AppList?.isDefaultLauncher === 'function') {
-        const isDefault = await NativeModules.AppList.isDefaultLauncher();
+      if (typeof NativeAppList?.isDefaultLauncher === 'function') {
+        const isDefault = await NativeAppList.isDefaultLauncher();
         setSettingState({[SettingKey.IS_DEFAULT_LAUNCHER]: Boolean(isDefault)});
       }
     } catch {
@@ -32,8 +33,8 @@ export const useSettings = (visible: boolean) => {
   useEffect(() => {
     const fetchPacks = async () => {
       try {
-        const packsJson = await NativeModules.AppList.getIconPacks();
-        const packs = JSON.parse(packsJson);
+        const packsJson = await NativeAppList?.getIconPacks?.();
+        const packs = packsJson ? JSON.parse(packsJson) : [];
         setIconPacks(['Default', ...packs.map((p: {label: string}) => p.label)]);
       } catch (e) {
         console.log('Error fetching icon packs', e);
@@ -47,10 +48,10 @@ export const useSettings = (visible: boolean) => {
 
   const syncNotificationAccessStatus = useCallback(async () => {
     try {
-      if (typeof NativeModules.AppList?.isNotificationAccessGranted !== 'function') {
+      if (typeof NativeAppList?.isNotificationAccessGranted !== 'function') {
         return;
       }
-      const granted = await NativeModules.AppList.isNotificationAccessGranted();
+      const granted = await NativeAppList.isNotificationAccessGranted();
       if (granted && pendingNotifEnableRef.current) {
         pendingNotifEnableRef.current = false;
         setSettingState({[SettingKey.NOTIFICATION_DOTS]: true});
@@ -103,24 +104,24 @@ export const useSettings = (visible: boolean) => {
   const handleChange = useCallback(
     (key: SettingKey, value: boolean | string | number) => {
       if (key === SettingKey.IS_DEFAULT_LAUNCHER) {
-        NativeModules.AppList?.openDefaultLauncherSettings?.();
+        NativeAppList?.openDefaultLauncherSettings?.();
         return;
       }
       if (key === SettingKey.NOTIFICATION_DOTS) {
         if (value === true) {
-          if (typeof NativeModules.AppList?.isNotificationAccessGranted === 'function') {
-            NativeModules.AppList.isNotificationAccessGranted()
+          if (typeof NativeAppList?.isNotificationAccessGranted === 'function') {
+            NativeAppList.isNotificationAccessGranted()
               .then((granted: boolean) => {
                 if (granted) {
                   setSettingState({[SettingKey.NOTIFICATION_DOTS]: true});
                 } else {
                   pendingNotifEnableRef.current = true;
-                  NativeModules.AppList?.openNotificationAccessSettings?.();
+                  NativeAppList?.openNotificationAccessSettings?.();
                 }
               })
               .catch(() => {
                 pendingNotifEnableRef.current = true;
-                NativeModules.AppList?.openNotificationAccessSettings?.();
+                NativeAppList?.openNotificationAccessSettings?.();
               });
             return;
           }

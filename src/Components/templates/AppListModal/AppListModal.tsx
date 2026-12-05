@@ -1,3 +1,4 @@
+import NativeAppList from '@/specs/NativeAppList';
 import React, {memo, useCallback} from 'react';
 import {
   Animated,

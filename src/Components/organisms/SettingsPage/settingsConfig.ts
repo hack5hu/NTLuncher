@@ -1,3 +1,4 @@
+import NativeAppList from '@/specs/NativeAppList';
 import {NativeModules} from 'react-native';
 import {SettingKey, SettingOptionType} from '@/Constants/ConstantVar';
 import useAppStore from '@/Store/AppStore';
@@ -38,13 +39,13 @@ const refreshWallpaperNow = async () => {
 
 const requestUsagePermissionIfNeeded = async () => {
   try {
-    const res = await NativeModules.AppList?.getScreenTime?.();
+    const res = await NativeAppList?.getScreenTime?.();
     const parsed = res ? JSON.parse(res) : null;
     if (!parsed?.hasPermission) {
-      NativeModules.AppList?.openDigitalWellbeingOrUsageSettings?.();
+      NativeAppList?.openDigitalWellbeingOrUsageSettings?.();
     }
   } catch {
-    NativeModules.AppList?.openDigitalWellbeingOrUsageSettings?.();
+    NativeAppList?.openDigitalWellbeingOrUsageSettings?.();
   }
 };
 
@@ -159,7 +160,7 @@ export const getSettingsSections = (): SettingsSection[] => [
         subtitleKey: 'doubleTapLockSub',
         key: SettingKey.DOUBLE_TAP_TO_LOCK,
         type: SettingOptionType.TOGGLE,
-        onPressAction: () => NativeModules.AppList?.lockScreen?.(),
+        onPressAction: () => NativeAppList?.lockScreen?.(),
       },
       ...SWIPE_GESTURE_OPTIONS.map(opt => ({
         ...opt,

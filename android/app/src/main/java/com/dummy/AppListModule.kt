@@ -40,8 +40,15 @@ import java.net.URL
 import java.lang.reflect.Method
 import java.util.Calendar
 
-class AppListModule(reactContext: ReactApplicationContext?) :
-    ReactContextBaseJavaModule(reactContext), ActivityEventListener {
+class AppListModule(reactContext: ReactApplicationContext) :
+    NativeAppListSpec(reactContext), ActivityEventListener {
+
+    companion object {
+        const val NAME = "AppList"
+        private const val REQUEST_CODE_CONFIRM_CREDENTIAL = 9912
+    }
+
+    override fun getName(): String = NAME
 
     private var authPromise: Promise? = null
     private var launcherAppsService: LauncherApps? = null
@@ -119,7 +126,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun isNotificationAccessGranted(promise: Promise) {
+    override fun isNotificationAccessGranted(promise: Promise) {
         try {
             val enabled = Settings.Secure.getString(
                 reactApplicationContext.contentResolver,
@@ -132,7 +139,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun openNotificationAccessSettings() {
+    override fun openNotificationAccessSettings() {
         try {
             val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -144,7 +151,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun getActiveNotificationPackages(promise: Promise) {
+    override fun getActiveNotificationPackages(promise: Promise) {
         try {
             promise.resolve(JSONArray(NotificationBadgeService.getActivePackages().toList()).toString())
         } catch (_: Exception) {
@@ -166,12 +173,12 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun addListener(_eventName: String) {
+    override fun addListener(_eventName: String) {
         // Required for NativeEventEmitter
     }
 
     @ReactMethod
-    fun removeListeners(_count: Int) {
+    override fun removeListeners(_count: Double) {
         // Required for NativeEventEmitter
     }
 
@@ -194,12 +201,6 @@ class AppListModule(reactContext: ReactApplicationContext?) :
             } catch (_: Exception) {}
         }
     }
-
-    companion object {
-        private const val REQUEST_CODE_CONFIRM_CREDENTIAL = 9102
-    }
-
-    override fun getName(): String = "AppList"
 
     override fun invalidate() {
         reactApplicationContext.removeActivityEventListener(this)
@@ -239,7 +240,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun getPrivateSpaceStatus(promise: Promise) {
+    override fun getPrivateSpaceStatus(promise: Promise) {
         try {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                 promise.resolve(Arguments.createMap().apply {
@@ -263,7 +264,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun togglePrivateSpaceLock(promise: Promise) {
+    override fun togglePrivateSpaceLock(promise: Promise) {
         try {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                 promise.resolve(false)
@@ -285,7 +286,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun getInstalledApps(promise: Promise) {
+    override fun getInstalledApps(promise: Promise) {
         Thread {
             try {
                 val launcherApps = reactApplicationContext.getSystemService(Context.LAUNCHER_APPS_SERVICE) as android.content.pm.LauncherApps
@@ -324,7 +325,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun getAppIcon(packageName: String, promise: Promise) {
+    override fun getAppIcon(packageName: String, promise: Promise) {
         try {
             val pm = reactApplicationContext.packageManager
             val icon = pm.getApplicationIcon(packageName)
@@ -354,7 +355,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun launchApp(packageName: String?) {
+    override fun launchApp(packageName: String?) {
         if (packageName.isNullOrBlank()) return
         try {
             val pm = reactApplicationContext.packageManager
@@ -382,7 +383,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun openAppSettings(packageName: String?) {
+    override fun openAppSettings(packageName: String?) {
         if (packageName.isNullOrBlank()) return
         launchIntentSafely(
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
@@ -392,7 +393,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun openAppSettingsForProfile(packageName: String?, isWorkApp: Boolean) {
+    override fun openAppSettingsForProfile(packageName: String?, isWorkApp: Boolean) {
         if (packageName.isNullOrBlank()) return
         if (isWorkApp) {
             try {
@@ -413,7 +414,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun uninstallApp(packageName: String?) {
+    override fun uninstallApp(packageName: String?) {
         if (packageName.isNullOrBlank()) return
         launchIntentSafely(
             Intent(Intent.ACTION_DELETE).apply {
@@ -423,7 +424,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun expandNotifications() {
+    override fun expandNotifications() {
         try {
             val statusBarService = reactApplicationContext.getSystemService("statusbar")
             val statusBarManager = Class.forName("android.app.StatusBarManager")
@@ -442,7 +443,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun getBatteryLevel(promise: Promise) {
+    override fun getBatteryLevel(promise: Promise) {
         try {
             val bm = reactApplicationContext.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
             val level = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
@@ -453,7 +454,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun isDefaultLauncher(promise: Promise) {
+    override fun isDefaultLauncher(promise: Promise) {
         try {
             val intent = Intent(Intent.ACTION_MAIN).apply {
                 addCategory(Intent.CATEGORY_HOME)
@@ -470,7 +471,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun openDefaultLauncherSettings() {
+    override fun openDefaultLauncherSettings() {
         try {
             val intent = Intent(Settings.ACTION_HOME_SETTINGS).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -489,7 +490,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun getScreenTime(promise: Promise) {
+    override fun getScreenTime(promise: Promise) {
         try {
             val appOps = reactApplicationContext.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
             val mode = appOps.unsafeCheckOpNoThrow(
@@ -580,7 +581,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun openDigitalWellbeingOrUsageSettings() {
+    override fun openDigitalWellbeingOrUsageSettings() {
         if (!hasUsageStatsPermission()) {
             try {
                 val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
@@ -624,7 +625,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun setWallpaper(imageUrl: String?, setLockScreen: Boolean, promise: Promise) {
+    override fun setWallpaper(imageUrl: String?, setLockScreen: Boolean, promise: Promise) {
         if (imageUrl.isNullOrBlank() || (!imageUrl.startsWith("https://") && !imageUrl.startsWith("http://"))) {
             promise.reject("Error", "Invalid wallpaper URL")
             return
@@ -677,7 +678,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun getIconPacks(promise: Promise) {
+    override fun getIconPacks(promise: Promise) {
         try {
             val pm = reactApplicationContext.packageManager
             val iconPacks = JSONArray()
@@ -698,7 +699,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun openClock(promise: Promise) {
+    override fun openClock(promise: Promise) {
         val intents = listOf(
             Intent(AlarmClock.ACTION_SHOW_ALARMS),
             Intent(AlarmClock.ACTION_SET_ALARM)
@@ -721,7 +722,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun openCalendar(promise: Promise) {
+    override fun openCalendar(promise: Promise) {
         val intents = listOf(
             Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR),
             Intent(Intent.ACTION_VIEW).apply {
@@ -744,7 +745,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun lockScreen(promise: Promise) {
+    override fun lockScreen(promise: Promise) {
         val service = LockScreenAccessibilityService.instance
         if (service != null && service.lockNow()) {
             promise.resolve(true)
@@ -760,7 +761,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun openAccessibilitySettings() {
+    override fun openAccessibilitySettings() {
         try {
             val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -770,7 +771,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun setPortraitLock(locked: Boolean) {
+    override fun setPortraitLock(locked: Boolean) {
         val activity = reactApplicationContext.currentActivity ?: return
         activity.runOnUiThread {
             activity.requestedOrientation = if (locked) {
@@ -782,7 +783,7 @@ class AppListModule(reactContext: ReactApplicationContext?) :
     }
 
     @ReactMethod
-    fun authenticateUser(title: String, subtitle: String, promise: Promise) {
+    override fun authenticateUser(title: String, subtitle: String, promise: Promise) {
         val keyguardManager = reactApplicationContext.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         if (keyguardManager == null || !keyguardManager.isKeyguardSecure) {
             promise.resolve(true)
