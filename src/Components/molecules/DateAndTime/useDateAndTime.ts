@@ -26,6 +26,7 @@ export const useDateAndTime = (
   const [currentTime, setCurrentTime] = useState('');
   const [currentDate, setCurrentDate] = useState('');
   const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
+  const [isCharging, setIsCharging] = useState<boolean>(false);
   const [screenTime, setScreenTime] = useState<string>('');
   const [screenTimeMs, setScreenTimeMs] = useState<number>(0);
   const [hasUsagePermission, setHasUsagePermission] = useState<boolean>(true);
@@ -64,6 +65,10 @@ export const useDateAndTime = (
       const level = await AppList.getBatteryLevel();
       if (typeof level === 'number' && level >= 0 && level <= 100) {
         setBatteryLevel(prev => (prev === level ? prev : level));
+      }
+      if (typeof AppList?.isBatteryCharging === 'function') {
+        const charging = await AppList.isBatteryCharging();
+        setIsCharging(Boolean(charging));
       }
     } catch {
       // ignore native battery errors
@@ -215,6 +220,7 @@ export const useDateAndTime = (
     currentTime,
     currentDate,
     batteryLevel,
+    isCharging,
     screenTime,
     screenTimeLimitLabel,
     isOverLimit,

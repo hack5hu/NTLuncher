@@ -34,6 +34,7 @@ const refreshWallpaperNow = async () => {
     isDarkThemeMode(settingState.themeMode),
     String(settingState.wallpaperUrl || ''),
     setSettingState,
+    Boolean(settingState.setLockScreenWallpaper),
   );
 };
 

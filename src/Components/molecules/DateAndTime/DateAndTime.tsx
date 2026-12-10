@@ -1,5 +1,6 @@
 import React, {memo, useMemo} from 'react';
-import {Text, TouchableOpacity, View} from 'react-native';
+import {Image, Text, TouchableOpacity, View} from 'react-native';
+import images from '@/Assets/Assets';
 import useAppStore from '@/Store/AppStore';
 import {resolveHorizontalAlignment} from '@/helper/getAlignmentStyle';
 import {useLocale} from '@/localization';
@@ -23,6 +24,7 @@ const DateAndTime: React.FC<DateAndTimeProps> = ({
     currentTime,
     currentDate,
     batteryLevel,
+    isCharging,
     screenTime,
     screenTimeLimitLabel,
     isOverLimit,
@@ -65,12 +67,19 @@ const DateAndTime: React.FC<DateAndTimeProps> = ({
         activeOpacity={0.7}
         onPress={openCalendar}
         onLongPress={onLongPressDate}
-        delayLongPress={400}>
+        delayLongPress={400}
+        style={styles.dateRow}>
         <Text style={[styles.date, {color: textColor}]}>
           {batteryLevel !== null
             ? `${currentDate} · ${batteryLevel}%`
             : currentDate}
         </Text>
+        {batteryLevel !== null && isCharging && (
+          <Image
+            source={images.charging}
+            style={[styles.chargingIcon, {tintColor: textColor}]}
+          />
+        )}
       </TouchableOpacity>
 
       {showScreenTime && (

@@ -23,6 +23,7 @@ export interface Spec extends TurboModule {
   uninstallApp(packageName: string | null): void;
   expandNotifications(): void;
   getBatteryLevel(): Promise<number>;
+  isBatteryCharging(): Promise<boolean>;
   isDefaultLauncher(): Promise<boolean>;
   openDefaultLauncherSettings(): void;
   getScreenTime(): Promise<string>;

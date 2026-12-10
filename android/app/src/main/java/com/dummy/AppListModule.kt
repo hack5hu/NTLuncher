@@ -454,6 +454,16 @@ class AppListModule(reactContext: ReactApplicationContext) :
     }
 
     @ReactMethod
+    override fun isBatteryCharging(promise: Promise) {
+        try {
+            val bm = reactApplicationContext.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+            promise.resolve(bm?.isCharging == true)
+        } catch (_: Exception) {
+            promise.resolve(false)
+        }
+    }
+
+    @ReactMethod
     override fun isDefaultLauncher(promise: Promise) {
         try {
             val intent = Intent(Intent.ACTION_MAIN).apply {
@@ -655,12 +665,10 @@ class AppListModule(reactContext: ReactApplicationContext) :
                 try {
                     val wallpaperManager = WallpaperManager.getInstance(reactApplicationContext)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                        val flags = if (setLockScreen) {
-                            WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
-                        } else {
-                            WallpaperManager.FLAG_SYSTEM
+                        wallpaperManager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+                        if (setLockScreen) {
+                            wallpaperManager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_LOCK)
                         }
-                        wallpaperManager.setBitmap(bitmap, null, true, flags)
                     } else {
                         wallpaperManager.setBitmap(bitmap)
                     }
@@ -751,12 +759,19 @@ class AppListModule(reactContext: ReactApplicationContext) :
             promise.resolve(true)
             return
         }
-        try {
-            val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            reactApplicationContext.startActivity(intent)
-        } catch (_: Exception) {}
+        val enabledServices = Settings.Secure.getString(
+            reactApplicationContext.contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+        ) ?: ""
+        val isServiceEnabled = enabledServices.contains(LockScreenAccessibilityService::class.java.name)
+        if (!isServiceEnabled) {
+            try {
+                val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                reactApplicationContext.startActivity(intent)
+            } catch (_: Exception) {}
+        }
         promise.resolve(false)
     }
 

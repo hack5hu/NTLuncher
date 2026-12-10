@@ -1,4 +1,5 @@
 import NativeAppList from '@/specs/NativeAppList';
+import {updateSystemWallpaper} from '@/helper/wallpaperHelper';
 import {useState, useEffect, useCallback, useRef} from 'react';
 import {AppState, NativeModules} from 'react-native';
 import useAppStore from '@/Store/AppStore';
@@ -128,6 +129,9 @@ export const useSettings = (visible: boolean) => {
         } else {
           pendingNotifEnableRef.current = false;
         }
+      }
+      if (key === SettingKey.SET_LOCK_SCREEN_WALLPAPER && value === true && settingState.wallpaperUrl) {
+        updateSystemWallpaper(String(settingState.wallpaperUrl), true);
       }
       if (key === SettingKey.DAILY_NEW_WALLPAPER && value === true) {
         setSettingState({[key]: value, lastWallpaperDate: ''});
