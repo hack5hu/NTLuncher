@@ -1,6 +1,5 @@
 import {Alert} from 'react-native';
 import NativeAppList from '@/specs/NativeAppList';
-import {NativeModules} from 'react-native';
 import {SettingKey, SettingOptionType} from '@/Constants/ConstantVar';
 import useAppStore from '@/Store/AppStore';
 import {refreshAndApplyWallpaper} from '@/helper/wallpaperHelper';
@@ -105,7 +104,7 @@ export const getSettingsSections = (): SettingsSection[] => [
   {
     titleKey: 'sectionClockWellbeing',
     options: [
-      {titleKey: 'showDateTime', key: SettingKey.SHOW_DATE_TIME, type: SettingOptionType.TOGGLE},
+      {titleKey: 'showDateTime', key: SettingKey.SHOW_DATE_TIME, type: SettingOptionType.PICKER},
       {titleKey: 'clock24Hour', key: SettingKey.CLOCK_24_HOUR, type: SettingOptionType.TOGGLE},
       {
         titleKey: 'screenTime',
@@ -183,6 +182,8 @@ export const getSettingsSections = (): SettingsSection[] => [
         ...opt,
         type: SettingOptionType.SELECTOR,
       })),
+      {titleKey: 'swipeLeftEnabled', key: SettingKey.SWIPE_LEFT_ENABLED, type: SettingOptionType.TOGGLE},
+      {titleKey: 'swipeRightEnabled', key: SettingKey.SWIPE_RIGHT_ENABLED, type: SettingOptionType.TOGGLE},
     ],
   },
 ];

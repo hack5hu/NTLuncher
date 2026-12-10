@@ -142,6 +142,9 @@ export interface LocaleStrings {
   accessibilityPermissionDesc: string;
   notNow: string;
   accept: string;
+  cannotUninstallSystemApp: string;
+  swipeLeftEnabled: string;
+  swipeRightEnabled: string;
 }
 
 export type LocaleKey = keyof LocaleStrings;

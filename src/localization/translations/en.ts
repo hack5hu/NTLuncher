@@ -100,5 +100,8 @@ export const EN_STRINGS: LocaleStrings = {
     'NTLuncher uses Android Accessibility Service solely to lock your screen on double-tap. No personal data is collected or leaves your device.',
   notNow: 'Not now',
   accept: 'Accept',
+  cannotUninstallSystemApp: 'System or work apps cannot be uninstalled directly.',
+  swipeLeftEnabled: 'Enable swipe left gesture',
+  swipeRightEnabled: 'Enable swipe right gesture',
 };
 

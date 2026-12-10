@@ -23,6 +23,12 @@ export enum ThemeMode {
   AMOLED = 'Amoled',
 }
 
+export enum DateTimeVisibility {
+  ON = 'On',
+  DATE_ONLY = 'DateOnly',
+  OFF = 'Off',
+}
+
 export enum WallpaperThemeKey {
   DARK = 'dark',
   LIGHT = 'light',
@@ -95,6 +101,8 @@ export enum SettingKey {
   SWIPE_DOWN = 'swipeDown',
   SWIPE_LEFT = 'swipeLeft',
   SWIPE_RIGHT = 'swipeRight',
+  SWIPE_LEFT_ENABLED = 'swipeLeftEnabled',
+  SWIPE_RIGHT_ENABLED = 'swipeRightEnabled',
   ICON_PACK = 'iconPack',
   WALLPAPER_URL = 'wallpaperUrl',
   LAST_WALLPAPER_DATE = 'lastWallpaperDate',
@@ -102,6 +110,8 @@ export enum SettingKey {
   CLOCK_24_HOUR = 'clock24Hour',
   CLOCK_APP = 'clockApp',
   CALENDAR_APP = 'calendarApp',
+  SCREEN_TIME_APP = 'screenTimeApp',
+  HIDE_DEFAULT_LAUNCHER_PROMPT = 'hideDefaultLauncherPrompt',
   LOCK_HOME_APPS = 'lockHomeApps',
   NOTIFICATION_DOTS = 'notificationDots',
   DOUBLE_TAP_TO_LOCK = 'doubleTapToLock',
@@ -111,9 +121,10 @@ export enum SettingKey {
 
 export const DEFAULT_SETTINGS: Record<SettingKey, boolean | number | string> = {
   [SettingKey.IS_DEFAULT_LAUNCHER]: false,
+  [SettingKey.HIDE_DEFAULT_LAUNCHER_PROMPT]: false,
   [SettingKey.CHECK_UPDATES]: '',
   [SettingKey.APPS_ON_HOME_SCREEN]: 8,
-  [SettingKey.SHOW_DATE_TIME]: true,
+  [SettingKey.SHOW_DATE_TIME]: DateTimeVisibility.ON,
   [SettingKey.APP_ALIGNMENT_HORIZONTAL]: AppAlignmentHorizontal.RIGHT,
   [SettingKey.APP_ALIGNMENT_VERTICAL]: AppAlignmentVertical.CENTER,
   [SettingKey.MODAL_ALIGNMENT_HORIZONTAL]: AppAlignmentHorizontal.LEFT,
@@ -131,6 +142,8 @@ export const DEFAULT_SETTINGS: Record<SettingKey, boolean | number | string> = {
   [SettingKey.SWIPE_DOWN]: GestureActionTarget.NOTIFICATIONS,
   [SettingKey.SWIPE_LEFT]: GestureActionTarget.ANDROID_SETTINGS,
   [SettingKey.SWIPE_RIGHT]: GestureActionTarget.PLAY_STORE,
+  [SettingKey.SWIPE_LEFT_ENABLED]: true,
+  [SettingKey.SWIPE_RIGHT_ENABLED]: true,
   [SettingKey.ICON_PACK]: 'Default',
   [SettingKey.WALLPAPER_URL]: '',
   [SettingKey.LAST_WALLPAPER_DATE]: '',
@@ -138,6 +151,7 @@ export const DEFAULT_SETTINGS: Record<SettingKey, boolean | number | string> = {
   [SettingKey.CLOCK_24_HOUR]: true,
   [SettingKey.CLOCK_APP]: '',
   [SettingKey.CALENDAR_APP]: '',
+  [SettingKey.SCREEN_TIME_APP]: '',
   [SettingKey.LOCK_HOME_APPS]: false,
   [SettingKey.NOTIFICATION_DOTS]: false,
   [SettingKey.DOUBLE_TAP_TO_LOCK]: false,

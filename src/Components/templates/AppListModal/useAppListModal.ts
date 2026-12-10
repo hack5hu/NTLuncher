@@ -5,6 +5,7 @@ import {
   Dimensions,
   FlatList,
   Keyboard,
+  Linking,
   Platform,
   TextInput,
 } from 'react-native';
@@ -151,10 +152,12 @@ export const useAppListModal = (
 
   useEffect(() => {
     const trimmed = searchQuery.trim();
+    const isComposingCjk = /[\u1100-\u11FF\u3100-\u318F]/.test(searchQuery);
     if (
       settingState.autoLaunchSearch &&
       !searchQuery.startsWith(' ') &&
       !trimmed.startsWith('!') &&
+      !isComposingCjk &&
       trimmed.length >= 2 &&
       filteredApps.length === 1 &&
       isModalVisible &&
@@ -220,6 +223,28 @@ export const useAppListModal = (
     Keyboard.dismiss();
   }, []);
 
+  const handleSearchSubmit = useCallback(() => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) return;
+    if (trimmed.startsWith('!')) {
+      const bangQuery = trimmed.slice(1).trim() || trimmed;
+      Linking.openURL(`https://duck.co/?q=${encodeURIComponent(bangQuery)}`);
+      handleClose();
+      return;
+    }
+    if (filteredApps.length > 0 && !fromSettingsModal) {
+      onAppSelect(filteredApps[0]);
+      handleClose();
+      return;
+    }
+    if (filteredApps.length === 0) {
+      Linking.openURL(
+        `https://www.google.com/search?q=${encodeURIComponent(trimmed)}`,
+      );
+      handleClose();
+    }
+  }, [searchQuery, filteredApps, fromSettingsModal, onAppSelect, handleClose]);
+
   const {dragHandlePanResponder, listPanResponder} = useModalGestures({
     fromSettingsModal,
     showHiddenApps,
@@ -277,6 +302,7 @@ export const useAppListModal = (
     dragHandlePanResponder,
     listPanResponder,
     handleClose,
+    handleSearchSubmit,
     blurInput,
   };
 };

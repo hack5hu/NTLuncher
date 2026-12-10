@@ -13,7 +13,7 @@ import AppListItem from 'molecule/AppListItem/AppListItem';
 import DateAndTime from 'molecule/DateAndTime/DateAndTime';
 import SettingsModal from 'organism/SettingsPage/SettingsPage';
 import AppListModal from 'templates/AppListModal/AppListModal';
-import {SettingKey} from '@/Constants/ConstantVar';
+import {DateTimeVisibility, SettingKey} from '@/Constants/ConstantVar';
 import {useLocale} from '@/localization';
 import {isDarkThemeMode, responsiveHeight, useThemeColors} from '@/theme';
 import {styles} from './Launcher.styles';
@@ -44,6 +44,7 @@ const LauncherScreen: React.FC = () => {
     handleModalAppSelect,
     handleCloseAppModal,
     handleHomeBackgroundPress,
+    dismissDefaultLauncherPrompt,
   } = useLauncher();
   const colors = useThemeColors();
   const {t} = useLocale();
@@ -74,7 +75,8 @@ const LauncherScreen: React.FC = () => {
         hidden={!settingState.statusBarOnTop}
       />
 
-      {settingState.showDateTime !== false && (
+      {settingState.showDateTime !== false &&
+        settingState.showDateTime !== DateTimeVisibility.OFF && (
         <View
           style={[
             styles.dateTimeContainer,
@@ -84,6 +86,9 @@ const LauncherScreen: React.FC = () => {
           <DateAndTime
             onLongPressTime={() => openDirectAppPicker(SettingKey.CLOCK_APP)}
             onLongPressDate={() => openDirectAppPicker(SettingKey.CALENDAR_APP)}
+            onLongPressScreenTime={() =>
+              openDirectAppPicker(SettingKey.SCREEN_TIME_APP)
+            }
           />
         </View>
       )}
@@ -110,11 +115,14 @@ const LauncherScreen: React.FC = () => {
         />
       </View>
 
-      {!settingState.isDefaultLauncher && (
+      {!settingState.isDefaultLauncher &&
+        !settingState.hideDefaultLauncherPrompt && (
         <TouchableOpacity
           testID="set-default-launcher-btn"
           activeOpacity={0.8}
           onPress={openDefaultLauncherSettings}
+          onLongPress={dismissDefaultLauncherPrompt}
+          delayLongPress={500}
           style={[
             styles.defaultLauncherBtn,
             {

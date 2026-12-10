@@ -46,6 +46,9 @@ export const INDIC_SOUTH_EAST_STRINGS: Record<
     accessibilityPermissionDesc: 'NTLuncher শুধুমাত্র ডাবল-ট্যাপে স্ক্রিন লক করতে Android Accessibility Service ব্যবহার করে। কোনো ব্যক্তিগত ডেটা সংগ্রহ বা ডিভাইসের বাইরে পাঠানো হয় না।',
     notNow: 'এখন নয়',
     accept: 'গ্রহণ করুন',
+    cannotUninstallSystemApp: 'সিস্টেম বা ওয়ার্ক অ্যাপ সরাসরি আনইনস্টল করা যায় না।',
+    swipeLeftEnabled: 'বাম সোয়াইপ জেসচার চালু করুন',
+    swipeRightEnabled: 'ডান সোয়াইপ জেসচার চালু করুন',
   },
   [AppLanguage.TE]: {
     searchAppsPlaceholder: 'యాప్ వెతకండి...',
@@ -82,6 +85,9 @@ export const INDIC_SOUTH_EAST_STRINGS: Record<
     accessibilityPermissionDesc: 'డబుల్-ట్యాప్\u200cపై స్క్రీన్\u200cను లాక్ చేయడానికి మాత్రమే NTLuncher Android Accessibility Service ను ఉపయోగిస్తుంది. ఎటువంటి వ్యక్తిగత డేటా సేకరించబడదు లేదా పరికరం దాటి వెళ్ళదు.',
     notNow: 'ఇప్పుడు కాదు',
     accept: 'అంగీకరించు',
+    cannotUninstallSystemApp: 'సిస్టమ్ లేదా వర్క్ యాప్\u200cలను నేరుగా అన్\u200cఇన్\u200cస్టాల్ చేయలేరు.',
+    swipeLeftEnabled: 'ఎడమ స్వైప్ సంజ్ఞను ప్రారంభించండి',
+    swipeRightEnabled: 'కుడి స్వైప్ సంజ్ఞను ప్రారంభించండి',
   },
   [AppLanguage.TA]: {
     searchAppsPlaceholder: 'ஆப் தேடு...',
@@ -118,6 +124,9 @@ export const INDIC_SOUTH_EAST_STRINGS: Record<
     accessibilityPermissionDesc: 'இருமுறை தட்டும்போது திரையைப் பூட்ட மட்டுமே NTLuncher Android Accessibility Service ஐப் பயன்படுத்துகிறது. தனிப்பட்ட தரவு எதுவும் சேகரிக்கப்படாது.',
     notNow: 'இப்போது வேண்டாம்',
     accept: 'ஏற்கவும்',
+    cannotUninstallSystemApp: 'சிஸ்டம் அல்லது பணி செயலிகளை நேரடியாக நீக்க முடியாது.',
+    swipeLeftEnabled: 'இடது ஸ்வைப் சைகையை இயக்கு',
+    swipeRightEnabled: 'வலது ஸ்வைப் சைகையை இயக்கு',
   },
   [AppLanguage.KN]: {
     searchAppsPlaceholder: 'ಆ್ಯಪ್ ಹುಡುಕಿ...',
@@ -154,6 +163,9 @@ export const INDIC_SOUTH_EAST_STRINGS: Record<
     accessibilityPermissionDesc: 'ಡಬಲ್-ಟ್ಯಾಪ್\u200cನಲ್ಲಿ ಪರದೆಯನ್ನು ಲಾಕ್ ಮಾಡಲು ಮಾತ್ರ NTLuncher Android Accessibility Service ಬಳಸುತ್ತದೆ. ಯಾವುದೇ ವೈಯಕ್ತಿಕ ಡೇಟಾ ಸಂಗ್ರಹಿಸಲಾಗುವುದಿಲ್ಲ.',
     notNow: 'ಈಗ ಬೇಡ',
     accept: 'ಒಪ್ಪಿಕೊಳ್ಳಿ',
+    cannotUninstallSystemApp: 'ಸಿಸ್ಟಂ ಅಥವಾ ವರ್ಕ್ ಆ್ಯಪ್\u200cಗಳನ್ನು ನೇರವಾಗಿ ಅನ್\u200cಇನ್\u200cಸ್ಟಾಲ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ.',
+    swipeLeftEnabled: 'ಎಡ ಸ್ವೈಪ್ ಸನ್ನೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ',
+    swipeRightEnabled: 'ಬಲ ಸ್ವೈಪ್ ಸನ್ನೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ',
   },
   [AppLanguage.ML]: {
     searchAppsPlaceholder: 'ആപ്പ് തിരയുക...',
@@ -190,5 +202,8 @@ export const INDIC_SOUTH_EAST_STRINGS: Record<
     accessibilityPermissionDesc: 'ഡബിൾ-ടാപ്പിൽ സ്ക്രീൻ ലോക്ക് ചെയ്യാൻ മാത്രമാണ് NTLuncher Android Accessibility Service ഉപയോഗിക്കുന്നത്. വ്യക്തിഗത വിവരങ്ങളൊന്നും ശേഖരിക്കുന്നില്ല.',
     notNow: 'ഇപ്പോൾ വേണ്ട',
     accept: 'അംഗീകരിക്കുക',
+    cannotUninstallSystemApp: 'സിസ്റ്റം അല്ലെങ്കിൽ വർക്ക് ആപ്പുകൾ നേരിട്ട് അൺഇൻസ്റ്റാൾ ചെയ്യാനാകില്ല.',
+    swipeLeftEnabled: 'ഇടത് സ്വൈപ്പ് ജെസ്ചർ പ്രവർത്തനക്ഷമമാക്കുക',
+    swipeRightEnabled: 'വലത് സ്വൈപ്പ് ജെസ്ചർ പ്രവർത്തനക്ഷമമാക്കുക',
   },
 };

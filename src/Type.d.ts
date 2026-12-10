@@ -5,6 +5,8 @@ export interface AppItemProps {
   customLabel?: string;
   isRenamed?: boolean;
   isWorkApp?: boolean;
+  isSystemApp?: boolean;
+  isPrivateApp?: boolean;
   isDualApp?: boolean;
   isHidden?: boolean;
   isNew?: boolean;

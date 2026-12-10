@@ -80,13 +80,18 @@ const DefaultActionsRow: React.FC<DefaultActionsRowProps> = ({
         item={item}
         tintColor={colors.textPrimary}
       />
-      <AppDetailsIcon
-        image={images.trash}
-        label={t('delete')}
-        onPress={() => handleDelete(item)}
-        item={item}
-        tintColor={colors.textPrimary}
-      />
+      <View
+        style={
+          item.isSystemApp || item.isWorkApp ? styles.disabledAction : undefined
+        }>
+        <AppDetailsIcon
+          image={images.trash}
+          label={t('delete')}
+          onPress={() => handleDelete(item)}
+          item={item}
+          tintColor={colors.textPrimary}
+        />
+      </View>
     </View>
   );
 };
@@ -145,6 +150,9 @@ const styles = StyleSheet.create({
     height: 2,
     borderRadius: 1,
     transform: [{rotate: '-40deg'}],
+  },
+  disabledAction: {
+    opacity: 0.45,
   },
 });
 

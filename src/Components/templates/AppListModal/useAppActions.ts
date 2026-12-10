@@ -1,10 +1,10 @@
 import {useCallback, useMemo, useState} from 'react';
-import {Keyboard, NativeModules} from 'react-native';
+import {Keyboard, Platform, ToastAndroid} from 'react-native';
+import NativeAppList from '@/specs/NativeAppList';
+import {AppLanguage, translate} from '@/localization';
 import useAppStore from '@/Store/AppStore';
 import {AppItemProps} from '@/Type';
 import {getAppKey} from './useAppQuery';
-
-const {AppList} = NativeModules;
 
 const applyRenameToList = (
   list: AppItemProps[],
@@ -50,10 +50,10 @@ export const useAppActions = () => {
     if (!item?.packageName) return;
     Keyboard.dismiss();
     try {
-      if (item.isWorkApp && AppList?.openAppSettingsForProfile) {
-        AppList.openAppSettingsForProfile(item.packageName, true);
+      if (item.isWorkApp && NativeAppList?.openAppSettingsForProfile) {
+        NativeAppList.openAppSettingsForProfile(item.packageName, true);
       } else {
-        AppList.openAppSettings(item.packageName);
+        NativeAppList?.openAppSettings?.(item.packageName);
       }
     } catch (error) {
       console.error('Error opening app settings:', error);
@@ -64,15 +64,26 @@ export const useAppActions = () => {
 
   const handleDelete = useCallback(async (item: AppItemProps) => {
     if (!item?.packageName) return;
+    if (item.isSystemApp || item.isWorkApp) {
+      if (Platform.OS === 'android') {
+        const lang = useAppStore.getState().settingState.language as AppLanguage;
+        ToastAndroid.show(
+          translate(lang, 'cannotUninstallSystemApp'),
+          ToastAndroid.SHORT,
+        );
+      }
+      handleInfo(item);
+      return;
+    }
     Keyboard.dismiss();
     try {
-      await AppList.uninstallApp(item.packageName);
+      NativeAppList?.uninstallApp?.(item.packageName);
     } catch (error) {
       console.error('Error uninstalling app:', error);
     } finally {
       setSelectedAppKey(null);
     }
-  }, []);
+  }, [handleInfo]);
 
   const handleToggleHide = useCallback(
     (item: AppItemProps) => {

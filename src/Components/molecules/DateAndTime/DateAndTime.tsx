@@ -1,6 +1,7 @@
 import React, {memo, useMemo} from 'react';
 import {Image, Text, TouchableOpacity, View} from 'react-native';
 import images from '@/Assets/Assets';
+import {DateTimeVisibility} from '@/Constants/ConstantVar';
 import useAppStore from '@/Store/AppStore';
 import {resolveHorizontalAlignment} from '@/helper/getAlignmentStyle';
 import {useLocale} from '@/localization';
@@ -10,15 +11,21 @@ import {useDateAndTime} from './useDateAndTime';
 interface DateAndTimeProps {
   onLongPressTime?: () => void;
   onLongPressDate?: () => void;
+  onLongPressScreenTime?: () => void;
 }
 
 const DateAndTime: React.FC<DateAndTimeProps> = ({
   onLongPressTime,
   onLongPressDate,
+  onLongPressScreenTime,
 }) => {
   const appAlignmentHorizontal = useAppStore(
     state => state.settingState?.appAlignmentHorizontal,
   );
+  const showDateTime = useAppStore(
+    state => state.settingState?.showDateTime,
+  );
+  const isDateOnly = showDateTime === DateTimeVisibility.DATE_ONLY;
   const {t} = useLocale();
   const {
     currentTime,
@@ -48,20 +55,22 @@ const DateAndTime: React.FC<DateAndTimeProps> = ({
 
   return (
     <View style={[styles.container, {alignItems}]}>
-      <TouchableOpacity
-        activeOpacity={0.7}
-        onPress={openClock}
-        onLongPress={onLongPressTime}
-        delayLongPress={400}>
-        <Text style={[styles.time, {color: textColor}]}>
-          {timeDigits}
-          {timePeriod ? (
-            <Text style={[styles.timePeriod, {color: textColor}]}>
-              {` ${timePeriod}`}
-            </Text>
-          ) : null}
-        </Text>
-      </TouchableOpacity>
+      {!isDateOnly && (
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={openClock}
+          onLongPress={onLongPressTime}
+          delayLongPress={400}>
+          <Text style={[styles.time, {color: textColor}]}>
+            {timeDigits}
+            {timePeriod ? (
+              <Text style={[styles.timePeriod, {color: textColor}]}>
+                {` ${timePeriod}`}
+              </Text>
+            ) : null}
+          </Text>
+        </TouchableOpacity>
+      )}
 
       <TouchableOpacity
         activeOpacity={0.7}
@@ -86,7 +95,9 @@ const DateAndTime: React.FC<DateAndTimeProps> = ({
         <TouchableOpacity
           activeOpacity={0.7}
           style={styles.screenTimeRow}
-          onPress={openScreenTime}>
+          onPress={openScreenTime}
+          onLongPress={onLongPressScreenTime}
+          delayLongPress={400}>
           <Text
             style={[
               styles.screenTimeText,

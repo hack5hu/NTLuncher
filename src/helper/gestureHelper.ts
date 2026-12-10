@@ -1,5 +1,4 @@
 import NativeAppList from '@/specs/NativeAppList';
-import {NativeModules} from 'react-native';
 
 export const PINCH_SPREAD_THRESHOLD = 40;
 

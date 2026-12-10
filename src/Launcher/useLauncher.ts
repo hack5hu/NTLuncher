@@ -231,7 +231,7 @@ export const useLauncher = () => {
   );
 
   const openDirectAppPicker = useCallback(
-    (key: SettingKey.CALENDAR_APP | SettingKey.CLOCK_APP) => {
+    (key: SettingKey.CALENDAR_APP | SettingKey.CLOCK_APP | SettingKey.SCREEN_TIME_APP) => {
       setDirectPickKey(key);
       toggleModal(true);
     },
@@ -297,6 +297,10 @@ export const useLauncher = () => {
     [homeApps, settingState.appsOnHomeScreen],
   );
 
+  const dismissDefaultLauncherPrompt = useCallback(() => {
+    useAppStore.getState().setSettingState({hideDefaultLauncherPrompt: true});
+  }, []);
+
   const dateTimeAlignment = useMemo(
     () => ({
       alignSelf: resolveHorizontalAlignment(settingState.appAlignmentHorizontal).alignSelf,
@@ -318,6 +322,7 @@ export const useLauncher = () => {
     dateTimeAlignment, launchApp, toggleModal, selectAppForHome,
     replaceAppHome, openSettings, closeSettings, openDefaultLauncherSettings, openGestureAppPicker,
     openDirectAppPicker, handleModalAppSelect, handleCloseAppModal, handleHomeBackgroundPress,
+    dismissDefaultLauncherPrompt,
     setSettingsModalVisible, setIsLauncherAppModalVisible,
   };
 };

@@ -45,6 +45,9 @@ export const GLOBAL_EUROPE_STRINGS: Record<
     accessibilityPermissionDesc: 'NTLuncher usa el Servicio de Accesibilidad de Android solo para bloquear la pantalla con doble toque. No se recopilan ni envían datos personales.',
     notNow: 'Ahora no',
     accept: 'Aceptar',
+    cannotUninstallSystemApp: 'No se pueden desinstalar directamente aplicaciones del sistema o de trabajo.',
+    swipeLeftEnabled: 'Habilitar gesto al deslizar a la izquierda',
+    swipeRightEnabled: 'Habilitar gesto al deslizar a la derecha',
   },
   [AppLanguage.FR]: {
     searchAppsPlaceholder: 'Rechercher des applications...',
@@ -80,6 +83,9 @@ export const GLOBAL_EUROPE_STRINGS: Record<
     accessibilityPermissionDesc: 'NTLuncher utilise le service d’accessibilité Android uniquement pour verrouiller l’écran par double appui. Aucune donnée personnelle n’est collectée.',
     notNow: 'Pas maintenant',
     accept: 'Accepter',
+    cannotUninstallSystemApp: 'Impossible de désinstaller directement une application système ou professionnelle.',
+    swipeLeftEnabled: 'Activer le glissement à gauche',
+    swipeRightEnabled: 'Activer le glissement à droite',
   },
   [AppLanguage.DE]: {
     searchAppsPlaceholder: 'Apps suchen...',
@@ -115,6 +121,9 @@ export const GLOBAL_EUROPE_STRINGS: Record<
     accessibilityPermissionDesc: 'NTLuncher nutzt den Android-Bedienungshilfedienst ausschließlich zum Sperren des Bildschirms per Doppeltipp. Es werden keine persönlichen Daten erfasst.',
     notNow: 'Nicht jetzt',
     accept: 'Akzeptieren',
+    cannotUninstallSystemApp: 'System- oder Arbeits-Apps können nicht direkt deinstalliert werden.',
+    swipeLeftEnabled: 'Wischgeste nach links aktivieren',
+    swipeRightEnabled: 'Wischgeste nach rechts aktivieren',
   },
   [AppLanguage.PT]: {
     searchAppsPlaceholder: 'Pesquisar aplicativos...',
@@ -150,6 +159,9 @@ export const GLOBAL_EUROPE_STRINGS: Record<
     accessibilityPermissionDesc: 'O NTLuncher usa o Serviço de Acessibilidade do Android apenas para bloquear a tela com toque duplo. Nenhum dado pessoal é coletado.',
     notNow: 'Agora não',
     accept: 'Aceitar',
+    cannotUninstallSystemApp: 'Aplicativos do sistema ou de trabalho não podem ser desinstalados diretamente.',
+    swipeLeftEnabled: 'Ativar gesto ao deslizar para a esquerda',
+    swipeRightEnabled: 'Ativar gesto ao deslizar para a direita',
   },
   [AppLanguage.RU]: {
     searchAppsPlaceholder: 'Поиск приложений...',
@@ -185,6 +197,9 @@ export const GLOBAL_EUROPE_STRINGS: Record<
     accessibilityPermissionDesc: 'NTLuncher использует службу специальных возможностей Android только для блокировки экрана двойным касанием. Личные данные не собираются.',
     notNow: 'Не сейчас',
     accept: 'Принять',
+    cannotUninstallSystemApp: 'Системные или рабочие приложения нельзя удалить напрямую.',
+    swipeLeftEnabled: 'Включить свайп влево',
+    swipeRightEnabled: 'Включить свайп вправо',
   },
 };
 

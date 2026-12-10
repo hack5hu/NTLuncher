@@ -104,6 +104,9 @@ export const INDIC_WEST_NORTH_STRINGS: Record<
     accessibilityPermissionDesc: 'NTLuncher केवल डबल-टैप पर स्क्रीन लॉक करने के लिए Android Accessibility Service का उपयोग करता है। कोई भी व्यक्तिगत डेटा एकत्र नहीं किया जाता और न ही आपके डिवाइस से बाहर जाता है।',
     notNow: 'अभी नहीं',
     accept: 'स्वीकार करें',
+    cannotUninstallSystemApp: 'सिस्टम या वर्क ऐप्स को सीधे अनइंस्टॉल नहीं किया जा सकता।',
+    swipeLeftEnabled: 'बायां स्वाइप जेस्चर सक्षम करें',
+    swipeRightEnabled: 'दायां स्वाइप जेस्चर सक्षम करें',
   },
   [AppLanguage.MR]: {
     searchAppsPlaceholder: 'अॅप शोधा...',
@@ -140,6 +143,9 @@ export const INDIC_WEST_NORTH_STRINGS: Record<
     accessibilityPermissionDesc: 'NTLuncher केवळ डबल-टॅपवर स्क्रीन लॉक करण्यासाठी Android Accessibility Service वापरते. कोणताही वैयक्तिक डेटा गोळा केला जात नाही किंवा डिव्हाइसबाहेर पाठवला जात नाही.',
     notNow: 'आता नको',
     accept: 'स्वीकारा',
+    cannotUninstallSystemApp: 'सिस्टीम किंवा वर्क अ\u200dॅप्स थेट अनइंस्टॉल करता येत नाहीत.',
+    swipeLeftEnabled: 'डावा स्वाइप जेश्चर सक्षम करा',
+    swipeRightEnabled: 'उजवा स्वाइप जेश्चर सक्षम करा',
   },
   [AppLanguage.GU]: {
     searchAppsPlaceholder: 'એપ શોધો...',
@@ -176,6 +182,9 @@ export const INDIC_WEST_NORTH_STRINGS: Record<
     accessibilityPermissionDesc: 'NTLuncher માત્ર ડબલ-ટૅપ પર સ્ક્રીન લૉક કરવા માટે Android Accessibility Service નો ઉપયોગ કરે છે. કોઈ વ્યક્તિગત ડેટા એકત્રિત થતો નથી કે ઉપકરણની બહાર જતો નથી.',
     notNow: 'અત્યારે નહીં',
     accept: 'સ્વીકારો',
+    cannotUninstallSystemApp: 'સિસ્ટમ કે વર્ક ઍપ્સ સીધી અનઇન્સ્ટોલ કરી શકાતી નથી.',
+    swipeLeftEnabled: 'ડાબો સ્વાઇપ જેસ્ચર સક્ષમ કરો',
+    swipeRightEnabled: 'જમણો સ્વાઇપ જેસ્ચર સક્ષમ કરો',
   },
   [AppLanguage.PA]: {
     searchAppsPlaceholder: 'ਐਪ ਲੱਭੋ...',
@@ -212,5 +221,8 @@ export const INDIC_WEST_NORTH_STRINGS: Record<
     accessibilityPermissionDesc: 'NTLuncher ਸਿਰਫ਼ ਡਬਲ-ਟੈਪ ਤੇ ਸਕ੍ਰੀਨ ਲੌਕ ਕਰਨ ਲਈ Android Accessibility Service ਵਰਤਦਾ ਹੈ। ਕੋਈ ਨਿੱਜੀ ਡਾਟਾ ਇਕੱਠਾ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ ਅਤੇ ਨਾ ਹੀ ਡਿਵਾਈਸ ਤੋਂ ਬਾਹਰ ਜਾਂਦਾ ਹੈ।',
     notNow: 'ਹੁਣੇ ਨਹੀਂ',
     accept: 'ਮਨਜ਼ੂਰ ਕਰੋ',
+    cannotUninstallSystemApp: 'ਸਿਸਟਮ ਜਾਂ ਵਰਕ ਐਪਸ ਨੂੰ ਸਿੱਧਾ ਅਣਇੰਸਟਾਲ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।',
+    swipeLeftEnabled: 'ਖੱਬਾ ਸਵਾਈਪ ਜੈਸਚਰ ਸਮਰੱਥ ਕਰੋ',
+    swipeRightEnabled: 'ਸੱਜਾ ਸਵਾਈਪ ਜੈਸਚਰ ਸਮਰੱਥ ਕਰੋ',
   },
 };

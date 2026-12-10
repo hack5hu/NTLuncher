@@ -37,6 +37,7 @@ export const useDateAndTime = (
   );
   const clockApp = useAppStore(state => state.settingState?.clockApp);
   const calendarApp = useAppStore(state => state.settingState?.calendarApp);
+  const screenTimeApp = useAppStore(state => state.settingState?.screenTimeApp);
 
   const showScreenTime = Boolean(screenTimeEnabled);
   const use24Hour = clock24Hour !== false;
@@ -155,8 +156,13 @@ export const useDateAndTime = (
   }, [fetchBatteryLevel, fetchScreenTime, showScreenTime, use24Hour]);
 
   const openScreenTime = useCallback(() => {
+    const customApp = String(screenTimeApp || '');
+    if (customApp) {
+      AppList?.launchApp?.(customApp);
+      return;
+    }
     AppList.openDigitalWellbeingOrUsageSettings();
-  }, []);
+  }, [screenTimeApp]);
 
   const launchApp = useCallback((packageName: string) => {
     AppList?.launchApp?.(packageName);

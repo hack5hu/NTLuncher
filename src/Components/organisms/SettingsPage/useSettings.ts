@@ -1,7 +1,7 @@
 import NativeAppList from '@/specs/NativeAppList';
 import {updateSystemWallpaper} from '@/helper/wallpaperHelper';
 import {useState, useEffect, useCallback, useRef} from 'react';
-import {AppState, NativeModules} from 'react-native';
+import {AppState} from 'react-native';
 import useAppStore from '@/Store/AppStore';
 import {AppLanguage} from '@/localization';
 import {
@@ -10,6 +10,7 @@ import {
   TEXT_SIZE_RANGE,
   APPS_ON_HOME_RANGE,
   ThemeMode,
+  DateTimeVisibility,
   AppAlignmentHorizontal,
   AppAlignmentVertical,
 } from '@/Constants/ConstantVar';
@@ -82,6 +83,8 @@ export const useSettings = (visible: boolean) => {
           return APPS_ON_HOME_RANGE.VALUES;
         case SettingKey.TEXT_SIZE:
           return TEXT_SIZE_RANGE.VALUES;
+        case SettingKey.SHOW_DATE_TIME:
+          return Object.values(DateTimeVisibility);
         case SettingKey.THEME_MODE:
           return Object.values(ThemeMode);
         case SettingKey.LANGUAGE:
@@ -140,7 +143,7 @@ export const useSettings = (visible: boolean) => {
       }
       setActivePickerKey(null);
     },
-    [setSettingState],
+    [settingState.wallpaperUrl, setSettingState],
   );
 
   return {

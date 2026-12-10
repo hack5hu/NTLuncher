@@ -45,6 +45,9 @@ export const GLOBAL_ASIA_MENA_STRINGS: Record<
     accessibilityPermissionDesc: 'يستخدم NTLuncher خدمة إمكانية الوصول في Android لقفل الشاشة عند النقر المزدوج فقط. لا يتم جمع أي بيانات شخصية.',
     notNow: 'ليس الآن',
     accept: 'قبول',
+    cannotUninstallSystemApp: 'لا يمكن إلغاء تثبيت تطبيقات النظام أو العمل مباشرة.',
+    swipeLeftEnabled: 'تفعيل إيماءة السحب لليسار',
+    swipeRightEnabled: 'تفعيل إيماءة السحب لليمين',
   },
   [AppLanguage.JA]: {
     searchAppsPlaceholder: 'アプリを検索...',
@@ -80,6 +83,9 @@ export const GLOBAL_ASIA_MENA_STRINGS: Record<
     accessibilityPermissionDesc: 'NTLuncherはダブルタップでの画面ロックのみにAndroidユーザー補助サービスを使用します。個人データは収集・送信されません。',
     notNow: '今はしない',
     accept: '同意する',
+    cannotUninstallSystemApp: 'システムアプリや仕事用アプリは直接アンインストールできません。',
+    swipeLeftEnabled: '左スワイプジェスチャーを有効にする',
+    swipeRightEnabled: '右スワイプジェスチャーを有効にする',
   },
   [AppLanguage.KO]: {
     searchAppsPlaceholder: '앱 검색...',
@@ -115,6 +121,9 @@ export const GLOBAL_ASIA_MENA_STRINGS: Record<
     accessibilityPermissionDesc: 'NTLuncher는 두 번 탭하여 화면을 잠그는 용도로만 Android 접근성 서비스를 사용합니다. 개인 데이터는 수집되거나 전송되지 않습니다.',
     notNow: '나중에',
     accept: '동의',
+    cannotUninstallSystemApp: '시스템 또는 직장 앱은 직접 제거할 수 없습니다.',
+    swipeLeftEnabled: '왼쪽 스와이프 제스처 활성화',
+    swipeRightEnabled: '오른쪽 스와이프 제스처 활성화',
   },
   [AppLanguage.ZH]: {
     searchAppsPlaceholder: '搜索应用...',
@@ -150,6 +159,9 @@ export const GLOBAL_ASIA_MENA_STRINGS: Record<
     accessibilityPermissionDesc: 'NTLuncher 仅使用 Android 无障碍服务在双击时锁屏。不会收集或上传任何个人数据。',
     notNow: '暂不',
     accept: '同意',
+    cannotUninstallSystemApp: '无法直接卸载系统应用或工作应用。',
+    swipeLeftEnabled: '启用向左滑动手势',
+    swipeRightEnabled: '启用向右滑动手势',
   },
   [AppLanguage.ID]: {
     searchAppsPlaceholder: 'Cari aplikasi...',
@@ -185,6 +197,9 @@ export const GLOBAL_ASIA_MENA_STRINGS: Record<
     accessibilityPermissionDesc: 'NTLuncher menggunakan Layanan Aksesibilitas Android hanya untuk mengunci layar saat ketuk dua kali. Tidak ada data pribadi yang dikumpulkan.',
     notNow: 'Nanti saja',
     accept: 'Terima',
+    cannotUninstallSystemApp: 'Aplikasi sistem atau kerja tidak dapat dihapus secara langsung.',
+    swipeLeftEnabled: 'Aktifkan gestur usap kiri',
+    swipeRightEnabled: 'Aktifkan gestur usap kanan',
   },
 };
 

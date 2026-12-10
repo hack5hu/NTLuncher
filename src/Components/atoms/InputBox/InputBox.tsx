@@ -15,6 +15,7 @@ import {styles} from './styles';
 interface SearchInputProps {
   value: string;
   onChangeText: (text: string) => void;
+  onSubmitEditing?: () => void;
   inputRef?: React.RefObject<React.ComponentRef<typeof TextInput> | null>;
   placeholder?: string;
   customStyle?: StyleProp<TextStyle>;
@@ -24,6 +25,7 @@ interface SearchInputProps {
 const InputBox: React.FC<SearchInputProps> = ({
   value,
   onChangeText,
+  onSubmitEditing,
   inputRef,
   placeholder,
   customStyle,
@@ -75,6 +77,7 @@ const InputBox: React.FC<SearchInputProps> = ({
             placeholderTextColor={colors.inputPlaceholder}
             value={value}
             onChangeText={onChangeText}
+            onSubmitEditing={onSubmitEditing}
             caretHidden={true}
             autoFocus={false}
             returnKeyType="search"

@@ -304,11 +304,15 @@ class AppListModule(reactContext: ReactApplicationContext) :
                     val appsForProfile = launcherApps.getActivityList(null, profile)
 
                     appsForProfile.forEach { appInfo ->
+                        val isSystemApp = (appInfo.applicationInfo.flags and
+                            (android.content.pm.ApplicationInfo.FLAG_SYSTEM or
+                                android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0
                         val obj = JSONObject().apply {
                             put("label", appInfo.label.toString())
                             put("packageName", appInfo.applicationInfo.packageName)
                             put("index", indexCounter++)
                             put("isWorkApp", !isPrivate && profile != android.os.Process.myUserHandle())
+                            put("isSystemApp", isSystemApp)
                             if (isPrivate) {
                                 put("isPrivateApp", true)
                             }

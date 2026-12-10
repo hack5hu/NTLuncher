@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   GestureResponderEvent,
+  Linking,
   NativeModules,
   PanResponder,
   PanResponderCallbacks,
@@ -300,5 +301,45 @@ describe('AppListModal (RNTL - All Edge Cases)', () => {
 
     expect(getByText(/Google/)).toBeTruthy();
     expect(getByText(/Assistant/)).toBeTruthy();
+  });
+
+  it('supports !bang DuckDuckGo search, onSubmitEditing first-match launch, and system-app uninstall guard', async () => {
+    const openUrlSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const onAppSelect = jest.fn();
+    const closeModal = jest.fn();
+    useAppStore.setState({
+      apps: [
+        {label: 'System Phone', packageName: 'com.android.dialer', index: 0, isWorkApp: false, isSystemApp: true},
+        {label: 'Café Notes', packageName: 'com.example.cafe', index: 1, isWorkApp: false},
+      ],
+      homeApps: [],
+    });
+
+    const {getByLabelText, getByRole, getByText} = await render(
+      <AppListModal
+        isModalVisible={true}
+        onAppSelect={onAppSelect}
+        closeModal={closeModal}
+      />,
+    );
+
+    const searchInput = getByLabelText('Search apps...');
+    await fireEvent.changeText(searchInput, '!weather tokyo');
+    await fireEvent(searchInput, 'submitEditing');
+    expect(openUrlSpy).toHaveBeenCalledWith('https://duck.co/?q=weather%20tokyo');
+
+    await fireEvent.changeText(searchInput, 'cafe');
+    await fireEvent(searchInput, 'submitEditing');
+    expect(onAppSelect).toHaveBeenCalledWith(
+      expect.objectContaining({packageName: 'com.example.cafe'}),
+    );
+
+    await fireEvent.changeText(searchInput, '');
+    await fireEvent(getByText(/System Phone/), 'longPress');
+    await fireEvent.press(getByRole('button', {name: 'Delete'}));
+    expect(NativeModules.AppList.uninstallApp).not.toHaveBeenCalledWith('com.android.dialer');
+    expect(NativeModules.AppList.openAppSettings).toHaveBeenCalledWith('com.android.dialer');
+
+    openUrlSpy.mockRestore();
   });
 });
