@@ -1,4 +1,5 @@
 const images = {
+  charging: require('./Images/charging.png'),
   close: require('./Images/close.png'),
   delete: require('./Images/delete.png'),
   edit: require('./Images/edit.png'),

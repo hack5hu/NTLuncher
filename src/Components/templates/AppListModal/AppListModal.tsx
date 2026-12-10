@@ -1,3 +1,4 @@
+import NativeAppList from '@/specs/NativeAppList';
 import React, {memo, useCallback} from 'react';
 import {
   Animated,
@@ -145,12 +146,14 @@ const AppListModal: React.FC<AppListModalProps> = ({
             </View>
           )}
 
-          <InputBox
-            value={modal.searchQuery}
-            onChangeText={modal.setSearchQuery}
-            inputRef={modal.inputRef}
-            isActive={isModalVisible && !modal.isRenaming}
-          />
+          <View style={{marginTop: responsiveHeight(12)}}>
+            <InputBox
+              value={modal.searchQuery}
+              onChangeText={modal.setSearchQuery}
+              inputRef={modal.inputRef}
+              isActive={isModalVisible && !modal.isRenaming}
+            />
+          </View>
 
           {modal.showHiddenApps && (
             <TouchableWithoutFeedback onPress={modal.blurInput}>

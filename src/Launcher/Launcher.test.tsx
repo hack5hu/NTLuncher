@@ -142,7 +142,7 @@ describe('Launcher (RNTL - Full Coverage & Edge Cases)', () => {
     await render(<LauncherScreen />);
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalled();
-      expect(setSpy).toHaveBeenCalledWith('https://example.com/today.jpg');
+      expect(setSpy).toHaveBeenCalledWith('https://example.com/today.jpg', false);
     });
 
     fetchSpy.mockRestore();

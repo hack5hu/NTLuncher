@@ -111,6 +111,7 @@ export interface LocaleStrings {
   iconPackSub: string;
   themeMode: string;
   dailyWallpaper: string;
+  setLockScreenWallpaper: string;
   dimWallpaper: string;
   changeWallpaperNow: string;
   statusBarOnTop: string;

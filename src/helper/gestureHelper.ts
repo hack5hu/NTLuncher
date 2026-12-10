@@ -1,3 +1,4 @@
+import NativeAppList from '@/specs/NativeAppList';
 import {NativeModules} from 'react-native';
 
 export const PINCH_SPREAD_THRESHOLD = 40;
@@ -19,7 +20,7 @@ export const getTwoFingerDistance = (
 
 export const authenticateHiddenApps = async (): Promise<boolean> => {
   try {
-    const authFn = NativeModules.AppList?.authenticateUser;
+    const authFn = NativeAppList?.authenticateUser;
     if (!authFn) return true;
     return Boolean(await authFn('Hidden Apps', 'Unlock to view hidden apps'));
   } catch {

@@ -1,3 +1,4 @@
+import NativeAppList from '@/specs/NativeAppList';
 import {NativeModules} from 'react-native';
 import {SettingKey, SettingOptionType} from '@/Constants/ConstantVar';
 import useAppStore from '@/Store/AppStore';
@@ -33,18 +34,19 @@ const refreshWallpaperNow = async () => {
     isDarkThemeMode(settingState.themeMode),
     String(settingState.wallpaperUrl || ''),
     setSettingState,
+    Boolean(settingState.setLockScreenWallpaper),
   );
 };
 
 const requestUsagePermissionIfNeeded = async () => {
   try {
-    const res = await NativeModules.AppList?.getScreenTime?.();
+    const res = await NativeAppList?.getScreenTime?.();
     const parsed = res ? JSON.parse(res) : null;
     if (!parsed?.hasPermission) {
-      NativeModules.AppList?.openDigitalWellbeingOrUsageSettings?.();
+      NativeAppList?.openDigitalWellbeingOrUsageSettings?.();
     }
   } catch {
-    NativeModules.AppList?.openDigitalWellbeingOrUsageSettings?.();
+    NativeAppList?.openDigitalWellbeingOrUsageSettings?.();
   }
 };
 
@@ -139,6 +141,7 @@ export const getSettingsSections = (): SettingsSection[] => [
     options: [
       {titleKey: 'themeMode', key: SettingKey.THEME_MODE, type: SettingOptionType.PICKER},
       {titleKey: 'dailyWallpaper', key: SettingKey.DAILY_NEW_WALLPAPER, type: SettingOptionType.TOGGLE},
+      {titleKey: 'setLockScreenWallpaper', key: SettingKey.SET_LOCK_SCREEN_WALLPAPER, type: SettingOptionType.TOGGLE},
       {titleKey: 'dimWallpaper', key: SettingKey.DIM_WALLPAPER, type: SettingOptionType.TOGGLE},
       {
         titleKey: 'changeWallpaperNow',
@@ -158,7 +161,7 @@ export const getSettingsSections = (): SettingsSection[] => [
         subtitleKey: 'doubleTapLockSub',
         key: SettingKey.DOUBLE_TAP_TO_LOCK,
         type: SettingOptionType.TOGGLE,
-        onPressAction: () => NativeModules.AppList?.lockScreen?.(),
+        onPressAction: () => NativeAppList?.lockScreen?.(),
       },
       ...SWIPE_GESTURE_OPTIONS.map(opt => ({
         ...opt,

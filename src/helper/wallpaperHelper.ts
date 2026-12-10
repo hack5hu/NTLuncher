@@ -3,10 +3,16 @@ import {NativeModules} from 'react-native';
 const {AppList} = NativeModules;
 
 export const OLAUNCHER_WALLPAPER_GIST_URL =
-  'https://gist.githubusercontent.com/tanujnotes/85e2d0343ace71e76615ac346fbff82b/raw';
+  'https://raw.githubusercontent.com/hack5hu/NTLuncher/main/wallpapers.json';
 
 export const BING_WALLPAPER_API_URL =
   'https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=en-US';
+
+export const DEFAULT_DARK_WALLPAPER_URL =
+  'https://images.unsplash.com/photo-1512551980832-13df02babc9e';
+
+export const DEFAULT_LIGHT_WALLPAPER_URL =
+  'https://images.unsplash.com/photo-1515549832467-8783363e19b6';
 
 export interface WallpaperEntry {
   light?: string;
@@ -102,7 +108,10 @@ export const fetchDailyWallpaper = async (
     console.warn('Error fetching Olauncher daily wallpaper:', error);
   }
 
-  return fetchBingWallpaper();
+  return (
+    (await fetchBingWallpaper()) ??
+    (isDark ? DEFAULT_DARK_WALLPAPER_URL : DEFAULT_LIGHT_WALLPAPER_URL)
+  );
 };
 
 export const fetchRandomDailyWallpaper = async (
@@ -131,10 +140,13 @@ export const fetchRandomDailyWallpaper = async (
   return fetchDailyWallpaper(isDark);
 };
 
-export const updateSystemWallpaper = async (url: string): Promise<boolean> => {
+export const updateSystemWallpaper = async (
+  url: string,
+  setLockScreen: boolean = false,
+): Promise<boolean> => {
   if (!url || !AppList?.setWallpaper) return false;
   try {
-    await AppList.setWallpaper(url);
+    await AppList.setWallpaper(url, setLockScreen);
     return true;
   } catch (error) {
     console.warn('Error setting system wallpaper:', error);
@@ -157,9 +169,10 @@ export const refreshAndApplyWallpaper = async (
   isDark: boolean,
   currentUrl: string,
   setSettingState: (patch: Record<string, boolean | number | string>) => void,
+  setLockScreen: boolean = false,
 ): Promise<void> => {
   const url = await fetchRandomDailyWallpaper(isDark, currentUrl);
   if (!url) throw new Error('Unable to fetch wallpaper');
   setSettingState(buildWallpaperStatePatch(url, isDark));
-  updateSystemWallpaper(url);
+  updateSystemWallpaper(url, setLockScreen);
 };

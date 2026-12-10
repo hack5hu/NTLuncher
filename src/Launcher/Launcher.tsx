@@ -65,6 +65,7 @@ const LauncherScreen: React.FC = () => {
         <View style={StyleSheet.absoluteFill} />
       </TouchableWithoutFeedback>
       <StatusBar
+        animated={false}
         barStyle={
           isDarkThemeMode(settingState.themeMode)
             ? 'light-content'

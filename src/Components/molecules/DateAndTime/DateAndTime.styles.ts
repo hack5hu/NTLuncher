@@ -15,10 +15,20 @@ export const styles = StyleSheet.create({
     fontWeight: '500',
     letterSpacing: 0.5,
   },
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: responsiveHeight(-2),
+  },
   date: {
     fontSize: responsiveSize(18),
     fontWeight: '400',
-    marginTop: responsiveHeight(-2),
+    opacity: 0.9,
+  },
+  chargingIcon: {
+    width: responsiveSize(15),
+    height: responsiveSize(15),
+    marginLeft: 3,
     opacity: 0.9,
   },
   screenTimeRow: {
