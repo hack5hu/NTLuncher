@@ -138,6 +138,10 @@ export interface LocaleStrings {
   rate: string;
   privacy: string;
   aboutTagline: string;
+  accessibilityPermissionTitle: string;
+  accessibilityPermissionDesc: string;
+  notNow: string;
+  accept: string;
 }
 
 export type LocaleKey = keyof LocaleStrings;

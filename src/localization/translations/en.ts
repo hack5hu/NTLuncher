@@ -95,5 +95,10 @@ export const EN_STRINGS: LocaleStrings = {
   rate: 'Rate',
   privacy: 'Privacy',
   aboutTagline: 'Digital Minimalism · v1.0',
+  accessibilityPermissionTitle: 'Accessibility Permission',
+  accessibilityPermissionDesc:
+    'NTLuncher uses Android Accessibility Service solely to lock your screen on double-tap. No personal data is collected or leaves your device.',
+  notNow: 'Not now',
+  accept: 'Accept',
 };
 

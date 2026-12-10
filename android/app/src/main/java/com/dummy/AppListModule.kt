@@ -376,7 +376,22 @@ class AppListModule(reactContext: ReactApplicationContext) :
                 }
             }
 
-            launchIntent?.let { launchIntentSafely(it) }
+            if (launchIntent != null) {
+                launchIntentSafely(launchIntent)
+                return
+            }
+
+            val userManager = reactApplicationContext.getSystemService(Context.USER_SERVICE) as? UserManager
+            val launcherApps = launcherAppsService ?: (reactApplicationContext.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps)
+            if (userManager != null && launcherApps != null) {
+                for (profile in userManager.userProfiles) {
+                    val activity = launcherApps.getActivityList(packageName, profile).firstOrNull()
+                    if (activity != null) {
+                        launcherApps.startMainActivity(activity.componentName, profile, null, null)
+                        return
+                    }
+                }
+            }
         } catch (e: Exception) {
             e.printStackTrace()
         }

@@ -100,6 +100,10 @@ export const INDIC_WEST_NORTH_STRINGS: Record<
     rate: 'रेटिंग दें',
     privacy: 'प्राइवेसी',
     textSample: 'टेक्स्ट',
+    accessibilityPermissionTitle: 'एक्सेसिबिलिटी अनुमति',
+    accessibilityPermissionDesc: 'NTLuncher केवल डबल-टैप पर स्क्रीन लॉक करने के लिए Android Accessibility Service का उपयोग करता है। कोई भी व्यक्तिगत डेटा एकत्र नहीं किया जाता और न ही आपके डिवाइस से बाहर जाता है।',
+    notNow: 'अभी नहीं',
+    accept: 'स्वीकार करें',
   },
   [AppLanguage.MR]: {
     searchAppsPlaceholder: 'अॅप शोधा...',
@@ -132,6 +136,10 @@ export const INDIC_WEST_NORTH_STRINGS: Record<
     share: 'शेअर करा',
     rate: 'रेटिंग द्या',
     privacy: 'गोपनीयता',
+    accessibilityPermissionTitle: 'अॅक्सेसिबिलिटी परवानगी',
+    accessibilityPermissionDesc: 'NTLuncher केवळ डबल-टॅपवर स्क्रीन लॉक करण्यासाठी Android Accessibility Service वापरते. कोणताही वैयक्तिक डेटा गोळा केला जात नाही किंवा डिव्हाइसबाहेर पाठवला जात नाही.',
+    notNow: 'आता नको',
+    accept: 'स्वीकारा',
   },
   [AppLanguage.GU]: {
     searchAppsPlaceholder: 'એપ શોધો...',
@@ -164,6 +172,10 @@ export const INDIC_WEST_NORTH_STRINGS: Record<
     share: 'શેર કરો',
     rate: 'રેટ કરો',
     privacy: 'પ્રાઇવસી',
+    accessibilityPermissionTitle: 'ઍક્સેસિબિલિટી પરવાનગી',
+    accessibilityPermissionDesc: 'NTLuncher માત્ર ડબલ-ટૅપ પર સ્ક્રીન લૉક કરવા માટે Android Accessibility Service નો ઉપયોગ કરે છે. કોઈ વ્યક્તિગત ડેટા એકત્રિત થતો નથી કે ઉપકરણની બહાર જતો નથી.',
+    notNow: 'અત્યારે નહીં',
+    accept: 'સ્વીકારો',
   },
   [AppLanguage.PA]: {
     searchAppsPlaceholder: 'ਐਪ ਲੱਭੋ...',
@@ -196,5 +208,9 @@ export const INDIC_WEST_NORTH_STRINGS: Record<
     share: 'ਸ਼ੇਅਰ ਕਰੋ',
     rate: 'ਰੇਟ ਕਰੋ',
     privacy: 'ਪ੍ਰਾਈਵੇਸੀ',
+    accessibilityPermissionTitle: 'ਐਕਸੈਸਿਬਿਲਟੀ ਇਜਾਜ਼ਤ',
+    accessibilityPermissionDesc: 'NTLuncher ਸਿਰਫ਼ ਡਬਲ-ਟੈਪ ਤੇ ਸਕ੍ਰੀਨ ਲੌਕ ਕਰਨ ਲਈ Android Accessibility Service ਵਰਤਦਾ ਹੈ। ਕੋਈ ਨਿੱਜੀ ਡਾਟਾ ਇਕੱਠਾ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ ਅਤੇ ਨਾ ਹੀ ਡਿਵਾਈਸ ਤੋਂ ਬਾਹਰ ਜਾਂਦਾ ਹੈ।',
+    notNow: 'ਹੁਣੇ ਨਹੀਂ',
+    accept: 'ਮਨਜ਼ੂਰ ਕਰੋ',
   },
 };

@@ -42,6 +42,10 @@ export const INDIC_SOUTH_EAST_STRINGS: Record<
     share: 'শেয়ার করুন',
     rate: 'রেট দিন',
     privacy: 'প্রাইভেসি',
+    accessibilityPermissionTitle: 'অ্যাক্সেসিবিলিটি অনুমতি',
+    accessibilityPermissionDesc: 'NTLuncher শুধুমাত্র ডাবল-ট্যাপে স্ক্রিন লক করতে Android Accessibility Service ব্যবহার করে। কোনো ব্যক্তিগত ডেটা সংগ্রহ বা ডিভাইসের বাইরে পাঠানো হয় না।',
+    notNow: 'এখন নয়',
+    accept: 'গ্রহণ করুন',
   },
   [AppLanguage.TE]: {
     searchAppsPlaceholder: 'యాప్ వెతకండి...',
@@ -74,6 +78,10 @@ export const INDIC_SOUTH_EAST_STRINGS: Record<
     share: 'షేర్ చేయండి',
     rate: 'రేట్ చేయండి',
     privacy: 'ప్రైవసీ',
+    accessibilityPermissionTitle: 'యాక్సెసిబిలిటీ అనుమతి',
+    accessibilityPermissionDesc: 'డబుల్-ట్యాప్\u200cపై స్క్రీన్\u200cను లాక్ చేయడానికి మాత్రమే NTLuncher Android Accessibility Service ను ఉపయోగిస్తుంది. ఎటువంటి వ్యక్తిగత డేటా సేకరించబడదు లేదా పరికరం దాటి వెళ్ళదు.',
+    notNow: 'ఇప్పుడు కాదు',
+    accept: 'అంగీకరించు',
   },
   [AppLanguage.TA]: {
     searchAppsPlaceholder: 'ஆப் தேடு...',
@@ -106,6 +114,10 @@ export const INDIC_SOUTH_EAST_STRINGS: Record<
     share: 'பகிர்',
     rate: 'மதிப்பிடு',
     privacy: 'தனியுரிமை',
+    accessibilityPermissionTitle: 'அணுகல்தன்மை அனுமதி',
+    accessibilityPermissionDesc: 'இருமுறை தட்டும்போது திரையைப் பூட்ட மட்டுமே NTLuncher Android Accessibility Service ஐப் பயன்படுத்துகிறது. தனிப்பட்ட தரவு எதுவும் சேகரிக்கப்படாது.',
+    notNow: 'இப்போது வேண்டாம்',
+    accept: 'ஏற்கவும்',
   },
   [AppLanguage.KN]: {
     searchAppsPlaceholder: 'ಆ್ಯಪ್ ಹುಡುಕಿ...',
@@ -138,6 +150,10 @@ export const INDIC_SOUTH_EAST_STRINGS: Record<
     share: 'ಹಂಚಿಕೊಳ್ಳಿ',
     rate: 'ರೇಟ್ ಮಾಡಿ',
     privacy: 'ಗೌಪ್ಯತೆ',
+    accessibilityPermissionTitle: 'ಪ್ರವೇಶಿಸುವಿಕೆ ಅನುಮತಿ',
+    accessibilityPermissionDesc: 'ಡಬಲ್-ಟ್ಯಾಪ್\u200cನಲ್ಲಿ ಪರದೆಯನ್ನು ಲಾಕ್ ಮಾಡಲು ಮಾತ್ರ NTLuncher Android Accessibility Service ಬಳಸುತ್ತದೆ. ಯಾವುದೇ ವೈಯಕ್ತಿಕ ಡೇಟಾ ಸಂಗ್ರಹಿಸಲಾಗುವುದಿಲ್ಲ.',
+    notNow: 'ಈಗ ಬೇಡ',
+    accept: 'ಒಪ್ಪಿಕೊಳ್ಳಿ',
   },
   [AppLanguage.ML]: {
     searchAppsPlaceholder: 'ആപ്പ് തിരയുക...',
@@ -170,5 +186,9 @@ export const INDIC_SOUTH_EAST_STRINGS: Record<
     share: 'പങ്കിടുക',
     rate: 'റേറ്റ് ചെയ്യുക',
     privacy: 'സ്വകാര്യത',
+    accessibilityPermissionTitle: 'ആക്സസിബിലിറ്റി അനുമതി',
+    accessibilityPermissionDesc: 'ഡബിൾ-ടാപ്പിൽ സ്ക്രീൻ ലോക്ക് ചെയ്യാൻ മാത്രമാണ് NTLuncher Android Accessibility Service ഉപയോഗിക്കുന്നത്. വ്യക്തിഗത വിവരങ്ങളൊന്നും ശേഖരിക്കുന്നില്ല.',
+    notNow: 'ഇപ്പോൾ വേണ്ട',
+    accept: 'അംഗീകരിക്കുക',
   },
 };

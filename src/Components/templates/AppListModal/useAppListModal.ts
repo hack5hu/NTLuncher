@@ -153,6 +153,8 @@ export const useAppListModal = (
     const trimmed = searchQuery.trim();
     if (
       settingState.autoLaunchSearch &&
+      !searchQuery.startsWith(' ') &&
+      !trimmed.startsWith('!') &&
       trimmed.length >= 2 &&
       filteredApps.length === 1 &&
       isModalVisible &&

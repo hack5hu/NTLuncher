@@ -41,6 +41,10 @@ export const GLOBAL_ASIA_MENA_STRINGS: Record<
     share: 'مشاركة',
     rate: 'تقييم',
     privacy: 'الخصوصية',
+    accessibilityPermissionTitle: 'إذن إمكانية الوصول',
+    accessibilityPermissionDesc: 'يستخدم NTLuncher خدمة إمكانية الوصول في Android لقفل الشاشة عند النقر المزدوج فقط. لا يتم جمع أي بيانات شخصية.',
+    notNow: 'ليس الآن',
+    accept: 'قبول',
   },
   [AppLanguage.JA]: {
     searchAppsPlaceholder: 'アプリを検索...',
@@ -72,6 +76,10 @@ export const GLOBAL_ASIA_MENA_STRINGS: Record<
     share: '共有',
     rate: '評価',
     privacy: 'プライバシー',
+    accessibilityPermissionTitle: 'ユーザー補助の権限',
+    accessibilityPermissionDesc: 'NTLuncherはダブルタップでの画面ロックのみにAndroidユーザー補助サービスを使用します。個人データは収集・送信されません。',
+    notNow: '今はしない',
+    accept: '同意する',
   },
   [AppLanguage.KO]: {
     searchAppsPlaceholder: '앱 검색...',
@@ -103,6 +111,10 @@ export const GLOBAL_ASIA_MENA_STRINGS: Record<
     share: '공유',
     rate: '평가',
     privacy: '개인정보',
+    accessibilityPermissionTitle: '접근성 권한',
+    accessibilityPermissionDesc: 'NTLuncher는 두 번 탭하여 화면을 잠그는 용도로만 Android 접근성 서비스를 사용합니다. 개인 데이터는 수집되거나 전송되지 않습니다.',
+    notNow: '나중에',
+    accept: '동의',
   },
   [AppLanguage.ZH]: {
     searchAppsPlaceholder: '搜索应用...',
@@ -134,6 +146,10 @@ export const GLOBAL_ASIA_MENA_STRINGS: Record<
     share: '分享',
     rate: '评分',
     privacy: '隐私',
+    accessibilityPermissionTitle: '无障碍权限',
+    accessibilityPermissionDesc: 'NTLuncher 仅使用 Android 无障碍服务在双击时锁屏。不会收集或上传任何个人数据。',
+    notNow: '暂不',
+    accept: '同意',
   },
   [AppLanguage.ID]: {
     searchAppsPlaceholder: 'Cari aplikasi...',
@@ -165,6 +181,10 @@ export const GLOBAL_ASIA_MENA_STRINGS: Record<
     share: 'Bagikan',
     rate: 'Nilai',
     privacy: 'Privasi',
+    accessibilityPermissionTitle: 'Izin Aksesibilitas',
+    accessibilityPermissionDesc: 'NTLuncher menggunakan Layanan Aksesibilitas Android hanya untuk mengunci layar saat ketuk dua kali. Tidak ada data pribadi yang dikumpulkan.',
+    notNow: 'Nanti saja',
+    accept: 'Terima',
   },
 };
 

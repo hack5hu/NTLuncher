@@ -41,6 +41,10 @@ export const GLOBAL_EUROPE_STRINGS: Record<
     share: 'Compartir',
     rate: 'Valorar',
     privacy: 'Privacidad',
+    accessibilityPermissionTitle: 'Permiso de accesibilidad',
+    accessibilityPermissionDesc: 'NTLuncher usa el Servicio de Accesibilidad de Android solo para bloquear la pantalla con doble toque. No se recopilan ni envían datos personales.',
+    notNow: 'Ahora no',
+    accept: 'Aceptar',
   },
   [AppLanguage.FR]: {
     searchAppsPlaceholder: 'Rechercher des applications...',
@@ -72,6 +76,10 @@ export const GLOBAL_EUROPE_STRINGS: Record<
     share: 'Partager',
     rate: 'Noter',
     privacy: 'Confidentialité',
+    accessibilityPermissionTitle: 'Autorisation d’accessibilité',
+    accessibilityPermissionDesc: 'NTLuncher utilise le service d’accessibilité Android uniquement pour verrouiller l’écran par double appui. Aucune donnée personnelle n’est collectée.',
+    notNow: 'Pas maintenant',
+    accept: 'Accepter',
   },
   [AppLanguage.DE]: {
     searchAppsPlaceholder: 'Apps suchen...',
@@ -103,6 +111,10 @@ export const GLOBAL_EUROPE_STRINGS: Record<
     share: 'Teilen',
     rate: 'Bewerten',
     privacy: 'Datenschutz',
+    accessibilityPermissionTitle: 'Bedienungshilfe-Berechtigung',
+    accessibilityPermissionDesc: 'NTLuncher nutzt den Android-Bedienungshilfedienst ausschließlich zum Sperren des Bildschirms per Doppeltipp. Es werden keine persönlichen Daten erfasst.',
+    notNow: 'Nicht jetzt',
+    accept: 'Akzeptieren',
   },
   [AppLanguage.PT]: {
     searchAppsPlaceholder: 'Pesquisar aplicativos...',
@@ -134,6 +146,10 @@ export const GLOBAL_EUROPE_STRINGS: Record<
     share: 'Compartilhar',
     rate: 'Avaliar',
     privacy: 'Privacidade',
+    accessibilityPermissionTitle: 'Permissão de acessibilidade',
+    accessibilityPermissionDesc: 'O NTLuncher usa o Serviço de Acessibilidade do Android apenas para bloquear a tela com toque duplo. Nenhum dado pessoal é coletado.',
+    notNow: 'Agora não',
+    accept: 'Aceitar',
   },
   [AppLanguage.RU]: {
     searchAppsPlaceholder: 'Поиск приложений...',
@@ -165,6 +181,10 @@ export const GLOBAL_EUROPE_STRINGS: Record<
     share: 'Поделиться',
     rate: 'Оценить',
     privacy: 'Конфиденциальность',
+    accessibilityPermissionTitle: 'Разрешение специальных возможностей',
+    accessibilityPermissionDesc: 'NTLuncher использует службу специальных возможностей Android только для блокировки экрана двойным касанием. Личные данные не собираются.',
+    notNow: 'Не сейчас',
+    accept: 'Принять',
   },
 };
 

@@ -1,10 +1,11 @@
+import {Alert} from 'react-native';
 import NativeAppList from '@/specs/NativeAppList';
 import {NativeModules} from 'react-native';
 import {SettingKey, SettingOptionType} from '@/Constants/ConstantVar';
 import useAppStore from '@/Store/AppStore';
 import {refreshAndApplyWallpaper} from '@/helper/wallpaperHelper';
 import {checkForAppUpdate} from '@/helper/updateHelper';
-import {LocaleKey} from '@/localization';
+import {AppLanguage, LocaleKey, translate} from '@/localization';
 import {isDarkThemeMode} from '@/theme';
 
 export interface SettingOption {
@@ -161,7 +162,22 @@ export const getSettingsSections = (): SettingsSection[] => [
         subtitleKey: 'doubleTapLockSub',
         key: SettingKey.DOUBLE_TAP_TO_LOCK,
         type: SettingOptionType.TOGGLE,
-        onPressAction: () => NativeAppList?.lockScreen?.(),
+        onPressAction: () => {
+          const lang = useAppStore.getState().settingState.language as AppLanguage;
+          Alert.alert(
+            translate(lang, 'accessibilityPermissionTitle'),
+            translate(lang, 'accessibilityPermissionDesc'),
+            [
+              {text: translate(lang, 'notNow'), style: 'cancel'},
+              {
+                text: translate(lang, 'accept'),
+                onPress: () => {
+                  NativeAppList?.lockScreen?.();
+                },
+              },
+            ],
+          );
+        },
       },
       ...SWIPE_GESTURE_OPTIONS.map(opt => ({
         ...opt,
