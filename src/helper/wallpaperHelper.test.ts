@@ -1,5 +1,7 @@
 import {NativeModules} from 'react-native';
 import {
+  DEFAULT_DARK_WALLPAPER_URL,
+  DEFAULT_LIGHT_WALLPAPER_URL,
   BING_WALLPAPER_API_URL,
   fetchDailyWallpaper,
   fetchRandomDailyWallpaper,
@@ -100,8 +102,10 @@ describe('wallpaperHelper - Daily Wallpaper & Edge Cases', () => {
     const fetchMock = (globalThis as unknown as {fetch: jest.Mock}).fetch;
     fetchMock.mockRejectedValue(new Error('Offline'));
 
-    const url = await fetchDailyWallpaper(true, sampleDate);
-    expect(url).toBeNull();
+    const darkUrl = await fetchDailyWallpaper(true, sampleDate);
+    expect(darkUrl).toBe(DEFAULT_DARK_WALLPAPER_URL);
+    const lightUrl = await fetchDailyWallpaper(false, sampleDate);
+    expect(lightUrl).toBe(DEFAULT_LIGHT_WALLPAPER_URL);
     warnSpy.mockRestore();
   });
 
