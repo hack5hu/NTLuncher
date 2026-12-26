@@ -15,9 +15,24 @@ export const DEFAULT_LIGHT_WALLPAPER_URL =
   'https://images.unsplash.com/photo-1515549832467-8783363e19b6';
 
 export interface WallpaperEntry {
+  name?: string;
   light?: string;
   dark?: string;
 }
+
+export interface WallpaperFeedData {
+  events?: Record<string, WallpaperEntry>;
+  [key: string]: WallpaperEntry | Record<string, WallpaperEntry> | undefined;
+}
+
+const hasNonEmptyUrl = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim().length > 0;
+
+const isWallpaperEntry = (value: unknown): value is WallpaperEntry =>
+  Boolean(value) &&
+  typeof value === 'object' &&
+  (hasNonEmptyUrl((value as WallpaperEntry).light) ||
+    hasNonEmptyUrl((value as WallpaperEntry).dark));
 
 export const getTodayDateKey = (date: Date = new Date()): string => {
   const year = date.getFullYear();
@@ -26,34 +41,68 @@ export const getTodayDateKey = (date: Date = new Date()): string => {
   return `${year}-${month}-${day}`;
 };
 
+export const getFixedEventKey = (date: Date = new Date()): string => {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${month}-${day}`;
+};
+
 export const getOlauncherDayKey = (date: Date = new Date()): string =>
   `${date.getMonth()}_${date.getDate() - 1}`;
 
-export const pickWallpaperFromGistData = (
-  data: Record<string, WallpaperEntry> | null | undefined,
-  isDark: boolean,
+export const resolveWallpaperEntry = (
+  data: WallpaperFeedData | null | undefined,
   date: Date = new Date(),
-): string | null => {
+): WallpaperEntry | null => {
   if (!data || typeof data !== 'object') return null;
+
+  const events =
+    data.events && typeof data.events === 'object' ? data.events : undefined;
+
+  const exactEvent = events?.[getTodayDateKey(date)];
+  if (isWallpaperEntry(exactEvent)) return exactEvent;
+
+  const fixedEvent = events?.[getFixedEventKey(date)];
+  if (isWallpaperEntry(fixedEvent)) return fixedEvent;
 
   const oneIndexedKey = `${date.getMonth() + 1}_${date.getDate()}`;
   const dayIndex = date.getDate() - 1;
-  const entry =
+  const candidate =
     data[oneIndexedKey] ??
     data[getOlauncherDayKey(date)] ??
-    data[`0_${dayIndex}`] ??
-    Object.values(data)[0];
+    data[`0_${dayIndex}`];
 
-  if (!entry || typeof entry !== 'object') return null;
+  if (isWallpaperEntry(candidate)) return candidate;
+
+  for (const [key, value] of Object.entries(data)) {
+    if (key !== 'events' && isWallpaperEntry(value)) {
+      return value;
+    }
+  }
+  return null;
+};
+
+export const pickWallpaperFromGistData = (
+  data: WallpaperFeedData | null | undefined,
+  isDark: boolean,
+  date: Date = new Date(),
+): string | null => {
+  const entry = resolveWallpaperEntry(data, date);
+  if (!entry) return null;
+
   const url = isDark
-    ? entry.dark || entry.light
-    : entry.light || entry.dark;
+    ? hasNonEmptyUrl(entry.dark)
+      ? entry.dark
+      : entry.light
+    : hasNonEmptyUrl(entry.light)
+      ? entry.light
+      : entry.dark;
 
-  return typeof url === 'string' && url.trim().length > 0 ? url : null;
+  return hasNonEmptyUrl(url) ? url : null;
 };
 
 const FETCH_TIMEOUT_MS = 6000;
-let cachedGistData: Record<string, WallpaperEntry> | null = null;
+let cachedGistData: WallpaperFeedData | null = null;
 
 export const resetWallpaperCache = () => {
   cachedGistData = null;
@@ -72,11 +121,11 @@ const fetchWithTimeout = async (url: string): Promise<Response> => {
   }
 };
 
-const getGistData = async (): Promise<Record<string, WallpaperEntry> | null> => {
+const getGistData = async (): Promise<WallpaperFeedData | null> => {
   if (cachedGistData) return cachedGistData;
   const response = await fetchWithTimeout(OLAUNCHER_WALLPAPER_GIST_URL);
   if (!response.ok) return null;
-  const data = (await response.json()) as Record<string, WallpaperEntry>;
+  const data = (await response.json()) as WallpaperFeedData;
   if (data && typeof data === 'object' && Object.keys(data).length > 0) {
     cachedGistData = data;
     return data;
@@ -119,7 +168,9 @@ export const fetchRandomDailyWallpaper = async (
 ): Promise<string | null> => {
   try {
     const data = await getGistData();
-    const entries = Object.values(data || {});
+    const entries = Object.entries(data || {})
+      .filter(([key, value]) => key !== 'events' && isWallpaperEntry(value))
+      .map(([, value]) => value as WallpaperEntry);
     if (entries.length > 0) {
       const candidates = entries
         .map(e => (isDark ? e.dark || e.light : e.light || e.dark))

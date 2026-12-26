@@ -66,6 +66,43 @@ describe('wallpaperHelper - Daily Wallpaper & Edge Cases', () => {
     expect(pickWallpaperFromGistData({}, false, sampleDate)).toBeNull();
   });
 
+  it('prioritizes exact shifting festival dates, then fixed annual events, then daily entries', () => {
+    const diwali2027 = new Date(2027, 9, 29); // 2027-10-29
+    const christmas2028 = new Date(2028, 11, 25); // 2028-12-25
+    const normalDay = new Date(2027, 2, 10); // 2027-03-10
+    const feed = {
+      events: {
+        '2027-10-29': {
+          name: 'Diwali',
+          light: 'https://example.com/diwali-light',
+          dark: 'https://example.com/diwali-dark',
+        },
+        '12-25': {
+          name: 'Christmas',
+          light: 'https://example.com/xmas-light',
+          dark: 'https://example.com/xmas-dark',
+        },
+      },
+      '10_29': {light: 'https://example.com/oct29-light', dark: 'https://example.com/oct29-dark'},
+      '12_25': {light: 'https://example.com/dec25-light', dark: 'https://example.com/dec25-dark'},
+      '3_10': {light: 'https://example.com/mar10-light', dark: 'https://example.com/mar10-dark'},
+    };
+
+    expect(pickWallpaperFromGistData(feed, true, diwali2027)).toBe(
+      'https://example.com/diwali-dark',
+    );
+    expect(pickWallpaperFromGistData(feed, false, christmas2028)).toBe(
+      'https://example.com/xmas-light',
+    );
+    expect(pickWallpaperFromGistData(feed, true, normalDay)).toBe(
+      'https://example.com/mar10-dark',
+    );
+    // Never treat data.events as a wallpaper fallback
+    expect(
+      pickWallpaperFromGistData({events: feed.events}, false, normalDay),
+    ).toBeNull();
+  });
+
   it('fetches from Olauncher Gist URL first', async () => {
     const fetchMock = (globalThis as unknown as {fetch: jest.Mock}).fetch;
     fetchMock.mockResolvedValueOnce({

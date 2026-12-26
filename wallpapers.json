@@ -1,4 +1,436 @@
 {
+  "events": {
+    "01-01": {
+      "name": "New Year's Day",
+      "dark": "https://w.wallhaven.cc/full/lq/wallhaven-lqm6zr.jpg",
+      "light": "https://images.unsplash.com/photo-1541664342457-74ef081fb818?w=2000&q=99"
+    },
+    "01-14": {
+      "name": "Makar Sankranti",
+      "dark": "https://w.wallhaven.cc/full/2y/wallhaven-2y9p26.jpg",
+      "light": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=2000&q=99"
+    },
+    "01-26": {
+      "name": "Republic Day",
+      "dark": "https://images.unsplash.com/photo-1597620259073-843bbb2360fc?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1524865291454-215bdc75819e?w=2000&q=99"
+    },
+    "08-15": {
+      "name": "Independence Day",
+      "dark": "https://images.unsplash.com/photo-1511497584788-876760111969?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=2000&q=99"
+    },
+    "10-02": {
+      "name": "Gandhi Jayanti",
+      "dark": "https://images.unsplash.com/photo-1512551980832-13df02babc9e?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1515549832467-8783363e19b6?w=2000&q=99"
+    },
+    "12-25": {
+      "name": "Christmas",
+      "dark": "https://w.wallhaven.cc/full/rr/wallhaven-rrm6l1.jpg",
+      "light": "https://w.wallhaven.cc/full/p2/wallhaven-p28j33.png"
+    },
+    "12-31": {
+      "name": "New Year's Eve",
+      "dark": "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1524055988636-436cfa46e59e?w=2000&q=99"
+    },
+    "2026-03-03": {
+      "name": "Holika Dahan",
+      "dark": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1596506208476-cf548eff040c?w=2000&q=99"
+    },
+    "2026-03-04": {
+      "name": "Holi",
+      "dark": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1596506208476-cf548eff040c?w=2000&q=99"
+    },
+    "2026-08-28": {
+      "name": "Raksha Bandhan",
+      "dark": "https://images.unsplash.com/photo-1655033791689-523f86065166?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1541657151828-17415b57aab6?w=2000&q=99"
+    },
+    "2026-10-11": {
+      "name": "Navratri Day 1",
+      "dark": "https://images.unsplash.com/photo-1597620259073-843bbb2360fc?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1522152246188-e857196992da?w=2000&q=99"
+    },
+    "2026-10-12": {
+      "name": "Navratri Day 2",
+      "dark": "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1515549832467-8783363e19b6?w=2000&q=99"
+    },
+    "2026-10-13": {
+      "name": "Navratri Day 3",
+      "dark": "https://w.wallhaven.cc/full/48/wallhaven-48ll82.jpg",
+      "light": "https://images.unsplash.com/photo-1532529392023-f53ab467f027?w=2000&q=99"
+    },
+    "2026-10-14": {
+      "name": "Navratri Day 4",
+      "dark": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1494500764479-0c8f2919a3d8?w=2000&q=99"
+    },
+    "2026-10-15": {
+      "name": "Navratri Day 5",
+      "dark": "https://w.wallhaven.cc/full/lm/wallhaven-lm337r.jpg",
+      "light": "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=2000&q=99"
+    },
+    "2026-10-16": {
+      "name": "Navratri Day 6",
+      "dark": "https://w.wallhaven.cc/full/wy/wallhaven-wyz1ex.png",
+      "light": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=2000&q=99"
+    },
+    "2026-10-17": {
+      "name": "Navratri Day 7",
+      "dark": "https://w.wallhaven.cc/full/9m/wallhaven-9mxvpk.jpg",
+      "light": "https://w.wallhaven.cc/full/l8/wallhaven-l8v5gq.jpg"
+    },
+    "2026-10-18": {
+      "name": "Navratri Day 8",
+      "dark": "https://w.wallhaven.cc/full/8g/wallhaven-8gd69k.jpg",
+      "light": "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=2000&q=99"
+    },
+    "2026-10-19": {
+      "name": "Navratri Day 9",
+      "dark": "https://images.unsplash.com/photo-1523632117739-12cc7fa95ad0?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=2000&q=99"
+    },
+    "2026-10-20": {
+      "name": "Dussehra",
+      "dark": "https://images.unsplash.com/photo-1637225967511-ae1d45864f91?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1482977036925-e8fcaa643657?w=2000&q=99"
+    },
+    "2026-11-08": {
+      "name": "Diwali",
+      "dark": "https://images.unsplash.com/photo-1597620259073-843bbb2360fc?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1557944062-ab5f2a286f92?w=2000&q=99"
+    },
+    "2027-03-06": {
+      "name": "Maha Shivratri",
+      "dark": "https://w.wallhaven.cc/full/r2/wallhaven-r228v1.jpg",
+      "light": "https://images.unsplash.com/photo-1487260211189-670c54da558d?w=2000&q=99"
+    },
+    "2027-03-21": {
+      "name": "Holika Dahan",
+      "dark": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1596506208476-cf548eff040c?w=2000&q=99"
+    },
+    "2027-03-22": {
+      "name": "Holi",
+      "dark": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1596506208476-cf548eff040c?w=2000&q=99"
+    },
+    "2027-08-17": {
+      "name": "Raksha Bandhan",
+      "dark": "https://images.unsplash.com/photo-1655033791689-523f86065166?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1541657151828-17415b57aab6?w=2000&q=99"
+    },
+    "2027-08-25": {
+      "name": "Janmashtami",
+      "dark": "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1506543730435-e2c1d4553a84?w=2000&q=99"
+    },
+    "2027-09-04": {
+      "name": "Ganesh Chaturthi",
+      "dark": "https://images.unsplash.com/photo-1628105541664-ae6ee8d249ec?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1521728935364-00584c026397?w=2000&q=99"
+    },
+    "2027-09-30": {
+      "name": "Navratri Day 1",
+      "dark": "https://images.unsplash.com/photo-1597620259073-843bbb2360fc?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1522152246188-e857196992da?w=2000&q=99"
+    },
+    "2027-10-01": {
+      "name": "Navratri Day 2",
+      "dark": "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1515549832467-8783363e19b6?w=2000&q=99"
+    },
+    "2027-10-02": {
+      "name": "Navratri Day 3",
+      "dark": "https://w.wallhaven.cc/full/48/wallhaven-48ll82.jpg",
+      "light": "https://images.unsplash.com/photo-1532529392023-f53ab467f027?w=2000&q=99"
+    },
+    "2027-10-03": {
+      "name": "Navratri Day 4",
+      "dark": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1494500764479-0c8f2919a3d8?w=2000&q=99"
+    },
+    "2027-10-04": {
+      "name": "Navratri Day 5",
+      "dark": "https://w.wallhaven.cc/full/lm/wallhaven-lm337r.jpg",
+      "light": "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=2000&q=99"
+    },
+    "2027-10-05": {
+      "name": "Navratri Day 6",
+      "dark": "https://w.wallhaven.cc/full/wy/wallhaven-wyz1ex.png",
+      "light": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=2000&q=99"
+    },
+    "2027-10-06": {
+      "name": "Navratri Day 7",
+      "dark": "https://w.wallhaven.cc/full/9m/wallhaven-9mxvpk.jpg",
+      "light": "https://w.wallhaven.cc/full/l8/wallhaven-l8v5gq.jpg"
+    },
+    "2027-10-07": {
+      "name": "Navratri Day 8",
+      "dark": "https://w.wallhaven.cc/full/8g/wallhaven-8gd69k.jpg",
+      "light": "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=2000&q=99"
+    },
+    "2027-10-08": {
+      "name": "Navratri Day 9",
+      "dark": "https://images.unsplash.com/photo-1523632117739-12cc7fa95ad0?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=2000&q=99"
+    },
+    "2027-10-09": {
+      "name": "Dussehra",
+      "dark": "https://images.unsplash.com/photo-1637225967511-ae1d45864f91?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1482977036925-e8fcaa643657?w=2000&q=99"
+    },
+    "2027-10-29": {
+      "name": "Diwali",
+      "dark": "https://images.unsplash.com/photo-1597620259073-843bbb2360fc?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1557944062-ab5f2a286f92?w=2000&q=99"
+    },
+    "2028-02-23": {
+      "name": "Maha Shivratri",
+      "dark": "https://w.wallhaven.cc/full/r2/wallhaven-r228v1.jpg",
+      "light": "https://images.unsplash.com/photo-1487260211189-670c54da558d?w=2000&q=99"
+    },
+    "2028-03-10": {
+      "name": "Holika Dahan",
+      "dark": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1596506208476-cf548eff040c?w=2000&q=99"
+    },
+    "2028-03-11": {
+      "name": "Holi",
+      "dark": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1596506208476-cf548eff040c?w=2000&q=99"
+    },
+    "2028-08-05": {
+      "name": "Raksha Bandhan",
+      "dark": "https://images.unsplash.com/photo-1655033791689-523f86065166?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1541657151828-17415b57aab6?w=2000&q=99"
+    },
+    "2028-08-13": {
+      "name": "Janmashtami",
+      "dark": "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1506543730435-e2c1d4553a84?w=2000&q=99"
+    },
+    "2028-08-23": {
+      "name": "Ganesh Chaturthi",
+      "dark": "https://images.unsplash.com/photo-1628105541664-ae6ee8d249ec?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1521728935364-00584c026397?w=2000&q=99"
+    },
+    "2028-09-19": {
+      "name": "Navratri Day 1",
+      "dark": "https://images.unsplash.com/photo-1597620259073-843bbb2360fc?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1522152246188-e857196992da?w=2000&q=99"
+    },
+    "2028-09-20": {
+      "name": "Navratri Day 2",
+      "dark": "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1515549832467-8783363e19b6?w=2000&q=99"
+    },
+    "2028-09-21": {
+      "name": "Navratri Day 3",
+      "dark": "https://w.wallhaven.cc/full/48/wallhaven-48ll82.jpg",
+      "light": "https://images.unsplash.com/photo-1532529392023-f53ab467f027?w=2000&q=99"
+    },
+    "2028-09-22": {
+      "name": "Navratri Day 4",
+      "dark": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1494500764479-0c8f2919a3d8?w=2000&q=99"
+    },
+    "2028-09-23": {
+      "name": "Navratri Day 5",
+      "dark": "https://w.wallhaven.cc/full/lm/wallhaven-lm337r.jpg",
+      "light": "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=2000&q=99"
+    },
+    "2028-09-24": {
+      "name": "Navratri Day 6",
+      "dark": "https://w.wallhaven.cc/full/wy/wallhaven-wyz1ex.png",
+      "light": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=2000&q=99"
+    },
+    "2028-09-25": {
+      "name": "Navratri Day 7",
+      "dark": "https://w.wallhaven.cc/full/9m/wallhaven-9mxvpk.jpg",
+      "light": "https://w.wallhaven.cc/full/l8/wallhaven-l8v5gq.jpg"
+    },
+    "2028-09-26": {
+      "name": "Navratri Day 8",
+      "dark": "https://w.wallhaven.cc/full/8g/wallhaven-8gd69k.jpg",
+      "light": "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=2000&q=99"
+    },
+    "2028-09-27": {
+      "name": "Dussehra",
+      "dark": "https://images.unsplash.com/photo-1637225967511-ae1d45864f91?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1482977036925-e8fcaa643657?w=2000&q=99"
+    },
+    "2028-10-17": {
+      "name": "Diwali",
+      "dark": "https://images.unsplash.com/photo-1597620259073-843bbb2360fc?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1557944062-ab5f2a286f92?w=2000&q=99"
+    },
+    "2029-02-11": {
+      "name": "Maha Shivratri",
+      "dark": "https://w.wallhaven.cc/full/r2/wallhaven-r228v1.jpg",
+      "light": "https://images.unsplash.com/photo-1487260211189-670c54da558d?w=2000&q=99"
+    },
+    "2029-02-28": {
+      "name": "Holika Dahan",
+      "dark": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1596506208476-cf548eff040c?w=2000&q=99"
+    },
+    "2029-03-01": {
+      "name": "Holi",
+      "dark": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1596506208476-cf548eff040c?w=2000&q=99"
+    },
+    "2029-08-23": {
+      "name": "Raksha Bandhan",
+      "dark": "https://images.unsplash.com/photo-1655033791689-523f86065166?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1541657151828-17415b57aab6?w=2000&q=99"
+    },
+    "2029-09-01": {
+      "name": "Janmashtami",
+      "dark": "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1506543730435-e2c1d4553a84?w=2000&q=99"
+    },
+    "2029-09-11": {
+      "name": "Ganesh Chaturthi",
+      "dark": "https://images.unsplash.com/photo-1628105541664-ae6ee8d249ec?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1521728935364-00584c026397?w=2000&q=99"
+    },
+    "2029-10-08": {
+      "name": "Navratri Day 1",
+      "dark": "https://images.unsplash.com/photo-1597620259073-843bbb2360fc?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1522152246188-e857196992da?w=2000&q=99"
+    },
+    "2029-10-09": {
+      "name": "Navratri Day 2",
+      "dark": "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1515549832467-8783363e19b6?w=2000&q=99"
+    },
+    "2029-10-10": {
+      "name": "Navratri Day 3",
+      "dark": "https://w.wallhaven.cc/full/48/wallhaven-48ll82.jpg",
+      "light": "https://images.unsplash.com/photo-1532529392023-f53ab467f027?w=2000&q=99"
+    },
+    "2029-10-11": {
+      "name": "Navratri Day 4",
+      "dark": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1494500764479-0c8f2919a3d8?w=2000&q=99"
+    },
+    "2029-10-12": {
+      "name": "Navratri Day 5",
+      "dark": "https://w.wallhaven.cc/full/lm/wallhaven-lm337r.jpg",
+      "light": "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=2000&q=99"
+    },
+    "2029-10-13": {
+      "name": "Navratri Day 6",
+      "dark": "https://w.wallhaven.cc/full/wy/wallhaven-wyz1ex.png",
+      "light": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=2000&q=99"
+    },
+    "2029-10-14": {
+      "name": "Navratri Day 7",
+      "dark": "https://w.wallhaven.cc/full/9m/wallhaven-9mxvpk.jpg",
+      "light": "https://w.wallhaven.cc/full/l8/wallhaven-l8v5gq.jpg"
+    },
+    "2029-10-15": {
+      "name": "Navratri Day 8",
+      "dark": "https://w.wallhaven.cc/full/8g/wallhaven-8gd69k.jpg",
+      "light": "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=2000&q=99"
+    },
+    "2029-10-16": {
+      "name": "Dussehra",
+      "dark": "https://images.unsplash.com/photo-1637225967511-ae1d45864f91?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1482977036925-e8fcaa643657?w=2000&q=99"
+    },
+    "2029-11-05": {
+      "name": "Diwali",
+      "dark": "https://images.unsplash.com/photo-1597620259073-843bbb2360fc?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1557944062-ab5f2a286f92?w=2000&q=99"
+    },
+    "2030-03-02": {
+      "name": "Maha Shivratri",
+      "dark": "https://w.wallhaven.cc/full/r2/wallhaven-r228v1.jpg",
+      "light": "https://images.unsplash.com/photo-1487260211189-670c54da558d?w=2000&q=99"
+    },
+    "2030-03-19": {
+      "name": "Holika Dahan",
+      "dark": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1596506208476-cf548eff040c?w=2000&q=99"
+    },
+    "2030-03-20": {
+      "name": "Holi",
+      "dark": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1596506208476-cf548eff040c?w=2000&q=99"
+    },
+    "2030-08-13": {
+      "name": "Raksha Bandhan",
+      "dark": "https://images.unsplash.com/photo-1655033791689-523f86065166?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1541657151828-17415b57aab6?w=2000&q=99"
+    },
+    "2030-08-21": {
+      "name": "Janmashtami",
+      "dark": "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1506543730435-e2c1d4553a84?w=2000&q=99"
+    },
+    "2030-09-01": {
+      "name": "Ganesh Chaturthi",
+      "dark": "https://images.unsplash.com/photo-1628105541664-ae6ee8d249ec?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1521728935364-00584c026397?w=2000&q=99"
+    },
+    "2030-09-28": {
+      "name": "Navratri Day 1",
+      "dark": "https://images.unsplash.com/photo-1597620259073-843bbb2360fc?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1522152246188-e857196992da?w=2000&q=99"
+    },
+    "2030-09-29": {
+      "name": "Navratri Day 2",
+      "dark": "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1515549832467-8783363e19b6?w=2000&q=99"
+    },
+    "2030-09-30": {
+      "name": "Navratri Day 3",
+      "dark": "https://w.wallhaven.cc/full/48/wallhaven-48ll82.jpg",
+      "light": "https://images.unsplash.com/photo-1532529392023-f53ab467f027?w=2000&q=99"
+    },
+    "2030-10-01": {
+      "name": "Navratri Day 4",
+      "dark": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1494500764479-0c8f2919a3d8?w=2000&q=99"
+    },
+    "2030-10-02": {
+      "name": "Navratri Day 5",
+      "dark": "https://w.wallhaven.cc/full/lm/wallhaven-lm337r.jpg",
+      "light": "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=2000&q=99"
+    },
+    "2030-10-03": {
+      "name": "Navratri Day 6",
+      "dark": "https://w.wallhaven.cc/full/wy/wallhaven-wyz1ex.png",
+      "light": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=2000&q=99"
+    },
+    "2030-10-04": {
+      "name": "Navratri Day 7",
+      "dark": "https://w.wallhaven.cc/full/9m/wallhaven-9mxvpk.jpg",
+      "light": "https://w.wallhaven.cc/full/l8/wallhaven-l8v5gq.jpg"
+    },
+    "2030-10-05": {
+      "name": "Navratri Day 8",
+      "dark": "https://w.wallhaven.cc/full/8g/wallhaven-8gd69k.jpg",
+      "light": "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=2000&q=99"
+    },
+    "2030-10-06": {
+      "name": "Dussehra",
+      "dark": "https://images.unsplash.com/photo-1637225967511-ae1d45864f91?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1482977036925-e8fcaa643657?w=2000&q=99"
+    },
+    "2030-10-26": {
+      "name": "Diwali",
+      "dark": "https://images.unsplash.com/photo-1597620259073-843bbb2360fc?w=2000&q=99",
+      "light": "https://images.unsplash.com/photo-1557944062-ab5f2a286f92?w=2000&q=99"
+    }
+  },
   "1_1": {
     "light": "https://images.unsplash.com/photo-1545260785-1238eb3d69a7?w=2000&q=99",
     "dark": "https://i.redd.it/tjtvaswkfh281.jpg"
