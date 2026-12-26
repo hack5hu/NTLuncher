@@ -52,6 +52,31 @@ class AppListModule(reactContext: ReactApplicationContext) :
 
     private var authPromise: Promise? = null
     private var launcherAppsService: LauncherApps? = null
+    private val powerReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val isCharging = when (intent?.action) {
+                Intent.ACTION_POWER_CONNECTED -> true
+                Intent.ACTION_POWER_DISCONNECTED -> false
+                else -> return
+            }
+            val payload = Arguments.createMap().apply {
+                putBoolean("isCharging", isCharging)
+            }
+            reactApplicationContext
+                .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+                .emit("onBatteryStateChanged", payload)
+        }
+    }
+
+    init {
+        val powerFilter = android.content.IntentFilter().apply {
+            addAction(Intent.ACTION_POWER_CONNECTED)
+            addAction(Intent.ACTION_POWER_DISCONNECTED)
+        }
+        try {
+            reactContext.registerReceiver(powerReceiver, powerFilter)
+        } catch (_: Exception) {}
+    }
 
     private val launcherAppsCallback = object : LauncherApps.Callback() {
         override fun onPackageRemoved(packageName: String, user: UserHandle) {
@@ -204,6 +229,9 @@ class AppListModule(reactContext: ReactApplicationContext) :
 
     override fun invalidate() {
         reactApplicationContext.removeActivityEventListener(this)
+        try {
+            reactApplicationContext.unregisterReceiver(powerReceiver)
+        } catch (_: Exception) {}
         try {
             launcherAppsService?.unregisterCallback(launcherAppsCallback)
         } catch (_: Exception) {}

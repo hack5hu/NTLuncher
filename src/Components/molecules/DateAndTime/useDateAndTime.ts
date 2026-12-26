@@ -1,5 +1,5 @@
 import {useState, useEffect, useCallback} from 'react';
-import {NativeModules, AppState as RNAppState} from 'react-native';
+import {DeviceEventEmitter, NativeModules, AppState as RNAppState} from 'react-native';
 import useAppStore from '@/Store/AppStore';
 import {useThemeColors} from '@/theme';
 
@@ -148,6 +148,16 @@ export const useDateAndTime = (
         stopTimers();
       }
     });
+
+    const batterySub = DeviceEventEmitter.addListener(
+      'onBatteryStateChanged',
+      (event: {isCharging?: boolean}) => {
+        if (typeof event?.isCharging === 'boolean') {
+          setIsCharging(event.isCharging);
+        }
+        fetchBatteryLevel();
+      },
+    );
 
     return () => {
       stopTimers();
