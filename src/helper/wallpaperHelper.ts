@@ -36,8 +36,10 @@ export const pickWallpaperFromGistData = (
 ): string | null => {
   if (!data || typeof data !== 'object') return null;
 
+  const oneIndexedKey = `${date.getMonth() + 1}_${date.getDate()}`;
   const dayIndex = date.getDate() - 1;
   const entry =
+    data[oneIndexedKey] ??
     data[getOlauncherDayKey(date)] ??
     data[`0_${dayIndex}`] ??
     Object.values(data)[0];
