@@ -9,7 +9,12 @@
     "typecheck": "tsc --noEmit --skipLibCheck",
     "start": "react-native start",
     "test": "jest",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "release:prod": "node scripts/release.js prod",
+    "release:aab": "node scripts/release.js aab",
+    "release:apk": "node scripts/release.js apk",
+    "release:clean": "node scripts/release.js clean",
+    "release:dry-run": "node scripts/release.js prod --dry-run"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.2.0",
