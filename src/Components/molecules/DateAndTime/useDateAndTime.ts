@@ -162,6 +162,7 @@ export const useDateAndTime = (
     return () => {
       stopTimers();
       subscription.remove();
+      batterySub.remove();
     };
   }, [fetchBatteryLevel, fetchScreenTime, showScreenTime, use24Hour]);
 

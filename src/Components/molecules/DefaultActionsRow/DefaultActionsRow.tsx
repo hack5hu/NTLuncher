@@ -152,6 +152,8 @@ const styles = StyleSheet.create({
     transform: [{rotate: '-40deg'}],
   },
   disabledAction: {
+    flex: 1,
+    alignItems: 'center',
     opacity: 0.45,
   },
 });
