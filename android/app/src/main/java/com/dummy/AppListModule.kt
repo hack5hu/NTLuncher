@@ -653,6 +653,29 @@ class AppListModule(reactContext: ReactApplicationContext) :
         }
     }
 
+    private fun scaleBitmapToScreen(source: Bitmap): Bitmap {
+        val metrics = reactApplicationContext.resources.displayMetrics
+        val targetW = metrics.widthPixels
+        val targetH = metrics.heightPixels
+        if (targetW <= 0 || targetH <= 0 || source.width <= 0 || source.height <= 0) {
+            return source
+        }
+        val scale = maxOf(targetW.toFloat() / source.width, targetH.toFloat() / source.height)
+        val scaledW = Math.round(source.width * scale)
+        val scaledH = Math.round(source.height * scale)
+        val resized = Bitmap.createScaledBitmap(source, scaledW, scaledH, true)
+        val x = ((scaledW - targetW) / 2).coerceAtLeast(0)
+        val y = ((scaledH - targetH) / 2).coerceAtLeast(0)
+        val cropW = targetW.coerceAtMost(resized.width - x)
+        val cropH = targetH.coerceAtMost(resized.height - y)
+        if (cropW <= 0 || cropH <= 0) return resized
+        val cropped = Bitmap.createBitmap(resized, x, y, cropW, cropH)
+        if (cropped !== resized) {
+            resized.recycle()
+        }
+        return cropped
+    }
+
     @ReactMethod
     override fun setWallpaper(imageUrl: String?, setLockScreen: Boolean, promise: Promise) {
         if (imageUrl.isNullOrBlank() || (!imageUrl.startsWith("https://") && !imageUrl.startsWith("http://"))) {
@@ -681,18 +704,22 @@ class AppListModule(reactContext: ReactApplicationContext) :
                     promise.reject("Error", "Failed to decode wallpaper image")
                     return@Thread
                 }
+                val scaledBitmap = scaleBitmapToScreen(bitmap)
+                if (scaledBitmap !== bitmap) {
+                    bitmap.recycle()
+                }
                 try {
                     val wallpaperManager = WallpaperManager.getInstance(reactApplicationContext)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                        wallpaperManager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+                        wallpaperManager.setBitmap(scaledBitmap, null, true, WallpaperManager.FLAG_SYSTEM)
                         if (setLockScreen) {
-                            wallpaperManager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_LOCK)
+                            wallpaperManager.setBitmap(scaledBitmap, null, true, WallpaperManager.FLAG_LOCK)
                         }
                     } else {
-                        wallpaperManager.setBitmap(bitmap)
+                        wallpaperManager.setBitmap(scaledBitmap)
                     }
                 } finally {
-                    bitmap.recycle()
+                    scaledBitmap.recycle()
                 }
                 promise.resolve(true)
             } catch (e: Exception) {
