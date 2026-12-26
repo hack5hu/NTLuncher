@@ -52,7 +52,7 @@ const handleSwipeDirection = (
     return;
   }
 
-  if (dx < -50) {
+  if (dx < -28) {
     if (settingState.swipeLeftEnabled === false) return;
     return launchPkg(
       String(settingState.swipeLeft || GestureActionTarget.ANDROID_SETTINGS),
@@ -60,7 +60,7 @@ const handleSwipeDirection = (
       1,
     );
   }
-  if (dx > 50) {
+  if (dx > 28) {
     if (settingState.swipeRightEnabled === false) return;
     return launchPkg(
       String(settingState.swipeRight || GestureActionTarget.PLAY_STORE),
@@ -100,12 +100,12 @@ export const useLauncherGestures = ({
       onMoveShouldSetPanResponder: (evt, g) => {
         if (isModalOpenRef.current) return false;
         if (evt.nativeEvent.touches.length === 2) return true;
-        return Math.abs(g.dy) > 15 || Math.abs(g.dx) > 30;
+        return Math.abs(g.dy) > 15 || Math.abs(g.dx) > 18;
       },
       onMoveShouldSetPanResponderCapture: (evt, g) => {
         if (isModalOpenRef.current) return false;
         if (evt.nativeEvent.touches.length === 2) return true;
-        return Math.abs(g.dy) > 15 || Math.abs(g.dx) > 30;
+        return Math.abs(g.dy) > 15 || Math.abs(g.dx) > 18;
       },
       onPanResponderGrant: evt => {
         pinchDistRef.current =
