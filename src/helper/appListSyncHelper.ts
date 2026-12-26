@@ -1,8 +1,8 @@
-import {NativeModules} from 'react-native';
+import NativeAppList from '@/specs/NativeAppList';
 import useAppStore from '@/Store/AppStore';
 import {AppItemProps} from '@/Type';
 
-const {AppList} = NativeModules;
+const AppList = NativeAppList;
 
 export const syncInstalledApps = async (
   newlyAddedPackage?: string,

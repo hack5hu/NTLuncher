@@ -1,10 +1,10 @@
 import {useRef} from 'react';
 import {
   GestureResponderEvent,
-  NativeModules,
   PanResponder,
   PanResponderGestureState,
 } from 'react-native';
+import NativeAppList from '@/specs/NativeAppList';
 import {AppItemProps} from '@/Type';
 import {GestureActionTarget, SettingKey} from '@/Constants/ConstantVar';
 import {
@@ -12,7 +12,7 @@ import {
   PINCH_SPREAD_THRESHOLD,
 } from '@/helper/gestureHelper';
 
-const {AppList} = NativeModules;
+const AppList = NativeAppList;
 
 interface LauncherGesturesParams {
   settingState: Record<SettingKey, boolean | number | string>;
@@ -46,7 +46,7 @@ const handleSwipeDirection = (
         settingState.swipeDown || GestureActionTarget.NOTIFICATIONS,
       );
       return target === GestureActionTarget.NOTIFICATIONS
-        ? AppList.expandNotifications()
+        ? AppList?.expandNotifications()
         : launchPkg(target);
     }
     return;

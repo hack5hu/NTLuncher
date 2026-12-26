@@ -81,9 +81,10 @@ const DefaultActionsRow: React.FC<DefaultActionsRowProps> = ({
         tintColor={colors.textPrimary}
       />
       <View
-        style={
-          item.isSystemApp || item.isWorkApp ? styles.disabledAction : undefined
-        }>
+        style={[
+          styles.actionSlot,
+          (item.isSystemApp || item.isWorkApp) && styles.disabledAction,
+        ]}>
         <AppDetailsIcon
           image={images.trash}
           label={t('delete')}
@@ -151,9 +152,11 @@ const styles = StyleSheet.create({
     borderRadius: 1,
     transform: [{rotate: '-40deg'}],
   },
-  disabledAction: {
+  actionSlot: {
     flex: 1,
     alignItems: 'center',
+  },
+  disabledAction: {
     opacity: 0.45,
   },
 });

@@ -1,9 +1,9 @@
-import {NativeModules} from 'react-native';
+import NativeAppList from '@/specs/NativeAppList';
 
-const {AppList} = NativeModules;
+const AppList = NativeAppList;
 
 export const OLAUNCHER_WALLPAPER_GIST_URL =
-  'https://raw.githubusercontent.com/hack5hu/NTLuncher/main/wallpapers.json';
+  'https://raw.githubusercontent.com/hack5hu/NTLuncher/dev/wallpapers.json';
 
 export const BING_WALLPAPER_API_URL =
   'https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=en-US';
@@ -108,10 +108,7 @@ export const fetchDailyWallpaper = async (
     console.warn('Error fetching Olauncher daily wallpaper:', error);
   }
 
-  return (
-    (await fetchBingWallpaper()) ??
-    (isDark ? DEFAULT_DARK_WALLPAPER_URL : DEFAULT_LIGHT_WALLPAPER_URL)
-  );
+  return isDark ? DEFAULT_DARK_WALLPAPER_URL : DEFAULT_LIGHT_WALLPAPER_URL;
 };
 
 export const fetchRandomDailyWallpaper = async (

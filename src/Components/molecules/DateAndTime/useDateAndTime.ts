@@ -1,9 +1,10 @@
 import {useState, useEffect, useCallback} from 'react';
-import {DeviceEventEmitter, NativeModules, AppState as RNAppState} from 'react-native';
+import {DeviceEventEmitter, AppState as RNAppState} from 'react-native';
+import NativeAppList from '@/specs/NativeAppList';
 import useAppStore from '@/Store/AppStore';
 import {useThemeColors} from '@/theme';
 
-const {AppList} = NativeModules;
+const AppList = NativeAppList;
 
 const parseScreenTimeLimitMs = (limit: unknown): number | null => {
   const value = String(limit ?? '').trim().toLowerCase();
@@ -172,7 +173,7 @@ export const useDateAndTime = (
       AppList?.launchApp?.(customApp);
       return;
     }
-    AppList.openDigitalWellbeingOrUsageSettings();
+    AppList?.openDigitalWellbeingOrUsageSettings();
   }, [screenTimeApp]);
 
   const launchApp = useCallback((packageName: string) => {
@@ -187,7 +188,7 @@ export const useDateAndTime = (
     }
     try {
       if (AppList?.openClock) {
-        const opened = await Promise.resolve(AppList.openClock());
+        const opened = await Promise.resolve(AppList?.openClock());
         if (opened === false) {
           onClockFallback?.();
         }
@@ -207,7 +208,7 @@ export const useDateAndTime = (
     }
     try {
       if (AppList?.openCalendar) {
-        const opened = await Promise.resolve(AppList.openCalendar());
+        const opened = await Promise.resolve(AppList?.openCalendar());
         if (opened === false) {
           onCalendarFallback?.();
         }

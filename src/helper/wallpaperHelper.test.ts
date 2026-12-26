@@ -80,20 +80,16 @@ describe('wallpaperHelper - Daily Wallpaper & Edge Cases', () => {
     expect(url).toBe('https://images.unsplash.com/light-today');
   });
 
-  it('falls back to Bing wallpaper API when Olauncher Gist fails', async () => {
+  it('falls back to theme default wallpaper when repo wallpapers.json fails (no Bing call)', async () => {
     const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
     const fetchMock = (globalThis as unknown as {fetch: jest.Mock}).fetch;
-    fetchMock
-      .mockRejectedValueOnce(new Error('Network error'))
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({images: [{url: '/th?id=OHR.Test.jpg'}]}),
-      });
+    fetchMock.mockRejectedValueOnce(new Error('Network error'));
 
     const url = await fetchDailyWallpaper(false, sampleDate);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe(OLAUNCHER_WALLPAPER_GIST_URL);
-    expect(fetchMock.mock.calls[1][0]).toBe(BING_WALLPAPER_API_URL);
-    expect(url).toBe('https://www.bing.com/th?id=OHR.Test.jpg');
+    expect(fetchMock.mock.calls[0][0]).not.toBe(BING_WALLPAPER_API_URL);
+    expect(url).toBe(DEFAULT_LIGHT_WALLPAPER_URL);
     warnSpy.mockRestore();
   });
 

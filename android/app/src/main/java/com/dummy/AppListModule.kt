@@ -59,12 +59,24 @@ class AppListModule(reactContext: ReactApplicationContext) :
                 Intent.ACTION_POWER_DISCONNECTED -> false
                 else -> return
             }
-            val payload = Arguments.createMap().apply {
-                putBoolean("isCharging", isCharging)
+            try {
+                if (!reactApplicationContext.hasActiveReactInstance()) return
+                val payload = Arguments.createMap().apply {
+                    putBoolean("isCharging", isCharging)
+                }
+                reactApplicationContext
+                    .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+                    .emit("onBatteryStateChanged", payload)
+            } catch (_: Exception) {}
+        }
+    }
+
+    private val profileReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val action = intent?.action ?: return
+            if (action == Intent.ACTION_PROFILE_AVAILABLE || action == Intent.ACTION_PROFILE_UNAVAILABLE) {
+                emitPackageChanged("profile_changed", "")
             }
-            reactApplicationContext
-                .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
-                .emit("onBatteryStateChanged", payload)
         }
     }
 
@@ -73,8 +85,18 @@ class AppListModule(reactContext: ReactApplicationContext) :
             addAction(Intent.ACTION_POWER_CONNECTED)
             addAction(Intent.ACTION_POWER_DISCONNECTED)
         }
+        val profileFilter = android.content.IntentFilter().apply {
+            addAction(Intent.ACTION_PROFILE_AVAILABLE)
+            addAction(Intent.ACTION_PROFILE_UNAVAILABLE)
+        }
         try {
-            reactContext.registerReceiver(powerReceiver, powerFilter)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                reactContext.registerReceiver(powerReceiver, powerFilter, Context.RECEIVER_NOT_EXPORTED)
+                reactContext.registerReceiver(profileReceiver, profileFilter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                reactContext.registerReceiver(powerReceiver, powerFilter)
+                reactContext.registerReceiver(profileReceiver, profileFilter)
+            }
         } catch (_: Exception) {}
     }
 
@@ -231,6 +253,9 @@ class AppListModule(reactContext: ReactApplicationContext) :
         reactApplicationContext.removeActivityEventListener(this)
         try {
             reactApplicationContext.unregisterReceiver(powerReceiver)
+        } catch (_: Exception) {}
+        try {
+            reactApplicationContext.unregisterReceiver(profileReceiver)
         } catch (_: Exception) {}
         try {
             launcherAppsService?.unregisterCallback(launcherAppsCallback)

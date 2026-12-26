@@ -3,8 +3,8 @@ import {
   AppState,
   Keyboard,
   NativeEventEmitter,
-  NativeModules,
 } from 'react-native';
+import NativeAppList from '@/specs/NativeAppList';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {SettingKey} from '@/Constants/ConstantVar';
 import useAppStore from '@/Store/AppStore';
@@ -19,7 +19,7 @@ import {responsiveHeight} from '@/theme';
 import {useDailyWallpaperSync} from './useDailyWallpaperSync';
 import {useLauncherGestures} from './useLauncherGestures';
 
-const {AppList} = NativeModules;
+const AppList = NativeAppList;
 
 export const useLauncher = () => {
   const insets = useSafeAreaInsets();
@@ -153,7 +153,7 @@ export const useLauncher = () => {
     if (!item?.packageName) return;
     Keyboard.dismiss();
     if (item.isNew) useAppStore.getState().clearNewAppFlag(item.packageName);
-    AppList.launchApp(item.packageName);
+    AppList?.launchApp(item.packageName);
   }, []);
 
   const toggleModal = useCallback(

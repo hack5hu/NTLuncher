@@ -10,7 +10,7 @@ export interface PrivateSpaceStatus {
 export interface Spec extends TurboModule {
   isNotificationAccessGranted(): Promise<boolean>;
   openNotificationAccessSettings(): void;
-  getActiveNotificationPackages(): Promise<string[]>;
+  getActiveNotificationPackages(): Promise<string>;
   addListener(eventName: string): void;
   removeListeners(count: number): void;
   getPrivateSpaceStatus(): Promise<PrivateSpaceStatus>;
