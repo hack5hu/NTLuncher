@@ -52,22 +52,60 @@ class AppListModule(reactContext: ReactApplicationContext) :
 
     private var authPromise: Promise? = null
     private var launcherAppsService: LauncherApps? = null
+    private var lastBatteryLevel: Int = -1
+    private var lastIsCharging: Boolean? = null
+
+    private fun readBatterySnapshot(intent: Intent?): Pair<Int, Boolean>? {
+        val batteryIntent = intent ?: try {
+            reactApplicationContext.registerReceiver(
+                null,
+                android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+            )
+        } catch (_: Exception) {
+            null
+        } ?: return null
+        val rawLevel = batteryIntent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = batteryIntent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+        val level = if (rawLevel >= 0 && scale > 0) (rawLevel * 100) / scale else -1
+        val status = batteryIntent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        val plugged = batteryIntent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
+        val isCharging =
+            plugged != 0 || status == BatteryManager.BATTERY_STATUS_CHARGING
+        return Pair(level, isCharging)
+    }
+
+    private fun emitBatteryState(level: Int, isCharging: Boolean, force: Boolean = false) {
+        if (!force && level == lastBatteryLevel && isCharging == lastIsCharging) return
+        lastBatteryLevel = level
+        lastIsCharging = isCharging
+        try {
+            if (!reactApplicationContext.hasActiveReactInstance()) return
+            val payload = Arguments.createMap().apply {
+                putInt("level", level)
+                putBoolean("isCharging", isCharging)
+            }
+            reactApplicationContext
+                .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+                .emit("onBatteryStateChanged", payload)
+        } catch (_: Exception) {}
+    }
+
     private val powerReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            val isCharging = when (intent?.action) {
-                Intent.ACTION_POWER_CONNECTED -> true
-                Intent.ACTION_POWER_DISCONNECTED -> false
-                else -> return
-            }
-            try {
-                if (!reactApplicationContext.hasActiveReactInstance()) return
-                val payload = Arguments.createMap().apply {
-                    putBoolean("isCharging", isCharging)
+            when (intent?.action) {
+                Intent.ACTION_POWER_CONNECTED -> {
+                    val snapshot = readBatterySnapshot(null)
+                    emitBatteryState(snapshot?.first ?: lastBatteryLevel, true)
                 }
-                reactApplicationContext
-                    .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
-                    .emit("onBatteryStateChanged", payload)
-            } catch (_: Exception) {}
+                Intent.ACTION_POWER_DISCONNECTED -> {
+                    val snapshot = readBatterySnapshot(null)
+                    emitBatteryState(snapshot?.first ?: lastBatteryLevel, false)
+                }
+                Intent.ACTION_BATTERY_CHANGED -> {
+                    val snapshot = readBatterySnapshot(intent) ?: return
+                    emitBatteryState(snapshot.first, snapshot.second)
+                }
+            }
         }
     }
 
@@ -82,6 +120,7 @@ class AppListModule(reactContext: ReactApplicationContext) :
 
     init {
         val powerFilter = android.content.IntentFilter().apply {
+            addAction(Intent.ACTION_BATTERY_CHANGED)
             addAction(Intent.ACTION_POWER_CONNECTED)
             addAction(Intent.ACTION_POWER_DISCONNECTED)
         }
@@ -91,8 +130,9 @@ class AppListModule(reactContext: ReactApplicationContext) :
         }
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                reactContext.registerReceiver(powerReceiver, powerFilter, Context.RECEIVER_NOT_EXPORTED)
-                reactContext.registerReceiver(profileReceiver, profileFilter, Context.RECEIVER_NOT_EXPORTED)
+                // System protected broadcasts need RECEIVER_EXPORTED on Android 14+ / HyperOS
+                reactContext.registerReceiver(powerReceiver, powerFilter, Context.RECEIVER_EXPORTED)
+                reactContext.registerReceiver(profileReceiver, profileFilter, Context.RECEIVER_EXPORTED)
             } else {
                 reactContext.registerReceiver(powerReceiver, powerFilter)
                 reactContext.registerReceiver(profileReceiver, profileFilter)
@@ -517,6 +557,11 @@ class AppListModule(reactContext: ReactApplicationContext) :
     @ReactMethod
     override fun getBatteryLevel(promise: Promise) {
         try {
+            val snapshot = readBatterySnapshot(null)
+            if (snapshot != null && snapshot.first in 0..100) {
+                promise.resolve(snapshot.first)
+                return
+            }
             val bm = reactApplicationContext.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
             val level = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
             promise.resolve(level)
@@ -528,6 +573,11 @@ class AppListModule(reactContext: ReactApplicationContext) :
     @ReactMethod
     override fun isBatteryCharging(promise: Promise) {
         try {
+            val snapshot = readBatterySnapshot(null)
+            if (snapshot != null) {
+                promise.resolve(snapshot.second)
+                return
+            }
             val bm = reactApplicationContext.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
             promise.resolve(bm?.isCharging == true)
         } catch (_: Exception) {

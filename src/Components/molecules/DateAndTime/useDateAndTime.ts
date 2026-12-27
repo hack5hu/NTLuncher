@@ -152,11 +152,17 @@ export const useDateAndTime = (
 
     const batterySub = DeviceEventEmitter.addListener(
       'onBatteryStateChanged',
-      (event: {isCharging?: boolean}) => {
+      (event?: {level?: number; isCharging?: boolean}) => {
+        if (
+          typeof event?.level === 'number' &&
+          event.level >= 0 &&
+          event.level <= 100
+        ) {
+          setBatteryLevel(prev => (prev === event.level ? prev : event.level!));
+        }
         if (typeof event?.isCharging === 'boolean') {
           setIsCharging(event.isCharging);
         }
-        fetchBatteryLevel();
       },
     );
 
