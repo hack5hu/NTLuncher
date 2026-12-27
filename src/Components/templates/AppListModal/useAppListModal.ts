@@ -25,6 +25,7 @@ export const useAppListModal = (
   onAppSelect: (item: AppItemProps) => void,
   closeModal: () => void,
   initialShowHidden: boolean = false,
+  isSelectingApp: boolean = false,
 ) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showHiddenApps, setShowHiddenApps] = useState(false);
@@ -162,6 +163,7 @@ export const useAppListModal = (
       filteredApps.length === 1 &&
       isModalVisible &&
       !fromSettingsModal &&
+      !isSelectingApp &&
       !actions.selectedAppKey &&
       !actions.isRenaming &&
       !showHiddenApps
@@ -179,6 +181,7 @@ export const useAppListModal = (
     settingState.autoLaunchSearch,
     isModalVisible,
     fromSettingsModal,
+    isSelectingApp,
     actions.selectedAppKey,
     actions.isRenaming,
     showHiddenApps,
@@ -228,7 +231,7 @@ export const useAppListModal = (
     if (!trimmed) return;
     if (trimmed.startsWith('!')) {
       const bangQuery = trimmed.slice(1).trim() || trimmed;
-      Linking.openURL(`https://duck.co/?q=${encodeURIComponent(bangQuery)}`);
+      Linking.openURL(`https://duck.co/?q=${encodeURIComponent(bangQuery)}`).catch(() => {});
       handleClose();
       return;
     }
@@ -240,7 +243,7 @@ export const useAppListModal = (
     if (filteredApps.length === 0) {
       Linking.openURL(
         `https://www.google.com/search?q=${encodeURIComponent(trimmed)}`,
-      );
+      ).catch(() => {});
       handleClose();
     }
   }, [searchQuery, filteredApps, fromSettingsModal, onAppSelect, handleClose]);

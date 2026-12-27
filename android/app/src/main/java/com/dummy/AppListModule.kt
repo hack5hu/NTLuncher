@@ -650,10 +650,11 @@ class AppListModule(reactContext: ReactApplicationContext) :
                 set(Calendar.MILLISECOND, 0)
             }
             val startTime = calendar.timeInMillis
+            val preStartTime = startTime - 24L * 60L * 60L * 1000L
             val endTime = System.currentTimeMillis()
             val selfPackage = reactApplicationContext.packageName
 
-            val events = usageStatsManager.queryEvents(startTime, endTime)
+            val events = usageStatsManager.queryEvents(preStartTime, endTime)
             val event = UsageEvents.Event()
             val foregroundStartMap = mutableMapOf<String, Long>()
             var totalTimeMs: Long = 0
@@ -663,13 +664,27 @@ class AppListModule(reactContext: ReactApplicationContext) :
                 val pkg = event.packageName ?: continue
                 if (pkg == selfPackage) continue
 
+                if (event.timeStamp < startTime) {
+                    when (event.eventType) {
+                        UsageEvents.Event.ACTIVITY_RESUMED -> {
+                            foregroundStartMap[pkg] = startTime
+                        }
+                        UsageEvents.Event.ACTIVITY_PAUSED,
+                        UsageEvents.Event.ACTIVITY_STOPPED -> {
+                            foregroundStartMap.remove(pkg)
+                        }
+                    }
+                    continue
+                }
+
                 when (event.eventType) {
                     UsageEvents.Event.ACTIVITY_RESUMED -> {
                         if (!foregroundStartMap.containsKey(pkg)) {
                             foregroundStartMap[pkg] = event.timeStamp
                         }
                     }
-                    UsageEvents.Event.ACTIVITY_PAUSED -> {
+                    UsageEvents.Event.ACTIVITY_PAUSED,
+                    UsageEvents.Event.ACTIVITY_STOPPED -> {
                         val startedAt = foregroundStartMap.remove(pkg)
                         if (startedAt != null && event.timeStamp >= startedAt) {
                             totalTimeMs += (event.timeStamp - startedAt)
@@ -756,6 +771,24 @@ class AppListModule(reactContext: ReactApplicationContext) :
         }
     }
 
+    private fun decodeSampledBitmap(bytes: ByteArray): Bitmap? {
+        val metrics = reactApplicationContext.resources.displayMetrics
+        val reqW = metrics.widthPixels
+        val reqH = metrics.heightPixels
+        val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, boundsOpts)
+        var inSampleSize = 1
+        if (reqW > 0 && reqH > 0 && boundsOpts.outHeight > reqH && boundsOpts.outWidth > reqW) {
+            val halfH = boundsOpts.outHeight / 2
+            val halfW = boundsOpts.outWidth / 2
+            while (halfH / inSampleSize >= reqH && halfW / inSampleSize >= reqW) {
+                inSampleSize *= 2
+            }
+        }
+        val decodeOpts = BitmapFactory.Options().apply { this.inSampleSize = inSampleSize }
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, decodeOpts)
+    }
+
     private fun scaleBitmapToScreen(source: Bitmap): Bitmap {
         val metrics = reactApplicationContext.resources.displayMetrics
         val targetW = metrics.widthPixels
@@ -800,9 +833,10 @@ class AppListModule(reactContext: ReactApplicationContext) :
                     promise.reject("Error", "Wallpaper request failed with HTTP ${connection.responseCode}")
                     return@Thread
                 }
-                val bitmap = connection.inputStream.use { inputStream ->
-                    BitmapFactory.decodeStream(inputStream)
+                val imageBytes = connection.inputStream.use { inputStream ->
+                    inputStream.readBytes()
                 }
+                val bitmap = decodeSampledBitmap(imageBytes)
                 if (bitmap == null) {
                     promise.reject("Error", "Failed to decode wallpaper image")
                     return@Thread

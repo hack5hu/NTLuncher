@@ -56,6 +56,7 @@ export const useLauncher = () => {
       setSettingsModalVisible(false);
       setReplaceAppIndex(null);
       setGesturePickKey(null);
+      setDirectPickKey(null);
       setOpenHiddenOnLaunch(false);
     });
     return () => {
@@ -192,7 +193,11 @@ export const useLauncher = () => {
       if (settingState.lockHomeApps) {
         const target = homeApps[index];
         if (target?.packageName) {
-          AppList?.openAppSettings?.(target.packageName);
+          if (target.isWorkApp && AppList?.openAppSettingsForProfile) {
+            AppList.openAppSettingsForProfile(target.packageName, true);
+          } else {
+            AppList?.openAppSettings?.(target.packageName);
+          }
         }
         return;
       }

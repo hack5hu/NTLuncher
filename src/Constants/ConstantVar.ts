@@ -3,7 +3,7 @@ import {AppLanguage} from '@/localization/types';
 export const TEXT_SIZE_RANGE = {
   MIN: 12,
   MAX: 24,
-  VALUES: Array.from({length: 11}, (_, i) => i + 12),
+  VALUES: Array.from({length: 13}, (_, i) => i + 12),
 } as const;
 
 export const APPS_ON_HOME_RANGE = {

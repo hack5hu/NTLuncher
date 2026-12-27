@@ -1,9 +1,9 @@
 import NativeAppList from '@/specs/NativeAppList';
 import {updateSystemWallpaper} from '@/helper/wallpaperHelper';
 import {useState, useEffect, useCallback, useRef} from 'react';
-import {AppState} from 'react-native';
+import {Alert, AppState} from 'react-native';
 import useAppStore from '@/Store/AppStore';
-import {AppLanguage} from '@/localization';
+import {AppLanguage, translate} from '@/localization';
 import {
   SettingKey,
   SCREEN_TIME_LIMIT_OPTIONS,
@@ -109,6 +109,24 @@ export const useSettings = (visible: boolean) => {
     (key: SettingKey, value: boolean | string | number) => {
       if (key === SettingKey.IS_DEFAULT_LAUNCHER) {
         NativeAppList?.openDefaultLauncherSettings?.();
+        return;
+      }
+      if (key === SettingKey.DOUBLE_TAP_TO_LOCK && value === true) {
+        const lang = useAppStore.getState().settingState.language as AppLanguage;
+        Alert.alert(
+          translate(lang, 'accessibilityPermissionTitle'),
+          translate(lang, 'accessibilityPermissionDesc'),
+          [
+            {text: translate(lang, 'notNow'), style: 'cancel'},
+            {
+              text: translate(lang, 'accept'),
+              onPress: () => {
+                setSettingState({[SettingKey.DOUBLE_TAP_TO_LOCK]: true});
+                NativeAppList?.lockScreen?.();
+              },
+            },
+          ],
+        );
         return;
       }
       if (key === SettingKey.NOTIFICATION_DOTS) {

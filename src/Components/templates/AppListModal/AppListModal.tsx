@@ -37,6 +37,7 @@ const AppListModal: React.FC<AppListModalProps> = ({
     onAppSelect,
     closeModal,
     initialShowHidden,
+    isSelectingApp,
   );
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();

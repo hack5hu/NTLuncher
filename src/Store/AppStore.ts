@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {create} from 'zustand';
 import {createJSONStorage, persist} from 'zustand/middleware';
+import {DateTimeVisibility} from '@/Constants/ConstantVar';
 import {actions, AppState, initialState} from './StoreState';
 
 export type AppStore = AppState & ReturnType<typeof actions>;
@@ -13,21 +14,31 @@ const useAppStore = create<AppStore>()(
     }),
     {
       name: 'app-storage',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => AsyncStorage),
       migrate: (persistedState: unknown, version: number) => {
         const state = (persistedState || {}) as Partial<AppState>;
-        if (version < 2 && state.settingState) {
-          return {
-            ...state,
-            settingState: {
-              ...initialState.settingState,
-              ...state.settingState,
-              dailyNewWallpaper: true,
-            },
+        if (!state.settingState) return state;
+        let nextSettings = {...state.settingState};
+        if (version < 2) {
+          nextSettings = {
+            ...initialState.settingState,
+            ...nextSettings,
+            dailyNewWallpaper: true,
           };
         }
-        return state;
+        if (version < 3 && typeof nextSettings.showDateTime === 'boolean') {
+          nextSettings = {
+            ...nextSettings,
+            showDateTime: nextSettings.showDateTime
+              ? DateTimeVisibility.ON
+              : DateTimeVisibility.OFF,
+          };
+        }
+        return {
+          ...state,
+          settingState: nextSettings,
+        };
       },
       partialize: (state: AppStore) => ({
         apps: state.apps,
