@@ -1,6 +1,7 @@
 import React, {useEffect} from 'react';
 import {View, BackHandler} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
+import ErrorBoundary from './src/Components/organisms/ErrorBoundary/ErrorBoundary';
 import LauncherScreen from './src/Launcher/Launcher';
 
 function App(): React.JSX.Element {
@@ -22,7 +23,9 @@ function App(): React.JSX.Element {
   return (
     <SafeAreaProvider>
       <View style={backgroundStyle}>
-        <LauncherScreen />
+        <ErrorBoundary>
+          <LauncherScreen />
+        </ErrorBoundary>
       </View>
     </SafeAreaProvider>
   );
