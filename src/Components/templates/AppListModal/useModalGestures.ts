@@ -28,6 +28,7 @@ export const useModalGestures = ({
   unlockHiddenApps,
 }: ModalGesturesParams) => {
   const initialPinchDistRef = useRef<number | null>(null);
+  const wasPinchingRef = useRef(false);
 
   const onSwipeRelease = useCallback(
     (_: unknown, gesture: {dy: number; vy: number}) => {
@@ -93,6 +94,7 @@ export const useModalGestures = ({
         onMoveShouldSetPanResponderCapture: shouldMoveList,
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: evt => {
+          wasPinchingRef.current = evt.nativeEvent.touches.length === 2;
           initialPinchDistRef.current =
             evt.nativeEvent.touches.length === 2
               ? getTwoFingerDistance(evt.nativeEvent.touches)
@@ -101,6 +103,7 @@ export const useModalGestures = ({
         onPanResponderMove: (evt, gesture) => {
           const touches = evt.nativeEvent.touches;
           if (!showHiddenApps && touches.length === 2) {
+            wasPinchingRef.current = true;
             const currentDist = getTwoFingerDistance(touches);
             if (initialPinchDistRef.current === null) {
               initialPinchDistRef.current = currentDist;
@@ -113,13 +116,29 @@ export const useModalGestures = ({
             }
             return;
           }
+          if (wasPinchingRef.current) return;
           if (gesture.dy > 0) translateY.setValue(gesture.dy);
         },
-        onPanResponderRelease: (_, gesture) => {
+        onPanResponderRelease: (evt, gesture) => {
+          const wasPinching =
+            wasPinchingRef.current ||
+            initialPinchDistRef.current !== null ||
+            evt.nativeEvent.touches.length >= 2;
+          wasPinchingRef.current = false;
           initialPinchDistRef.current = null;
-          onSwipeRelease(_, gesture);
+          if (wasPinching) {
+            Animated.spring(translateY, {
+              toValue: 0,
+              damping: 24,
+              stiffness: 350,
+              useNativeDriver: true,
+            }).start();
+            return;
+          }
+          onSwipeRelease(evt, gesture);
         },
         onPanResponderTerminate: () => {
+          wasPinchingRef.current = false;
           initialPinchDistRef.current = null;
         },
       }),

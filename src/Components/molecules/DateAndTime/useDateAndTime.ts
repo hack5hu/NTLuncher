@@ -100,7 +100,6 @@ export const useDateAndTime = (
 
       setCurrentTime(prev => (prev === nextTime ? prev : nextTime));
       setCurrentDate(prev => (prev === nextDate ? prev : nextDate));
-      fetchBatteryLevel();
     };
 
     const stopTimers = () => {
@@ -121,6 +120,7 @@ export const useDateAndTime = (
     const startTimers = () => {
       stopTimers();
       updateTime();
+      fetchBatteryLevel();
       if (showScreenTime) {
         fetchScreenTime();
         screenTimeInterval = setInterval(fetchScreenTime, 60000);
