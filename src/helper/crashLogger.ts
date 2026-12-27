@@ -110,7 +110,7 @@ export const installJsCrashHandler = (): void => {
   if (!errorUtils?.setGlobalHandler) return;
   const previousHandler = errorUtils.getGlobalHandler?.();
   errorUtils.setGlobalHandler((error: Error, isFatal?: boolean) => {
-    void recordJsCrash(error, 'JS_GLOBAL', Boolean(isFatal));
+    recordJsCrash(error, 'JS_GLOBAL', Boolean(isFatal)).catch(() => {});
     if (previousHandler) {
       previousHandler(error, isFatal);
     }

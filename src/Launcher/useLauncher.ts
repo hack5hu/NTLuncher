@@ -154,7 +154,11 @@ export const useLauncher = () => {
     if (!item?.packageName) return;
     Keyboard.dismiss();
     if (item.isNew) useAppStore.getState().clearNewAppFlag(item.packageName);
-    AppList?.launchApp(item.packageName);
+    if (item.isWorkApp && AppList?.launchAppForProfile) {
+      AppList.launchAppForProfile(item.packageName, true);
+    } else {
+      AppList?.launchApp(item.packageName);
+    }
   }, []);
 
   const toggleModal = useCallback(

@@ -33,12 +33,12 @@ export class ErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
-    void recordJsCrash(
+    recordJsCrash(
       error,
       'ERROR_BOUNDARY',
       true,
       info.componentStack ?? undefined,
-    );
+    ).catch(() => {});
   }
 
   private handleReset = (): void => {

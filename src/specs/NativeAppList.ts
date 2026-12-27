@@ -18,6 +18,7 @@ export interface Spec extends TurboModule {
   getInstalledApps(): Promise<string>;
   getAppIcon(packageName: string): Promise<string>;
   launchApp(packageName: string | null): void;
+  launchAppForProfile(packageName: string | null, isWorkApp: boolean): void;
   openAppSettings(packageName: string | null): void;
   openAppSettingsForProfile(packageName: string | null, isWorkApp: boolean): void;
   uninstallApp(packageName: string | null): void;

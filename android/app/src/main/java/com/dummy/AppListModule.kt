@@ -495,6 +495,29 @@ class AppListModule(reactContext: ReactApplicationContext) :
     }
 
     @ReactMethod
+    override fun launchAppForProfile(packageName: String?, isWorkApp: Boolean) {
+        if (packageName.isNullOrBlank()) return
+        if (isWorkApp) {
+            try {
+                val userManager = reactApplicationContext.getSystemService(Context.USER_SERVICE) as? UserManager
+                val launcherApps = launcherAppsService ?: (reactApplicationContext.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps)
+                val myUser = android.os.Process.myUserHandle()
+                val workProfile = userManager?.userProfiles?.firstOrNull { it != myUser }
+                if (workProfile != null && launcherApps != null) {
+                    val activity = launcherApps.getActivityList(packageName, workProfile).firstOrNull()
+                    if (activity != null) {
+                        launcherApps.startMainActivity(activity.componentName, workProfile, null, null)
+                        return
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+        launchApp(packageName)
+    }
+
+    @ReactMethod
     override fun openAppSettings(packageName: String?) {
         if (packageName.isNullOrBlank()) return
         launchIntentSafely(

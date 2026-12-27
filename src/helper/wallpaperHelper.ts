@@ -224,5 +224,5 @@ export const refreshAndApplyWallpaper = async (
   const url = await fetchRandomDailyWallpaper(isDark, currentUrl);
   if (!url) throw new Error('Unable to fetch wallpaper');
   setSettingState(buildWallpaperStatePatch(url, isDark));
-  updateSystemWallpaper(url, setLockScreen);
+  await updateSystemWallpaper(url, setLockScreen);
 };
